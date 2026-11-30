@@ -1,6 +1,6 @@
 # PHASE PLAN: Phase 02 — Essential Forms
 
-**Status:** APPROVED — Miguel at the plan gate on 2026-11-25 (row 01-Z11), after the plan↔PRD lens passed in round 2. Miguel resolved O1–O8 (§5.4, §11). Row 01-Z13 landed the O6 (c) locator policy (#366), and PRD v0.8.36, ARCHITECTURE v0.8.28 and the MANIFESTO revision of 2026-11-25 land the decisions that O3 (b), O5 (b) and O8 (a) need, in one commit with this plan (§10). Row 01-Z27 on 2026-11-26 realigns the live `docs/PRD.md` locators by one line to PRD v0.8.37, whose revision note moves them (Source PRD line). Row 01-Z29 on 2026-11-27 revises §1–§11 to the post-research decisions D1–D33 (§5.6) and closes the §5.7 gaps, with PRD v0.8.38, ARCHITECTURE v0.8.29 and the MANIFESTO revision of 2026-11-27 in one commit (§10 step 4); its review round 1 the same day adds Miguel's Law 5 scope, the Law 1 reading, the DateInput live-region move and the DatePicker trigger slot, and lists his actions outside the documents (§10.1). Row 01-Z30 on 2026-11-27 states the contrast token that brings the primary label to 4.5:1 on step 9 in §2 and §8, and realigns the live `docs/PRD.md` locators by one line and the live `docs/ARCHITECTURE.md` locators by two to PRD v0.8.39 and ARCHITECTURE v0.8.30, whose revision notes move them (Source lines). Row 01-Z31 on 2026-11-27 names the focus-ring step, `--line-accent-11`, in §2.8 and the §8 ring risk (D30), and realigns the live `docs/PRD.md` locators by one line to PRD v0.8.40, whose revision note moves them (Source PRD line).
+**Status:** APPROVED — Miguel at the plan gate on 2026-11-25 (row 01-Z11), after the plan↔PRD lens passed in round 2. Miguel resolved O1–O8 (§5.4, §11). Row 01-Z13 landed the O6 (c) locator policy (#366), and PRD v0.8.36, ARCHITECTURE v0.8.28 and the MANIFESTO revision of 2026-11-25 land the decisions that O3 (b), O5 (b) and O8 (a) need, in one commit with this plan (§10). Row 01-Z27 on 2026-11-26 realigns the live `docs/PRD.md` locators by one line to PRD v0.8.37, whose revision note moves them (Source PRD line). Row 01-Z29 on 2026-11-27 revises §1–§11 to the post-research decisions D1–D33 (§5.6) and closes the §5.7 gaps, with PRD v0.8.38, ARCHITECTURE v0.8.29 and the MANIFESTO revision of 2026-11-27 in one commit (§10 step 4); its review round 1 the same day adds Miguel's Law 5 scope, the Law 1 reading, the DateInput live-region move and the DatePicker trigger slot, and lists his actions outside the documents (§10.1). Row 01-Z30 on 2026-11-27 states the contrast token that brings the primary label to 4.5:1 on step 9 in §2 and §8, and realigns the live `docs/PRD.md` locators by one line and the live `docs/ARCHITECTURE.md` locators by two to PRD v0.8.39 and ARCHITECTURE v0.8.30, whose revision notes move them (Source lines). Row 01-Z31 on 2026-11-27 names the focus-ring step, `--line-accent-11`, in §2.8 and the §8 ring risk (D30), and realigns the live `docs/PRD.md` locators by one line to PRD v0.8.40, whose revision note moves them (Source PRD line). Row 01-Z34 on 2026-11-30 applies Miguel's rulings of 2026-11-30 on the Phase 2 spec's open questions: §6 runs the `@a2ui/web_core` pin and the v1.0 catalogs (spec rows G1 and G2) before the first wave and notes that row 01-Z14 landed the O4 baseline, and §7.1 reads state restore as following the native counterpart, so PasswordInput restores nothing.
 **Author:** line://ui orchestrator (row 01-Z11)
 **Date:** 2026-11-25
 **Phase Version Target:** `line://ui` v0.3.0 (also called "Phase 2" in the PRD)
@@ -608,10 +608,11 @@ wording (O8 (a)). The Where column names the lines before the revision; Resolved
 
 ## 6. Task Dependencies
 
-Per O1 (a) as revised on 2026-11-27, O4 (c) and O5 (b):
+Per O1 (a) as revised on 2026-11-27, O4 (c), O5 (b) and the Phase 2 spec's order (row 01-Z34, 2026-11-30):
 
 ```
-P (O4 dependency baseline) ──► F (form foundation) ──► C PasswordInput, Field, Checkbox (validating set) + C Input ──► G TextField, CheckBox ──► C the other 11 (each with its descriptor)
+P (O4 dependency baseline, landed in Phase 1 row 01-Z14) ──► F (form foundation) ──► C PasswordInput, Field, Checkbox (validating set) + C Input ──► G TextField, CheckBox ──► C the other 11 (each with its descriptor)
+G web_core 0.16.1 pin ──► G v1.0 catalogs and per-version descriptor schemas ──► C PasswordInput, Field, Checkbox + C Input (each ships its descriptor on both protocol versions, §2.4)
 Z (O6 locator policy) ──► first component spec
 P17 (Phase 1, Button manifest type) ──► Input and Select specs
 D Patterns + floating label ◄── Field and Input
@@ -631,7 +632,7 @@ The 10 PRD §7.4 criteria (v0.8.36) keep their wording; the plan's additions are
 - [ ] All listed components pass the 8-point test checklist (§5.2)
 - [ ] Field correctly detects child state via events, validity, and explicit props
 - [ ] formAssociated components participate in native `<form>` submit, reset, and validation
-- [ ] *Each form-associated component also proves the `form` attribute, disabled from a native `<fieldset>` ancestor, including one inside `<line-fieldset>`, external validity (C4), and state restore where the engine supports it, in three engines.*
+- [ ] *Each form-associated component also proves the `form` attribute, disabled from a native `<fieldset>` ancestor, including one inside `<line-fieldset>`, external validity (C4), and state restore where the engine supports it and the native counterpart restores (PasswordInput, like a native `<input type="password">`, restores nothing), in three engines.*
 - [ ] *Input and Textarea prove the same through the author's slotted native control, before upgrade and after it, in three engines (MANIFESTO Law 8).*
 - [ ] Storybook documentation complete for every component
 - [ ] Zero axe-core violations
