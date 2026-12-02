@@ -1,11 +1,11 @@
 # PHASE PLAN: Phase 02 — Essential Forms
 
-**Status:** APPROVED — Miguel at the plan gate on 2026-11-25 (row 01-Z11), after the plan↔PRD lens passed in round 2. Miguel resolved O1–O8 (§5.4, §11). Row 01-Z13 landed the O6 (c) locator policy (#366), and PRD v0.8.36, ARCHITECTURE v0.8.28 and the MANIFESTO revision of 2026-11-25 land the decisions that O3 (b), O5 (b) and O8 (a) need, in one commit with this plan (§10). Row 01-Z27 on 2026-11-26 realigns the live `docs/PRD.md` locators by one line to PRD v0.8.37, whose revision note moves them (Source PRD line). Row 01-Z29 on 2026-11-27 revises §1–§11 to the post-research decisions D1–D33 (§5.6) and closes the §5.7 gaps, with PRD v0.8.38, ARCHITECTURE v0.8.29 and the MANIFESTO revision of 2026-11-27 in one commit (§10 step 4); its review round 1 the same day adds Miguel's Law 5 scope, the Law 1 reading, the DateInput live-region move and the DatePicker trigger slot, and lists his actions outside the documents (§10.1). Row 01-Z30 on 2026-11-27 states the contrast token that brings the primary label to 4.5:1 on step 9 in §2 and §8, and realigns the live `docs/PRD.md` locators by one line and the live `docs/ARCHITECTURE.md` locators by two to PRD v0.8.39 and ARCHITECTURE v0.8.30, whose revision notes move them (Source lines). Row 01-Z31 on 2026-11-27 names the focus-ring step, `--line-accent-11`, in §2.8 and the §8 ring risk (D30), and realigns the live `docs/PRD.md` locators by one line to PRD v0.8.40, whose revision note moves them (Source PRD line). Row 01-Z34 on 2026-11-30 applies Miguel's rulings of 2026-11-30 on the Phase 2 spec's open questions: §6 runs the `@a2ui/web_core` pin and the v1.0 catalogs (spec rows G1 and G2) before the first wave and notes that row 01-Z14 landed the O4 baseline, and §2.3 and §7.1 read state restore as following the native counterpart, so PasswordInput restores nothing. Its coherence review round 1 on 2026-12-02 realigns the live `docs/ARCHITECTURE.md` locators to ARCHITECTURE v0.8.31, whose revision note moves them by one line and whose §14.8 row moves the lines below it by one more (Source Architecture line). Its round 2 adds a tenth action to §10.1, the desktop screen-reader pass for DateInput (R5 §6 Q7).
+**Status:** APPROVED — Miguel at the plan gate on 2026-11-25 (row 01-Z11), after the plan↔PRD lens passed in round 2. Miguel resolved O1–O8 (§5.4, §11). Row 01-Z13 landed the O6 (c) locator policy (#366), and PRD v0.8.36, ARCHITECTURE v0.8.28 and the MANIFESTO revision of 2026-11-25 land the decisions that O3 (b), O5 (b) and O8 (a) need, in one commit with this plan (§10). Row 01-Z27 on 2026-11-26 realigns the live `docs/PRD.md` locators by one line to PRD v0.8.37, whose revision note moves them (Source PRD line). Row 01-Z29 on 2026-11-27 revises §1–§11 to the post-research decisions D1–D33 (§5.6) and closes the §5.7 gaps, with PRD v0.8.38, ARCHITECTURE v0.8.29 and the MANIFESTO revision of 2026-11-27 in one commit (§10 step 4); its review round 1 the same day adds Miguel's Law 5 scope, the Law 1 reading, the DateInput live-region move and the DatePicker trigger slot, and lists his actions outside the documents (§10.1). Row 01-Z30 on 2026-11-27 states the contrast token that brings the primary label to 4.5:1 on step 9 in §2 and §8, and realigns the live `docs/PRD.md` locators by one line and the live `docs/ARCHITECTURE.md` locators by two to PRD v0.8.39 and ARCHITECTURE v0.8.30, whose revision notes move them (Source lines). Row 01-Z31 on 2026-11-27 names the focus-ring step, `--line-accent-11`, in §2.8 and the §8 ring risk (D30), and realigns the live `docs/PRD.md` locators by one line to PRD v0.8.40, whose revision note moves them (Source PRD line). Row 01-Z34 on 2026-11-30 applies Miguel's rulings of 2026-11-30 on the Phase 2 spec's open questions: §6 runs the `@a2ui/web_core` pin and the v1.0 catalogs (spec rows G1 and G2) before the first wave and notes that row 01-Z14 landed the O4 baseline, and §2.3 and §7.1 read state restore as following the native counterpart, so PasswordInput restores nothing. Its coherence review round 1 on 2026-12-02 realigns the live `docs/ARCHITECTURE.md` locators to ARCHITECTURE v0.8.31, whose revision note moves them by one line and whose §14.8 row moves the lines below it by one more (Source Architecture line). Its round 2 adds a tenth action to §10.1, the desktop screen-reader pass for DateInput (R5 §6 Q7). Its round 4 cites Miguel's restore ruling in §2.3 in place of R2, and realigns the live `docs/ARCHITECTURE.md` locators to ARCHITECTURE v0.8.32, whose revision note moves them by one line and whose §17.3 descriptor field moves the lines below it by one more (Source Architecture line).
 **Author:** line://ui orchestrator (row 01-Z11)
 **Date:** 2026-11-25
 **Phase Version Target:** `line://ui` v0.3.0 (also called "Phase 2" in the PRD)
 **Source PRD:** [`docs/PRD.md`](../PRD.md) (v0.8.40)
-**Source Architecture:** [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md) (v0.8.31)
+**Source Architecture:** [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md) (v0.8.32)
 
 > **What this document is.** A phase plan (PROCESS §1–§2, the lifecycle and gate rules). It sets scope, streams,
 > dependencies, research targets, acceptance criteria and risks for Phase 2 (PRD §7.4, the Essential Forms phase).
@@ -30,7 +30,7 @@ Two facts shape the phase more than the component count.
    methods and declares the lifecycle callbacks, but it implements no value, default value, reset, restore, disabled
    or constraint validation (`packages/line-core/src/form-associated.ts:76-125`). On a form-associated custom
    element, `required`, `pattern` and `minlength` take effect only through `setValidity`, as ARCHITECTURE §7 now
-   states (`docs/ARCHITECTURE.md:418`). Eleven of the 15 components are form-associated (ARCHITECTURE §7, `:427`);
+   states (`docs/ARCHITECTURE.md:419`). Eleven of the 15 components are form-associated (ARCHITECTURE §7, `:428`);
    Input and Textarea take an author's native control slotted in light DOM, and Field and Fieldset are not form
    controls. Either each of the eleven builds this contract or one shared layer does (O1).
 2. **Zag's form wiring does not reach a light-DOM form from a shadow root.** Most Phase 2 pre-built machines carry
@@ -97,16 +97,16 @@ PRD §7.4 lists what the phase validates.
 
 - Field connects a label, a hint, an error and a required indicator to any slotted control, native or line, never
   imports it, and reflects `data-focused`, `data-filled`, `data-error`, `data-disabled`, `data-readonly` and
-  `data-required` (ARCHITECTURE §9, `docs/ARCHITECTURE.md:499-523`; MANIFESTO Law 4).
+  `data-required` (ARCHITECTURE §9, `docs/ARCHITECTURE.md:500-524`; MANIFESTO Law 4).
 - Its state comes from explicit props first, then native events and a re-read of `validity` for any control, then a
-  line control's validity-change event for changes no user event signals (ARCHITECTURE §9, `:507-510`; D11). A line
+  line control's validity-change event for changes no user event signals (ARCHITECTURE §9, `:508-511`; D11). A line
   control emits `line-change`, `line-input` and that event; `line-focus` and `line-blur` are dropped.
-- `data-error` is the Field's shown error, and the control's `data-invalid` is its validity (`:505`; D13).
+- `data-error` is the Field's shown error, and the control's `data-invalid` is its validity (`:506`; D13).
 - Labelling is element reflection: the Field writes `control.ariaLabelledByElements` and
-  `control.ariaDescribedByElements`, and a line control forwards them to its role element (`:512`; D12). The
+  `control.ariaDescribedByElements`, and a line control forwards them to its role element (`:513`; D12). The
   mechanism had been deferred to "the Field spec" twice (Phase 1 plan §5.6, `docs/plans/01-plan-core-primitives.md:511`).
 - The floating label is not built in. `data-focused` and `data-filled` enable it in pure CSS, and Storybook
-  documents the pattern (ARCHITECTURE §9, `:516`; PRD §7.4 exit).
+  documents the pattern (ARCHITECTURE §9, `:517`; PRD §7.4 exit).
 
 ### 2.3 Native form participation
 
@@ -118,8 +118,8 @@ Every form-associated component proves, in the Browser tier and in three engines
   `reportValidity()`, `:invalid`/`:valid`, and submission blocked while invalid;
 - external validity through `custom-validity` (C4);
 - the `form` attribute, and disabled from a native `<fieldset>` ancestor, including one inside `<line-fieldset>` (D19);
-- state restore on history navigation, where the engine supports it and the native counterpart restores, so
-  PasswordInput, like a native `<input type="password">`, restores nothing (R2).
+- state restore on history navigation, where the engine supports it and the native counterpart restores; PasswordInput
+  restores nothing, by Miguel's ruling (Phase 2 spec §11.1 R2; `docs/context/01-z34.md` Q3) and the Phase 2 spec C2 gate.
 
 Input and Textarea prove the same through the author's slotted native control, which the platform handles natively
 (MANIFESTO Law 8; D1). The exit criterion of PRD §7.4 names submit, reset and validation (`docs/PRD.md:982`); restore
@@ -130,19 +130,19 @@ and the `form` attribute are plan additions (§7).
 - Every Phase 2 component ships its descriptor in the same PR (PRD §7.3, `docs/PRD.md:905`), with the Agent
   contract C1–C9 filled.
 - Stream G maps the five A2UI basic-catalog types that ARCHITECTURE §17.3 schedules for Phase 2: TextField,
-  CheckBox, ChoicePicker, Slider and DateTimeInput (`docs/ARCHITECTURE.md:1678-1682`).
-  - The surface wraps all five in `<line-field>`, so C4's error slot exists for each (`:1689`; D26).
-  - TextField creates the native `<input>` or `<textarea>` that `<line-input>` and `<line-textarea>` slot (`:1678`; D1).
+  CheckBox, ChoicePicker, Slider and DateTimeInput (`docs/ARCHITECTURE.md:1680-1684`).
+  - The surface wraps all five in `<line-field>`, so C4's error slot exists for each (`:1691`; D26).
+  - TextField creates the native `<input>` or `<textarea>` that `<line-input>` and `<line-textarea>` slot (`:1680`; D1).
   - ChoicePicker's checkbox mode is a `<line-fieldset>` around a native `<fieldset>` that the surface creates,
     holding `<line-checkbox>` elements (O7 (a), D19). A `filterable` single-selection ChoicePicker maps to
-    `<line-select>` and its search, which carries combobox semantics (`:1680`; D14).
+    `<line-select>` and its search, which carries combobox semantics (`:1682`; D14).
   - A time-only DateTimeInput maps to DateInput's time-only mode, built on the Zag 1.49.0 `formatter`. Its value
-    carries no date, and the Phase 2 spec states its form (`:1682`; D18). The earlier "no Phase 2 target" for the
+    carries no date, and the Phase 2 spec states its form (`:1684`; D18). The earlier "no Phase 2 target" for the
     time-only case is withdrawn.
   - The five types write the data model on `line-input` as well as on the C9 commit event, through a live-event
-    member of the binding map, as A2UI v0.9.1 and v1.0 require; C9 is unchanged (`:1649`; D24).
+    member of the binding map, as A2UI v0.9.1 and v1.0 require; C9 is unchanged (`:1651`; D24).
 - The agent Button is disabled while its node's checks fail, as both protocol versions require. This is a Phase 2 row
-  against the Phase 1 surface (`:1677`; D27).
+  against the Phase 1 surface (`:1679`; D27).
 - A form-associated control that the surface renders inside a host-page `<form>` would add its field and its
   validity to that form, the hazard Phase 1 closed for Button (Phase 1 spec AM-081). The Phase 2 spec states one rule
   for every form-associated control the surface creates (R6, §5.5).
@@ -150,14 +150,14 @@ and the `form` attribute are plan additions (§7).
   `previous`). Per O3 (b), PRD v0.8.36 §7.4 schedules the v1.0 `line` and `basic` catalogs beside v0.9.1, the
   surface on both protocol versions and the end of the preview at the phase exit, with an exit criterion
   (`docs/PRD.md:977`, `:988`). MANIFESTO principle 8 (`docs/MANIFESTO.md:33`), PRD principle 6, §2 and Appendix D
-  (`docs/PRD.md:139`, `:221`, `:1840-1841`) and ARCHITECTURE §17.3 and §17.7 (`docs/ARCHITECTURE.md:1659`,
-  `:1740-1741`) keep the renderer and `line-icons/a2ui` previews until `line-genui/a2ui` targets the final A2UI
+  (`docs/PRD.md:139`, `:221`, `:1840-1841`) and ARCHITECTURE §17.3 and §17.7 (`docs/ARCHITECTURE.md:1661`,
+  `:1742-1743`) keep the renderer and `line-icons/a2ui` previews until `line-genui/a2ui` targets the final A2UI
   v1.0. v1.0 also changes the form schemas: `checks` becomes `@checks` with a `ValidationResult`, TextField gains
   `placeholder`, drops `validationRegexp` and requires `value`, and Slider gains `steps` as a count of divisions.
 - The v1.0 `line` catalog takes its own catalog id, each descriptor derives a Zod schema per protocol version from one
   declaration, the v1.0 basic implementation registers under the v1_0 basic id, and one session serves both
-  versions with a per-version data-model call (`docs/ARCHITECTURE.md:1654`, `:1659`, `:1663`; D25).
-- A v1.0 Text heading marker (`#`–`#####`) maps to `<h1>`–`<h5>` without a Markdown renderer (`:1671`; D28).
+  versions with a per-version data-model call (`docs/ARCHITECTURE.md:1656`, `:1661`, `:1665`; D25).
+- A v1.0 Text heading marker (`#`–`#####`) maps to `<h1>`–`<h5>` without a Markdown renderer (`:1673`; D28).
 
 ### 2.5 Storybook
 
@@ -214,7 +214,7 @@ sets the focus ring to `--line-accent-11`, which meets WCAG 2.1 SC 1.4.11 3:1 as
 ## 3. Scope — Out
 
 - Combobox, Date Picker and Time Picker, the Phase 4 refinements of ChoicePicker and DateTimeInput
-  (`docs/ARCHITECTURE.md:1685`).
+  (`docs/ARCHITECTURE.md:1687`).
 - `line-form`, cross-field validation and FloatingField, which stay after 1.0 (PRD §7.11, `docs/PRD.md:1182-1183`;
   ARCHITECTURE §7).
 - A `native-mobile` prop on Select (ARCHITECTURE §16.2, post-1.0).
@@ -391,7 +391,7 @@ names submit, reset and validation but not restore.
 
 | Option | What it decides | Recommendation |
 |---|---|---|
-| (a) | Phase 2 stays on A2UI v0.9.1 and `@a2ui/web_core` 0.14.0; the v1.0 move is a later phase; `line-genui/a2ui` and `line-icons/a2ui` stay previews. Needs a MANIFESTO revision of principle 8 and a PRD revision of principle 6, §2 and Appendix D (`docs/PRD.md:139`, `:221`, `:1841`), with ARCHITECTURE `:1741`, the Phase 1 plan §3 and the site card aligned, so that each reads "until the package targets A2UI v1.0" | — |
+| (a) | Phase 2 stays on A2UI v0.9.1 and `@a2ui/web_core` 0.14.0; the v1.0 move is a later phase; `line-genui/a2ui` and `line-icons/a2ui` stay previews. Needs a MANIFESTO revision of principle 8 and a PRD revision of principle 6, §2 and Appendix D (`docs/PRD.md:139`, `:221`, `:1841`), with ARCHITECTURE `:1743`, the Phase 1 plan §3 and the site card aligned, so that each reads "until the package targets A2UI v1.0" | — |
 | (b) | Phase 2 adds v1.0 beside v0.9.1: a v1.0 `line` and `basic` catalog, the surface on both protocol versions, the five form types on both, `web_core` moved to 0.16.x through a spec AM; `line-genui/a2ui` leaves preview at the phase exit. Needs a PRD revision of §7.4 (the v1.0 scope and its exit criterion) and Appendix D, ARCHITECTURE §17.3 and §17.7, and the same MANIFESTO principle 8 and PRD principle 6 and §2 rewording as (a) for the time until the exit | Recommended: v1.0 is final, the form types are where v1.0 changed most (`@checks`, `ValidationResult`, TextField, Slider), and Gemini and Compose still run v0.9.1, so both are needed; R6 confirms the cost before the spec |
 | (c) | Phase 2 moves to v1.0 only. Needs the revisions of (b), and drops v0.9.1 consumers | — |
 
@@ -437,7 +437,7 @@ spec (§4.7).
 **Resolution:** (a) chosen — Miguel, 2026-11-25.
 
 ARCHITECTURE v0.8.27 §17.3 mapped ChoicePicker to `<line-radio-group>`, "a checkbox group", `<line-select>` or
-`<line-toggle-group>` (now `docs/ARCHITECTURE.md:1680`, reworded by O7 (a) and D19). The PRD catalogue has no
+`<line-toggle-group>` (now `docs/ARCHITECTURE.md:1682`, reworded by O7 (a) and D19). The PRD catalogue has no
 checkbox group.
 
 | Option | What it decides | Recommendation |
