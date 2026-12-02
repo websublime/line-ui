@@ -241,6 +241,18 @@ the family's subpath, and an independently usable component keeps its own (D6; R
 No code change. `A2uiIconName` holds for v1.0, whose Icon enum keeps the same 59 names (R6 §2.5). Its `./a2ui` subpath
 leaves preview with the renderer (`docs/ARCHITECTURE.md:1743`; §6.G.9).
 
+### 4.5 `@websublime/line-testing` (private)
+
+- F1 adds `src/form-control.ts` and the `./form-control` export: the F1 test element, a form-associated element with
+  an inner native `<input>`. C1, C5, C6 and C7 import it by package name, because a test never reaches another package
+  by a relative path (Phase 1 spec §7.8; §7.6). Phase 1 spec AM-055 moved `measureHostUpdates` to `./update-rate` for
+  the same reason.
+- The package keeps no `@websublime/*` in `dependencies` or `peerDependencies` (Phase 1 spec §4.6), so the module
+  defines the element from the `FormControl` mixin and base class that the importing test passes in, and imports no
+  `@websublime/line-core` itself `[INFERENCE: the shape is unprobed; F1 proves install, typecheck and lint-layers]`.
+- The Phase 1 spec §4.6 manifest gains the export through an `AM-nnn` that F1 lands (§11.2). A package declares
+  `@websublime/line-testing` in `devDependencies` when its tests first import it (Phase 1 spec §4.6).
+
 ---
 
 ## 5. Repository Layout
@@ -251,7 +263,8 @@ New and changed files, by the row that creates them. File classes follow §4.0.
 |---|---|---|
 | `packages/line-core/src/form-control.ts` (+) | F1 | webcomponents-supervisor |
 | `packages/line-core/src/index.ts`, `src/form-associated.ts:48` | F1 | webcomponents-supervisor |
-| `packages/line-core/__tests__/integration/form-control/` (+): the test element, its fixture pages and the `*.e2e.ts` proofs of plan §2.3 | F1 | webcomponents-supervisor |
+| `packages/line-testing/src/form-control.ts` (+) and its `./form-control` export: the F1 test element (§4.5) | F1 | webcomponents-supervisor; the `package.json` export per §4.0 |
+| `packages/line-core/__tests__/integration/form-control/` (+): the fixture pages and the `*.e2e.ts` proofs of plan §2.3 | F1 | webcomponents-supervisor |
 | `packages/line-core/src/machine/line-machine-controller.ts` and its tests | F2, F3 | webcomponents-supervisor |
 | `packages/line-components/src/<component>/` (+), one directory per subpath of §4.2 | C1–C15 | webcomponents-supervisor |
 | `packages/line-components/src/shared/slotted-control.ts` (+): the adopted-control helper Input and Textarea share | C1 | webcomponents-supervisor |
@@ -287,8 +300,8 @@ runs G1 and G2 before the first wave (§11.1 R3).
 spec APPROVED
  ├─► F1 FormControl mixin
  ├─► F2 controller start option ─► F3 run-time catch (probe gate)
- ├─► G1 web_core 0.16.1 ─► G2 v1.0 catalogs and session ─► G5 agent Button checks · G6 v1.0 Text headings
- │                   └─► G3 live write-back · G4 surface form rule
+ ├─► G1 web_core 0.16.1 ─► G2 v1.0 catalogs and session ─► G3 live write-back, native-control map ─► G4 surface form rule
+ │                                       └─► G5 agent Button checks · G6 v1.0 Text headings
  └─► P1 per-machine size table · P2 @internationalized/date · P3 derived CDN import map
           ▼
 first wave: C2 PasswordInput, C6 Field, C8 Checkbox (validating set) + C1 Input   (Phase 1 P17 before the C1 spec)
@@ -306,10 +319,10 @@ Phase 1 D5 ─► first Phase 2 Version PR          P4 Playwright 1.66, when it 
 | Step | Rows | Gate |
 |---|---|---|
 | 1 | F1, F2, G1, P1, P2, P3 | Spec APPROVED, every §10 row approved. F1 and F2 touch different `line-core` files and may run on parallel branches (PROCESS §4) |
-| 2 | F3, G2–G6 | F3 after F2 (same file). G2, G3 and G4 after G1; G5 and G6 after G2 |
-| 3 | C1, C2, C6, C8 | F1, F2, F3 and G2 merged. Each ships its descriptor in the same PR, on both protocol versions (plan §2.4; PRD §7.3). C1's spec after Phase 1 row P17 (plan §1.2) |
+| 2 | F3, G2–G6 | F3 after F1 and F2. G2 after G1; G3, G5 and G6 after G2; G4 after G3 |
+| 3 | C1, C2, C6, C8 | F1, F2, F3, G2, G3 and G4 merged. Each ships its descriptor in the same PR, on both protocol versions (plan §2.4; PRD §7.3). C1's spec after Phase 1 row P17 (plan §1.2) |
 | 4 | G7 | C1, C2, C6, C8, G3, G4, G5 merged |
-| 5 | C3, C4, C5, C7, C9–C15 | G7 merged (plan §6). C4 after P2; C5 after C1; C9's spec after its probe gate (§6.C.2); C11's spec after Phase 1 row P17 |
+| 5 | C3, C4, C5, C7, C9–C15 | G7 merged (plan §6). C4 after P2; C5 after C1; C9's spec after its probe gate (§6.C.2); C11's spec after Phase 1 row P17; C3, C4, C5 and C9–C15 run their `<line-fieldset>` assertion after C7 merges (§6.C.2 C7) |
 | 6 | G8, S1, rows D1, D2, D3 | G8 after C4, C5, C7, C9, C11, C12, C13 and C14; S1 after C9–C13 (D31); row D1 after C1 and C6; row D2 after C1, C5, C6, C7, C11 and G7; row D3 after Phase 1 row D5 and step 3 |
 | 7 | G9, P5, Z1 | G9 after every G and agent-exposed C row; P5 after every other row except P4; Z1 after P5's Version PR merges. P4 runs when Playwright 1.66 ships and is no exit dependency (§6.P.4) |
 
@@ -323,7 +336,7 @@ Phase 1 D5 ─► first Phase 2 Version PR          P4 Playwright 1.66, when it 
 
 - **Owner:** webcomponents-supervisor (plan §4.0). File classes follow §4.0.
 - **Deps:** spec APPROVED. Blocks every form-associated C row (C2–C4, C8–C15), and C1, C5, C6 and C7, whose tests use
-  its test element.
+  its test element from `@websublime/line-testing/form-control` (§4.5).
 - **Changes**
   - `packages/line-core/src/form-control.ts` (+): the `FormControl` mixin, applied over `FormAssociated(LineElement)`
     (§10 SD1). It implements `formResetCallback`, `formDisabledCallback` and `formStateRestoreCallback`, the value
@@ -333,8 +346,9 @@ Phase 1 D5 ─► first Phase 2 Version PR          P4 Playwright 1.66, when it 
     validation anchor and the machine setter that a reset calls.
   - `packages/line-core/src/index.ts`: re-exports the mixin and its types (§4.1).
   - `packages/line-core/src/form-associated.ts:48`: the restore callback comment names navigation only (R2 §2.4, §5 C6).
-  - `packages/line-core/__tests__/integration/form-control/` (+): a form-associated test element with an inner native
-    `<input>`, and the Browser-tier proofs below.
+  - `packages/line-testing/src/form-control.ts` (+) and the `./form-control` export: the F1 test element, a
+    form-associated element with an inner native `<input>` (§4.5). `packages/line-core/__tests__/integration/form-control/`
+    (+) holds its fixture pages and the Browser-tier proofs below.
   - A `line-core` `minor` changeset, which is `line-core`'s first Phase 2 `minor` and releases it as `0.3.0` (§7.1).
 
 **Contract**
@@ -361,8 +375,13 @@ Phase 1 D5 ─► first Phase 2 Version PR          P4 Playwright 1.66, when it 
   `type="datetime-local"` or `type="time"` submits at the same granularity, so a field without date parts submits no
   date (D18; R5 §4 item 2; §10 SD25).
 - A native input inside the component's shadow root never joins the page's form, because its form owner is looked up
-  in its own tree (R1 §2.3, probe P1). It MAY keep a `name` the machine needs, such as Zag's radio grouping, and MUST
-  NOT carry a `form` attribute (R1 §5 item 3).
+  in its own tree (R1 §2.3, probe P1). It MAY keep a `name` the machine needs and MUST NOT carry a `form` attribute
+  (R1 §5 item 3).
+- A machine input in the page tree, as in a light-DOM family (Radio Group's radios, Select's hidden `<select>`), would
+  join the author's form. The component sets `form=""` on it, so it has no form owner and adds no `FormData` entry;
+  radios with no form owner still group by name in one tree `[INFERENCE: HTML radio grouping; the C9 gate proves it]`.
+  It is the component's own machine-rendered element, not author DOM (MANIFESTO Law 5 `:47`), and the rule mirrors
+  §10 SD17. C9 and C11 gate it (§6.C.2).
 
 *Disabled.*
 
@@ -375,9 +394,11 @@ Phase 1 D5 ─► first Phase 2 Version PR          P4 Playwright 1.66, when it 
 - The component disables every native control in its shadow root while disabled, the inner text input and any hidden
   machine input included. A disabled host that delegates focus to an enabled inner input still takes focus and typing
   (R9 §2.4, probe P5).
-- Zag's own `trackFieldsetDisabled` stays inert, because `closest('fieldset')` finds nothing from inside the shadow
-  root (R1 §2.4; R9 §2.8). No component template puts a `<fieldset>` above a machine input in its shadow root, which
-  would wake that tracking with its 1.49.0 defects.
+- Zag's own `trackFieldsetDisabled` stays inert for a machine input inside a shadow root, because `closest('fieldset')`
+  finds nothing there (R1 §2.4; R9 §2.8). No component template puts a `<fieldset>` above a machine input in its shadow
+  root, which would wake that tracking with its 1.49.0 defects. In a light-DOM family, Zag's `trackFormControl` runs on
+  the light-DOM root and finds the author's form and fieldset (R1 §2.3); the C9 and C11 gates show it inert or
+  overridden (§6.C.2).
 
 *Reset (R2 §4 item 3).*
 
@@ -389,8 +410,10 @@ Phase 1 D5 ─► first Phase 2 Version PR          P4 Playwright 1.66, when it 
 *Restore (R2 §4 item 4).*
 
 - The saved state is a string, or a `FormData` of string entries for a multi-value control, stamped with the host's
-  `localName` and `name`. `formStateRestoreCallback` ignores a state stamped for another element, so the Firefox
-  misroute leaves the control at its default instead of corrupting it (R2 §2.4).
+  `localName` and `name`. `formStateRestoreCallback` ignores a state stamped for another element and still calls
+  `setFormValue` with the default, because Firefox restores the misrouted submission value itself (R2 §2.4). The stamp
+  check also accepts the string form of a one-entry state, because WebKit turns a saved list of one item into a string
+  (R2 §2.4 `[INFERENCE]`).
 - The callback always calls `setFormValue` itself, because Chromium and Firefox restore the submission value and WebKit
   does not (R2 §2.4).
 - It accepts a restore that arrives after the first render, and in Chromium after `load` (R2 §2.4).
@@ -412,11 +435,11 @@ Phase 1 D5 ─► first Phase 2 Version PR          P4 Playwright 1.66, when it 
   (`valueMissing`, `patternMismatch`, `typeMismatch`, `rangeUnderflow`, `rangeOverflow`, `stepMismatch`), the layer
   reads the message from a native `<input>` in the component's shadow root that carries the same constraint and value.
   `tooShort` and `tooLong` hold only after a user edit, and an input whose value a script set never raises them
-  (R2 §2.1, probe 3.1; whatwg/html#10360), so their message comes from the rendered inner input the user edited,
-  otherwise from the consumer attribute the component spec names. A flag no native input can phrase takes that consumer
-  attribute, and `custom-validity` overrides all (§10 SD3). R2 §2.1 read messages only from rendered inner inputs, so
-  a native input that is not rendered is a gate (Acceptance) `[INFERENCE: the scratch-input technique,
-  whatwg/html#10360, is unprobed]`.
+  (R2 §2.1; probe 3.1 for `tooShort`, `[INFERENCE: not probed separately]` for `tooLong`; whatwg/html#10360), so their
+  message comes from the rendered inner input the user edited, otherwise from the consumer attribute the component spec
+  names. A flag no native input can phrase takes that consumer attribute, and `custom-validity` overrides all (§10 SD3).
+  R2 §2.1 read messages only from rendered inner inputs, so a native input that is not rendered is a gate (Acceptance)
+  `[INFERENCE: the scratch-input technique, whatwg/html#10360, is unprobed]`.
 - The layer reflects `data-invalid` and `:state(invalid)` from `validity.valid` on every change, as rule C4 requires
   (ARCHITECTURE §17.2 rule C4 `:1637`, §14.8 `:1282`; `button.ts:344`).
 - A `readonly` host is barred from constraint validation by the platform (R2 §2.1).
@@ -469,6 +492,9 @@ passes (`.github/workflows/checks.yml:9`, `:47`; R2 §6 Q11).
 - Constraint validation for `required`, `pattern` (with a `v`-flag class), `minlength`, `min`, `max` and `step`, and
   for `custom-validity`: `checkValidity()`, `reportValidity()`, `:invalid` and `:valid`, a blocked submission, and focus
   on the anchor.
+- `maxlength`: a value set from script longer than `maxlength` raises no `tooLong`; after a user edit that leaves it
+  longer, the flag holds and its message is non-empty, in three engines (R2 §2.1 `[INFERENCE: tooLong not probed
+  separately]`).
 - `data-invalid` and `:state(invalid)` follow `validity.valid` on every change, `custom-validity` included.
 - The SD3 message gate: a native `<input>` that is not rendered, carrying `required`, `pattern`, `min`, `max`, `step` or
   a `type` and a value set from script that violates it, yields the UA's non-empty `validationMessage` in three engines.
@@ -480,16 +506,19 @@ passes (`.github/workflows/checks.yml:9`, `:47`; R2 §6 Q11).
   `toBeDisabled()` does not see a form-associated element's state, so the tests assert those four facts instead
   (R9 §3.6). C7 adds the case of a native fieldset inside `<line-fieldset>`.
 - Restore on a back navigation in three engines. The test also runs the Firefox misroute variant, two elements whose
-  definitions run against tree order, and asserts that neither shows the other's value (R2 §2.4, §6 Q5). Restore on
-  reload is not asserted, because only Firefox restores there.
+  definitions run against tree order, and asserts that neither shows the other's value and that `FormData` holds each
+  one's default (R2 §2.4, §6 Q5). Restore on reload is not asserted, because only Firefox restores there. C12 adds the
+  WebKit case of a multi-value control with zero and with one selected value (§6.C.2 C12).
 - The `user-invalid` state follows §10 SD4: absent at load, present after a user edit and `focusout` while invalid,
   present after a blocked submission, cleared by a reset.
 - Implicit submission follows §10 SD5: Enter in the inner input clicks an enabled default button and submits its
   `name=value`; a disabled default button submits nothing; with no submit button the blocking-field count decides.
-- Enter while an IME composition is active submits nothing, in Chromium (CDP composition). Firefox and WebKit stay
-  recorded gaps: no method in the notes holds a composition open there, and Playwright's `insertText` arrives as one
-  `insertCompositionText` (R5 §2.5) `[INFERENCE: it opens and commits the composition in one call, so a later Enter is
-  an ordinary Enter]`; R2 §2.5 probed no IME. A Chromium failure returns SD5 to Miguel.
+- Enter while an IME composition is active submits nothing, in Chromium through a CDP composition `[INFERENCE: the
+  method is unprobed]`. The test first shows that the Enter keydown carries `isComposing: true`; if it does not, that is
+  a recorded method gap, not an SD5 failure. Firefox and WebKit stay recorded gaps: no method in the notes holds a
+  composition open there, and Playwright's `insertText` arrives as one `insertCompositionText` (R5 §2.5) `[INFERENCE: it
+  opens and commits the composition in one call, so a later Enter is an ordinary Enter]`; R2 §2.5 probed no IME. A
+  Chromium failure with `isComposing: true` returns SD5 to Miguel.
 - `line-validity-change` fires when `custom-validity` changes with no user event.
 - The reflection hand-off names the inner input in three engines, and its description in Chromium, through the
   Chromium CDP tree (§7.3).
@@ -526,7 +555,7 @@ passes (`.github/workflows/checks.yml:9`, `:47`; R2 §6 Q11).
 
 #### 6.F.3 F3 — The run-time catch (D5), behind a probe gate
 
-- **Owner:** webcomponents-supervisor. **Deps:** F2. Blocks every machine C row (plan §8, run-time catch row).
+- **Owner:** webcomponents-supervisor. **Deps:** F1, F2. Blocks every machine C row (plan §8, run-time catch row).
 - **Probe first.** The controller catches errors only while it constructs, subscribes and starts the machine
   (`line-machine-controller.ts:30-34`). Zag runs actions in a microtask of `send`, outside that `try`, so a run-time
   action error is an uncaught page error, the controller stays out of fallback, and the form value and the visible
@@ -561,21 +590,21 @@ Row numbers follow the PRD §7.4 table (`docs/PRD.md:957-973`); the execution or
 
 | Task | Component | Spec | Deps (beyond step gates) | `agentExposed` expected | htmx row expected |
 |---|---|---|---|---|---|
-| C1 | Input | `0023-input.md` | F2, F3, G2; Phase 1 P17 before the spec | `true` | harness, path (a) through the slotted control |
+| C1 | Input | `0023-input.md` | F2, F3, G2, G3, G4; Phase 1 P17 before the spec | `true` | harness, path (a) through the slotted control |
 | C2 | PasswordInput | `0024-password-input.md` | F1–F3, G2 | `true` | harness, path (a) |
-| C3 | SearchInput | `0025-search-input.md` | F1–F3, G7 | `true` | harness, path (a) |
-| C4 | DateInput | `0026-date-input.md` | F1–F3, G7, P2 | `true` | harness, path (a) |
-| C5 | Textarea | `0027-textarea.md` | C1, F2, F3, G7 | `true` | harness, path (a) through the slotted control |
+| C3 | SearchInput | `0025-search-input.md` | F1–F3, G7; C7 for the `<line-fieldset>` assertion | `true` | harness, path (a) |
+| C4 | DateInput | `0026-date-input.md` | F1–F3, G7, P2; C7 for the `<line-fieldset>` assertion | `true` | harness, path (a) |
+| C5 | Textarea | `0027-textarea.md` | C1, F2, F3, G3, G4, G7; C7 for the `<line-fieldset>` assertion | `true` | harness, path (a) through the slotted control |
 | C6 | Field | `0028-field.md` | F1–F3, G2 | `true` | `n/a` expected: neither value-bearing nor compound |
-| C7 | Fieldset | `0029-fieldset.md` | F1, G7 | `true` | `n/a` expected: neither value-bearing nor compound |
+| C7 | Fieldset | `0029-fieldset.md` | F1, G3, G4, G7 | `true` | `n/a` expected: neither value-bearing nor compound |
 | C8 | Checkbox | `0030-checkbox.md` | F1–F3, G2 | `true` | harness, path (a) |
-| C9 | Radio Group | `0031-radio-group.md` | F1–F3, G7; the item-shape gate before the spec | `true` | harness, path (a) |
-| C10 | Switch | `0032-switch.md` | F1–F3, G7 | `true` | harness, path (a) |
-| C11 | Select | `0033-select.md` | F1–F3, G7; Phase 1 P17 before the spec | `true` | harness, path (a) |
-| C12 | Toggle Group | `0034-toggle-group.md` | F1–F3, G7 | `true` | harness, path (a) |
-| C13 | Slider | `0035-slider.md` | F1–F3, G7 | `true` | harness, path (a) |
-| C14 | Number Input | `0036-number-input.md` | F1–F3, G7 | `true` | harness, path (a) |
-| C15 | Editable | `0037-editable.md` | F1–F3, G7 | `true` | harness, path (a) |
+| C9 | Radio Group | `0031-radio-group.md` | F1–F3, G7; the item-shape gate before the spec; C7 for the `<line-fieldset>` assertion | `true` | harness, path (a) |
+| C10 | Switch | `0032-switch.md` | F1–F3, G7; C7 for the `<line-fieldset>` assertion | `true` | harness, path (a) |
+| C11 | Select | `0033-select.md` | F1–F3, G7; Phase 1 P17 before the spec; C7 for the `<line-fieldset>` assertion | `true` | harness, path (a) |
+| C12 | Toggle Group | `0034-toggle-group.md` | F1–F3, G7; C7 for the `<line-fieldset>` assertion | `true` | harness, path (a) |
+| C13 | Slider | `0035-slider.md` | F1–F3, G7; C7 for the `<line-fieldset>` assertion | `true` | harness, path (a) |
+| C14 | Number Input | `0036-number-input.md` | F1–F3, G7; C7 for the `<line-fieldset>` assertion | `true` | harness, path (a) |
+| C15 | Editable | `0037-editable.md` | F1–F3, G7; C7 for the `<line-fieldset>` assertion | `true` | harness, path (a) |
 
 - `agentExposed` defaults to `true` (ARCHITECTURE §17.3 `:1655`). Each component spec confirms the column or sets
   `false` with a reason (Phase 1 spec §10 SD38).
@@ -596,9 +625,10 @@ These rules cover every Phase 2 control and every later control that joins the s
 - Each machine row measures its host update rate on the Phase 1 signal with `measureHostUpdates` and records it in its
   PR; a row past the Phase 1 budget stops and returns to the orchestrator (Phase 1 spec §6.C.1, §10 SD18).
 
-*Hidden machine inputs.* A machine input that is not the component's focus and accessible node (Slider's hidden text
-input, Select's hidden `<select>`, DateInput's hidden input) carries no `name` and no `form` attribute, because it has
-no form owner anyway (R1 §2.3; ARCHITECTURE §15.1 `:1393`). Whether the component renders it at all is the component
+*Hidden machine inputs.* A machine input that is not the component's focus and accessible node and sits in the
+component's shadow root (Slider's hidden text input, DateInput's hidden input) carries no `name` and no `form`
+attribute, because it has no form owner (R1 §2.3; ARCHITECTURE §15.1 `:1393`). A machine input in the page tree, as in
+a light-DOM family, carries `form=""` (§6.F.1 Form value). Whether the component renders it at all is the component
 spec's choice, after a probe in three engines that the machine works without it.
 
 *Role element and labelling.*
@@ -719,6 +749,9 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
     for a `required` slotted control, and `data-disabled` for a `disabled` slotted control and for one inside a disabled
     ancestor `<fieldset>`, in three engines, so G7's TextField path holds (§6.G.7). This cross-test lands in whichever
     of C1 and C6 merges second.
+  - `line` catalog node (§6.C.3; §10 SD28): on both protocol versions, an Input node renders `<line-input>` with a
+    surface-created `<input>` in its slot that carries `form=""`, and a bound value writes back on `line-input` and
+    `line-change`, in three engines.
 
 **C2 PasswordInput** (Custom, settled 2026-11-27; `docs/PRD.md:281`; ARCHITECTURE §8 `:442`)
 
@@ -796,7 +829,7 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
 - Anatomy, form, Field and events as C1, through `src/shared/slotted-control.ts`. Auto-resize sets the height of the
   adopted `<textarea>`, which Law 5 allows (ARCHITECTURE §6 `:393`). Native resize stays on by default (ARCHITECTURE
   §16.2 `:1574`). Enter inserts a newline, as a native textarea does.
-- Gate: as C1.
+- Gate: as C1, the `line` catalog node with a surface-created `<textarea>` included (§6.C.3).
 
 **C6 Field** (Custom; ARCHITECTURE §9 `:500-524`; D11–D13)
 
@@ -829,8 +862,8 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
 - The floating label is not built in; `data-focused` and `data-filled` enable it in CSS, and row D1 documents it
   (ARCHITECTURE §9 `:517`).
 - Gates, in three engines unless stated:
-  - Field around a native `<input>`, a native `<select>` and the F1 test element proves the state priorities and the
-    label hand-off (R3 §2.6).
+  - Field around a native `<input>`, a native `<select>` and the F1 test element (`@websublime/line-testing/form-control`,
+    §4.5) proves the state priorities and the label hand-off (R3 §2.6).
   - Hidden-error removal: through the description in the Chromium CDP tree, and in Firefox and WebKit through a read-back
     of the control's `ariaDescribedByElements`, which in Firefox runs on a second page until P4 (§7.3, §7.6; R3 §2.4).
   - After a blocked submission of a form with two invalid controls, each control's Field shows `data-error`; a reset of a
@@ -848,8 +881,16 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
 - Reset sheet: the fieldset and legend rules of `reset.fieldset.css` apply to the slotted fieldset through
   `::slotted(fieldset)`; a legend, which is not a slotted element, takes consumer CSS (ARCHITECTURE §14.7 `:1211`;
   R9 §6 Q2).
-- Gates: `::slotted(fieldset)` neutralises the fieldset in three engines `[INFERENCE: not probed]`; the §6.F.1
-  disabled assertions pass for a native fieldset inside `<line-fieldset>` (plan §7.1).
+- Gates: `::slotted(fieldset)` neutralises the fieldset in three engines `[INFERENCE: not probed]`. The §6.F.1 disabled
+  assertions pass for a native fieldset inside `<line-fieldset>` on every form control merged before C7: C1, C2, C6's
+  control set (a native `<input>`, a native `<select>` and the F1 test element) and C8 (plan §7.1). Each form-associated
+  row merged after it (C3, C4, C5, C9–C15) runs the same assertion in its own acceptance, with C7 as its Dep for it.
+- `line` catalog node (§6.C.3; §10 SD28): on both protocol versions, a Fieldset node renders `<line-fieldset>` around a
+  surface-created `<fieldset>` and `<legend>`, the node's children sit inside the `<fieldset>` after the `<legend>`, the
+  `<fieldset>` carries `form=""`, and a bound `disabled` disables the children, in three engines.
+- Gate: the group takes its accessible name from the node's `accessibility.label`, which the surface writes on the
+  native `<fieldset>`, in the Chromium CDP tree and in Playwright in three engines `[INFERENCE: the effect on the name is
+  unprobed]`.
 
 **C8 Checkbox** (Pre-built, `@zag-js/checkbox` 1.49.0)
 
@@ -871,7 +912,10 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
 - The item shape gate (before approval; D6; ARCHITECTURE §12 `:614`): a radio in an item's own shadow root does not
   join its group, so arrow keys do nothing and two radios stay checked (R1 §2.9, probe P3). The spec proposes an item
   shape and proves in four engine builds that arrow keys move and check, one radio stays checked, and Zag's item
-  queries find the items. R1 §2.9 and R8 §2.2 list the candidate shapes. A shape that fails returns to Miguel.
+  queries find the items. R1 §2.9 and R8 §2.2 list the candidate shapes. A shape that fails returns to Miguel. The same
+  gate shows, in three engines, that the radios carry `form=""` and add no `FormData` entry beside the host's value,
+  that grouping still works, and that Zag's `trackFormControl` on the light-DOM root is inert or overridden, its
+  form-reset hook and the R9 §2.8 fieldset defects included (§6.F.1). If `form=""` cannot hold, the row returns to Miguel.
 - zag#3239: the hidden radio takes `position: fixed` with zero insets, and the component's own focus calls pass
   `preventScroll: true`. On a plain light-DOM radio without Zag, `position: fixed` gave 0 px of scroll in a sticky
   header in four builds where `visuallyHiddenStyle` gave −360 px, and `preventScroll` on Zag's calls fixed `api.focus()`
@@ -893,10 +937,14 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
 
 **C11 Select** (Pre-built, `@zag-js/select` 1.49.0; family `./select`; D2, D14)
 
-- Anatomy: the light-DOM family of §4.2; no native `<select>` participates (ARCHITECTURE §16.2 `:1510`). The value
-  reaches the form only through the host (R4 §2.1; §6 Q9). Zag's composed `change` stops at the component's shadow
-  root (D10). Gate: no unprefixed `change` reaches the host or `document` on a pick, a property write or a form reset, in
-  three engines (R1 §2.5, §5 item 5 `[INFERENCE: a stopPropagation listener, not probed]`).
+- Anatomy: the light-DOM family of §4.2; no native `<select>` participates in the form (ARCHITECTURE §16.2 `:1510`).
+  The value reaches the form only through the host (R4 §2.1; §6 Q9). Zag's composed `change` must not reach consumers
+  (D10), and the gate decides the mechanism: no unprefixed `change` reaches the host or `document` on a pick, a property
+  write or a form reset, in three engines (R1 §2.5, §5 item 5).
+- Hidden `<select>` probe (before approval): if the family renders Zag's hidden `<select>`, it sits in the page tree and
+  carries `form=""`; the probe shows in three engines that it adds no `FormData` entry and that Zag's `trackFormControl`
+  on the light-DOM root is inert or overridden, its form-reset hook and the R9 §2.8 fieldset defects included (§6.F.1).
+  If `form=""` cannot hold, the row returns to Miguel.
 - Listbox layer: `line-select-content` carries `popover="manual"` and is shown and hidden from machine state, as Portal
   settled, with no Phase 3 component (R4 §2.3; `docs/specs/0013-portal.md` F1). Placement follows §10 SD14.
 - Focus outside: the remedy of §10 SD15 closes the listbox on every focus move outside the family, in the document,
@@ -930,6 +978,8 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
 - Gates: the item shape passes R1 probe P11 (roving focus and value with slotted items, scope on the host's tree) in
   four builds before approval; the `line-change` detail shape (`string` or `string[]` in single mode) is the spec's,
   consistent with the G8 adapter (R10 §6 Q11).
+- Gate: WebKit restores the group with zero and with one selected value, the one-entry state in its string form
+  (§6.F.1 Restore; R2 §2.4 `[INFERENCE]`).
 
 **C13 Slider** (Pre-built, `@zag-js/slider` 1.49.0)
 
@@ -967,6 +1017,11 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
 - Internal parts; preview and edit states; Escape reverts; Enter commits the edit and submits no form (§10 SD5).
 - Form: `FormControl`; the committed value is the form value.
 - Gate: the reflection-read gate of §6.C.1 (§10 SD27).
+- Gate: Tab out of edit mode commits the edit, on desktop and under Chromium `hasTouch` emulation (`maxTouchPoints` 1;
+  R4 probe P8), in three engines. Zag commits on blur only through its interact-outside tracking, which registers no
+  `focusin` listener on a touch device (R4 §2.4) `[INFERENCE: Editable's path read from the Zag 1.49.0 source, not
+  probed]`. If the gate fails, C15 applies the `focus-outside` helper of §10 SD15, which then serves Select and Editable,
+  as SD15 foresees its reuse.
 
 #### 6.C.3 Obligations of every C row
 
@@ -980,6 +1035,8 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
 | Zero axe violations in three engines, with the Firefox skip of §7.6 for Field-related rows and the §10 SD27 page split | PRD §5.2; plan §5.3; D32; §10 SD27 |
 | CEM JSDoc complete, `@fires` with a typed `detail` | ARCHITECTURE §17.2 rules C3, C7 |
 | Descriptor in the same PR, exposed or `agentExposed: false` with a reason; the surface render fixture and the surface axe test extended on both protocol versions | plan §2.4, §7.2; §6.G.2 |
+| A form-associated row, and C7 for its native fieldset, asserts on both protocol versions that its `line` catalog node's form participant, the host or its native control, carries `form=""` and adds no field, value or blocking validity to a host `<form>`, in three engines | plan §7.2; §10 SD17, SD28; §6.G.4 |
+| A form-associated row merged after C7 runs the §6.F.1 disabled assertions for a native fieldset inside `<line-fieldset>`; C7's acceptance covers the rows merged before it | plan §2.3, §7.1; §6.C.2 C7 |
 | htmx Tests row filled; harness run for each value-bearing or compound row, path (a) for each form participant | plan §7.1; PRD Appendix A |
 | Row in `docs/COMPETITIVE-COMPONENT-ANALYSIS.md` §4.2 | plan §7.1 |
 | Size row in the report; a pre-built row also in the per-machine table (§7.4) | plan §2.6, §7.1; D21 |
@@ -1050,15 +1107,20 @@ infra-supervisor edits. Every G row goes through security review, because agent 
 - The descriptor gains the native-control map (ARCHITECTURE §17.3 `:1650`; §10 SD28), a `nativeControl` field beside
   `slots` and `bindings` (`packages/line-genui/src/catalog/descriptor.ts:211-215`). It holds the native element's tag
   (`input`, `textarea` or `fieldset`), the slot it enters (`''` for the default slot), the props bound to that element,
-  and for Fieldset the prop that gives the `<legend>` its text. Every other descriptor leaves it absent.
-- The surface creates that element with the host, applies the G4 rule to it, writes its bound props, and slots it
-  before it appends the host, so the host upgrades with its control in place `[INFERENCE: the order is unprobed]`.
+  and for Fieldset the prop that gives the `<legend>` its text. For Fieldset the node's child list goes inside the native
+  `<fieldset>`, after its `<legend>`, not into the host, so the fieldset groups and disables the children (R9 §2.3), and
+  the surface writes the node's `accessibility.label` on that `<fieldset>`, which the surface creates, so it is not
+  author DOM (ARCHITECTURE §17.3 `:1650`, §17.4 `:1701`). Every other descriptor leaves the map absent.
+- The surface creates that element with the host, writes its bound props, and slots it before it appends the host, so
+  the host upgrades with its control in place `[INFERENCE: the order is unprobed]`; G4 adds `form=""` at creation.
 - Schema rule: a prop bound through the native-control map is an ordinary prop of the descriptor's schema, declared
   once (§6.G.2). The drift test checks it against a fixed list of the native element's attributes and properties, as
   it checks a native action event (Phase 1 spec AM-067), because the manifest does not list them.
-- Acceptance: on both protocol versions, a `line` catalog Input, Textarea and Fieldset node renders the host with its
-  native control in the slot, the control carries `form=""`, and a bound value writes back on `line-input` and
-  `line-change`.
+- Acceptance, on a fixture descriptor on both protocol versions: its `nativeControl` creates an `<input>`, a
+  `<textarea>`, and a `<fieldset>` with its `<legend>`; each lands in the host's slot; the `<fieldset>` holds the node's
+  children after its `<legend>`, and a bound `disabled` disables them; a bound value on the `<input>` and the
+  `<textarea>` writes back on `line-input` and `line-change`. Write-back applies to Input and Textarea only. The
+  `form=""` check is G4's (§6.G.4), and C1, C5 and C7 prove their real `line` catalog nodes (§6.C.3).
 
 #### 6.G.4 G4 — The surface form rule (§10 SD17)
 
@@ -1074,13 +1136,14 @@ infra-supervisor edits. Every G row goes through security review, because agent 
 - A host `<fieldset disabled>` still disables agent controls, and host CSS such as `form :invalid` still matches them;
   both are accepted and documented (R6 §2.4).
 - Agent data leaves only through the A2UI data model and actions (R6 §2.1).
-- G4 lands the rule and proves it on what exists when it merges: the agent Button and a test fixture descriptor whose
-  native-control map creates a native `<input>`. Gate: `form=""` on the fixture's `<input>` leaves it with no form owner
-  in three engines `[INFERENCE: R6 probed form-associated custom elements; the HTML form-owner rule is the same]`.
+- G4 lands the rule and proves it on what exists when it merges: the agent Button and the G3 fixture descriptor, whose
+  native-control map creates an `<input>`, a `<textarea>` and a `<fieldset>` (§6.G.3). Gate: `form=""` on each fixture
+  control leaves it with no form owner in three engines `[INFERENCE: R6 probed form-associated custom elements; the
+  HTML form-owner rule is the same]`.
 - Acceptance: a surface inside a host `<form>` adds no field, no value and no blocking validity to it from the agent
-  Button or the fixture, in three engines. Each later form type proves the same in the row that creates it: TextField
-  `shortText` and `obscured` and CheckBox in G7, and ChoicePicker, Slider, DateTimeInput and TextField `longText` and
-  `number` in G8.
+  Button or the fixture, in three engines. Each later form type proves the same in the row that creates it: every
+  `line` catalog node in its C row (§6.C.3), TextField `shortText` and `obscured` and CheckBox in G7, and ChoicePicker,
+  Slider, DateTimeInput and TextField `longText` and `number` in G8.
 
 #### 6.G.5 G5 — The agent Button and its checks (D27)
 
@@ -1097,8 +1160,8 @@ infra-supervisor edits. Every G row goes through security review, because agent 
 
 #### 6.G.7 G7 — TextField and CheckBox on both versions (D26)
 
-- The surface wraps each form type in `<line-field>`, so rule C4's error slot exists and Field labels the control
-  (ARCHITECTURE §17.3 `:1691`).
+- The surface wraps each form type in `<line-field>`, so rule C4's error slot exists; Field labels each type except
+  CheckBox, which its slotted text names (ARCHITECTURE §17.3 `:1691`).
 - TextField: `shortText` → `<line-input>` with a surface-created `<input>`; `obscured` → `<line-password-input>`
   (ARCHITECTURE §17.3 `:1680`; R6 §2.3). `longText` and `number` map in G8, which runs after C5 and C14 (§6.G.8); until
   then each takes the unmapped path, an inert placeholder and `line-a2ui-error` (ARCHITECTURE §17.3 `:1669`). v1.0
@@ -1132,8 +1195,9 @@ infra-supervisor edits. Every G row goes through security review, because agent 
 | `mutuallyExclusive`, `filterable: true` | `<line-select>` with its search (D14) | `[v]` ↔ `v` |
 | `multipleSelection`, `filterable: true` | the non-filterable target of its `displayStyle`, without a filter, until the Phase 4 Combobox (`docs/ARCHITECTURE.md:1687`) | as that target |
 
-- Slider: v1.0 `steps` gives `step = (max − min) / steps`; without `steps`, v0.9.1 included, `step` is 1, as the
-  upstream reference renders it (R6 §2.3, §4 item 8). The k-th stop the data model receives is
+- Slider: v1.0 `steps` gives `step = (max − min) / steps`; without `steps`, v0.9.1 included, `step` is 1
+  `[INFERENCE: the upstream reference sets no step, so a native range takes its default of 1; R6 did not probe it]`
+  (R6 §2.3, §4 item 8). The k-th stop the data model receives is
   `min + k·(max − min)/steps`, clamped to `max`, compared within 1e-9 × (max − min), so 0–10 in 3 steps writes
   multiples of 3.333…; C13 proves that Zag commits it (R6 §2.3; §6.C.2 C13).
 - DateTimeInput (R5 §2.6; D18; §10 SD21):
@@ -1342,9 +1406,10 @@ One MDX page under `apps/storybook/stories/`, as Phase 1 placed its guides (Phas
 - A `FormControl` component inherits `formAssociated` through `FormAssociated`, so the drift tests read it as Phase 1
   does (Phase 1 spec SD61). Input and Textarea follow §10 SD6.
 - Each family tag gets its own declaration, looked up by tag (Phase 1 spec §7.3).
-- Gate (F1): the manifest lists the members and the `@fires line-validity-change` that each `FormControl` subclass
-  inherits from the mixin, and the drift test reads them `[INFERENCE: inheritance of mixin events in the analyser is
-  not probed]`.
+- Gate (the first form-associated C row to merge, C2 or C8): the manifest lists the members and the
+  `@fires line-validity-change` that the component inherits from the mixin, and the drift test reads them
+  `[INFERENCE: inheritance of mixin events in the analyser is not probed]`. F1 adds no `FormControl` subclass under the
+  analyser's globs (`packages/line-components/custom-elements-manifest.config.mjs:6`), so it has nothing to check.
 
 ### 7.3 axe tier and accessibility assertions
 
@@ -1499,7 +1564,8 @@ wording (`docs/PRD.md:980-989`), and the plan's additions are in *italics*.
   engines.*
   - Tasks: F1, C7, and each form-associated row.
   - Check: the remaining items of the §6.F.1 acceptance list on each component, except restore for C2, which asserts no
-    restore (§6.C.2 C2), with C7's `<line-fieldset>` case.
+    restore (§6.C.2 C2). The `<line-fieldset>` case: C7's acceptance runs it on C1, C2, C6's control set and C8, and
+    each form-associated row merged after C7 runs it itself (§6.C.2 C7; §6.C.3).
 - [ ] *Input and Textarea prove the same through the author's slotted native control, before upgrade and after it, in
   three engines (MANIFESTO Law 8).*
   - Tasks: C1, C5.
@@ -1566,10 +1632,11 @@ wording (`docs/PRD.md:980-989`), and the plan's additions are in *italics*.
   - Check: the surface stories pass the §7.3 ruleset; the G5 acceptance.
 - [ ] *Every form control the surface creates follows the Phase 2 spec's surface rule, which states how a host-page
   `<form>`, C4 validity from A2UI checks and MANIFESTO Law 7 apply (§5.5).*
-  - Tasks: G4, G7, G8.
+  - Tasks: G4, G7, G8, and C1–C5 and C7–C15 for their `line` catalog nodes.
   - Check: a surface inside a host `<form>` adds no field, no value and no blocking validity to it, in three engines:
-    for Button and the G4 fixture (§6.G.4), for TextField `shortText` and `obscured` and CheckBox (§6.G.7), and for
-    ChoicePicker, Slider, DateTimeInput and TextField `longText` and `number` (§6.G.8).
+    for Button and the G4 fixture (§6.G.4), for TextField `shortText` and `obscured` and CheckBox (§6.G.7), for
+    ChoicePicker, Slider, DateTimeInput and TextField `longText` and `number` (§6.G.8), and for each C row's `line`
+    catalog node (§6.C.3).
 - [ ] `line-genui` emits the A2UI v1.0 catalogs beside v0.9.1, the surface renders both protocol versions, and the A2UI
   renderer leaves preview
   - Tasks: G1, G2, G9.
@@ -1650,7 +1717,7 @@ are not rows; §10.2 maps them.
 | SD25 | Which strings carry a date, a date-time and a time? | The HTML normalized strings at the field's granularity, for both the form value and the data model: `YYYY-MM-DD`, `YYYY-MM-DDTHH:MM` (seconds only at second granularity) and `HH:MM` (likewise). A time-only value carries no date (D18) | The same form value with data-model writes that always carry seconds, as the reference renderer writes `${date}T${time}:00`, which gives one value two strings; seconds always in both, which departs from the native normalized strings | R5 §2.6, §4 items 2 and 7; R6 §2.3; D18 | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
 | SD26 | How does the isolation scan treat a tag name that is also an event name, such as `line-input`? | The scan matches such a tag only in tag contexts: `<line-input`; `customElements.define(`, `get(` and `whenDefined(`; `createElement(`; and CSS or selector strings such as a `querySelector(` argument. The first row after which the scan sees both the `./input` row and another bundle that carries the string makes the `bundle-splitting.test.ts` change (§7.5) | (b) An `ALLOWED_TAG_REFERENCES` row per emitting subpath, which loses detection of a real reference to the tag in those bundles; (c) renaming the event, which changes ARCHITECTURE §17.2 rule C3 (`:1636`) and §9 (`:520`) | `packages/line-components/__tests__/bundle-splitting.test.ts:118`, `:204-207`; ARCHITECTURE §17.2 rule C3 `:1636`; coherence review round 1, ARCHITECTURE lens finding 2 | Coherence review round 1, row 01-Z34; decision, Miguel 2026-12-02 | Approved — Miguel 2026-12-02 |
 | SD27 | How do rows whose test pages carry reflected ARIA element references avoid the Playwright 1.65.1 Firefox crash until P4? | D32's Firefox axe skip stays scoped to Field-related rows. Every row whose page carries reflected references (C4, C8, C9, C10, C13, C14, C15, and the Field-related rows for the Firefox tests they still run) splits pages: Firefox axe on a page with no role locator, role locators on a separate page. Until P4 no Phase 2 component reads an ARIA element-reflection property at run time: a forwarding getter returns the stored list, and Field keeps its own described-by list. Each such row carries the gate (§6.C.1; §7.6) | (b) Widening D32's skip to those rows, which drops Firefox axe coverage on seven components | R3 §2.8 (F12: axe and a role locator crash Firefox in either order); D32; coherence review round 4, research lens finding 3 | Coherence review round 4, row 01-Z34; decision, Miguel 2026-12-02 | Approved — Miguel 2026-12-02 |
-| SD28 | How does a `line` catalog node of Input, Textarea or Fieldset get its native control? | A descriptor member, the native-control map (ARCHITECTURE §17.3 `:1650`), through which the surface creates the native control in the component's slot and applies the G4 surface form rule to it; G3 names and shapes it as `nativeControl` and states the schema rule (§6.G.3). G4's rule covers every native control the surface creates, from either catalog. `agentExposed` stays `true` for C1, C5 and C7 | (b) `agentExposed: false` for the three, which leaves the `line` catalog without a text field, a textarea or a fieldset | ARCHITECTURE §17.3 `:1647-1655`, §15.1 `:1375`; `packages/line-genui/src/catalog/descriptor.ts:192-216`; coherence review round 4, ARCHITECTURE lens finding 2 | Coherence review round 4, row 01-Z34; decision, Miguel 2026-12-02 | Approved — Miguel 2026-12-02 |
+| SD28 | How does a `line` catalog node of Input, Textarea or Fieldset get its native control? | A descriptor member, the native-control map (ARCHITECTURE §17.3 `:1650`), through which the surface creates the native control in the component's slot and applies the G4 surface form rule to it; G3 names and shapes it as `nativeControl` and states the schema rule (§6.G.3). G4's rule covers every native control the surface creates, from either catalog. `agentExposed` stays `true` for C1, C5 and C7. Consequences: a Fieldset node's children go inside the native `<fieldset>` after its `<legend>`, the surface writes the node's `accessibility.label` on that `<fieldset>`, and write-back applies to Input and Textarea only (§6.G.3; §6.C.2 C7) | (b) `agentExposed: false` for the three, which leaves the `line` catalog without a text field, a textarea or a fieldset | ARCHITECTURE §17.3 `:1647-1655`, §15.1 `:1375`, §17.4 `:1701`; `packages/line-genui/src/catalog/descriptor.ts:192-216`; coherence review round 4, ARCHITECTURE lens finding 2; round 5, ARCHITECTURE lens finding 4 | Coherence review rounds 4 and 5, row 01-Z34; decision, Miguel 2026-12-02 | Approved — Miguel 2026-12-02 |
 
 ### 10.2 Coverage of plan §5.5 and the (B) list
 
@@ -1814,9 +1881,10 @@ and 9, which this branch lands.
 | 16 | `docs/specs/01-spec-core-primitives.md:3`, `:9`, `:2624` | The Status and Source Architecture lines name v0.8.31 and AM-127, whose row records that the spec cites no ARCHITECTURE line outside §12, so nothing else moves | Done in this branch |
 | 17 | `docs/specs/01-spec-core-primitives.md:2170` | §7.5, the Isolation scan row: a tag that is also an event name is matched only in tag contexts (§10 SD26), through an `AM-nnn` with trigger `decision` (Miguel, 2026-12-02) | The first commit of the row that changes `bundle-splitting.test.ts` (§7.5) |
 | 18 | `docs/plans/02-plan-essential-forms.md:722-723`, `:733-734` | §10.1 adds a tenth action: decide a desktop screen-reader pass for DateInput's moved live region, its "Empty" replacement and segment values (R5 §6 Q7) | Done in this branch |
-| 19 | `docs/ARCHITECTURE.md:14`, `:1650` | §17.3 adds the native-control map (§10 SD28); ARCHITECTURE v0.8.32, whose revision note and field move the live ARCHITECTURE locators of this spec and the plan, realigned in this branch | Done in this branch |
+| 19 | `docs/ARCHITECTURE.md:14`, `:1650`, `:1658`, `:1691` | §17.3 adds the native-control map with the Fieldset children and name clause (§10 SD28), the drift-test exception for it and the CheckBox naming exception; ARCHITECTURE v0.8.32, whose revision note and field move the live ARCHITECTURE locators of this spec and the plan, realigned in this branch | Done in this branch |
 | 20 | `docs/specs/01-spec-core-primitives.md:3`, `:9`, `:2625` | AM-128: the Status and Source Architecture lines name v0.8.32; that spec cites no ARCHITECTURE line outside §12 | Done in this branch |
-| 21 | Phase 1 spec §6.G.1 Fields (`docs/specs/01-spec-core-primitives.md:1317`) | The descriptor gains the native-control map (§6.G.3; §10 SD28), through an `AM-nnn` with trigger `decision` (Miguel, 2026-12-02) | G3's first commit |
+| 21 | Phase 1 spec §6.G.1 Fields (`docs/specs/01-spec-core-primitives.md:1317`) and §6.G.5 Contract and Acceptance (`:1615`, `:1625`) | The descriptor gains the native-control map, and the drift test checks a prop it binds against a fixed list of the native element's members (§6.G.3; §10 SD28; ARCHITECTURE §17.3 `:1658`), through an `AM-nnn` with trigger `decision` (Miguel, 2026-12-02) | G3's first commit |
+| 22 | Phase 1 spec §4.6 manifest (`docs/specs/01-spec-core-primitives.md:438-441`) | `@websublime/line-testing` gains `./form-control`, the F1 test element (§4.5), through an `AM-nnn` with trigger `decision` (Miguel's AM-055 precedent, applied by row 01-Z34 on 2026-12-02) | F1's first commit |
 
 ---
 
