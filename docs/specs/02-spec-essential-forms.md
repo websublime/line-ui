@@ -1,7 +1,7 @@
 # SPEC: Phase 2 — Essential Forms
 
-**Status:** DRAFT — Miguel approved every §10 row on 2026-11-30 and resolved §11.1; the coherence review comes next
-(PROCESS §5)
+**Status:** DRAFT — Miguel approved SD1–SD25 on 2026-11-30 and SD26 on 2026-12-02, and resolved §11.1; the coherence
+review comes next (PROCESS §5)
 **Author:** Ada (architect), for row 01-Z34
 **Date:** 2026-11-30
 **Phase target:** line://ui v0.3.0
@@ -669,11 +669,11 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
   (ARCHITECTURE §17.2 rule C4 `:1636`). `value` reads and writes the slotted control's `value` (Law 5).
 - Field: the host's forwarding overrides give Field what it reads from a line control (ARCHITECTURE §9 `:505`,
   `:512`, `:520`). Field's references reach the slotted control through `ariaLabelledByElements` and
-  `ariaDescribedByElements`. `validity`, `validationMessage`, `required` and `readOnly` read through to the slotted
-  control. The host reflects `data-user-invalid` and `:state(user-invalid)` from the slotted control's `:user-invalid`,
-  which a native `<input>` matches after interaction (R2 §2.2). It fires `line-validity-change` when the slotted
-  control's validity changes without a user event, as after `setCustomValidity()`. §10 SD6 stands, because the host
-  itself never sets a form value or validity.
+  `ariaDescribedByElements`. `validity`, `validationMessage`, `required`, `readOnly` and `disabled` read through to the
+  slotted control, and the host reflects `data-disabled` from it. The host reflects `data-user-invalid` and
+  `:state(user-invalid)` from the slotted control's `:user-invalid`, which a native `<input>` matches after interaction
+  (R2 §2.2). It fires `line-validity-change` when the slotted control's validity changes without a user event, as after
+  `setCustomValidity()`. §10 SD6 stands, because the host itself never sets a form value or validity.
 - Events: `line-input` and `line-change` from the slotted control's `input` and `change`. The native `input` and
   `change` bubble from the light-DOM control as they always do; the component dispatches neither (rule C3).
 - Implicit submission, autofill, IME and restore are the native control's own (ARCHITECTURE §15.1 `:1372`).
@@ -683,14 +683,15 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
   - The R1 and R2 probes run on the slotted-native anatomy: restore on back navigation, reset, the `form` attribute,
     fieldset disabling and implicit submission, before and after upgrade, in three engines (R7 §7 Q12; plan §7.1).
   - The §10 SD6 host shape: a host with no form value adds no `FormData` entry and does not change `checkValidity()`;
-    under SD6 (b), its `formResetCallback` runs after the slotted control has reset `[INFERENCE: not probed]`.
+    under §10 SD6, its `formResetCallback` runs after the slotted control has reset `[INFERENCE: not probed]`.
   - Autofill detection, by this mechanism: the host reflects `data-autofill` and `:state(autofill)` from the slotted
     `<input>`'s `:autofill`, and the row proves it per engine before the component claims detection there. It was
     observed in Chromium only (`docs/PRD.md:280`; ARCHITECTURE §15.3 `:1434`; R2 §2.6), and BCD marks Firefox's
     `:autofill` as matching username and password fields only (R2 §2.6). The shadow `reset.input.css` trick does not
     reach a slotted input.
-  - Field around `<line-input>` shows `data-error` after interaction with an invalid slotted control, and
-    `data-required` for a `required` slotted control, in three engines, so G7's TextField path holds (§6.G.7).
+  - Field around `<line-input>` shows `data-error` after interaction with an invalid slotted control, `data-required`
+    for a `required` slotted control, and `data-disabled` for a `disabled` slotted control and for one inside a disabled
+    ancestor `<fieldset>`, in three engines, so G7's TextField path holds (§6.G.7).
 
 **C2 PasswordInput** (Custom, settled 2026-11-27; `docs/PRD.md:281`; ARCHITECTURE §8 `:441`)
 
@@ -741,7 +742,7 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
     announcement reaching assistive technology in Firefox or WebKit (R5 §2.2; R3 §2.4), so the probe uses a proxy. In
     three engines the moved region keeps `role="alert"`, `aria-live="assertive"` and `aria-atomic="true"`, and its text
     updates on each announce; in Chromium the CDP live-region properties confirm it `[INFERENCE: unprobed]`. A failed
-    probe returns to Miguel (plan §8). A real screen-reader pass is Miguel's action under plan §10.1.
+    probe returns to Miguel (plan §8). A desktop screen-reader pass is Miguel's decision (plan §10.1 `:733-734`).
   - "Empty" (before approval; §11.1 R1): the machine announces a fixed English "Empty" with no translation hook
     (R5 §2.5). DateInput replaces that announcement through the live region it moved into its shadow root, with text the
     consumer supplies, so no dependency string without an override reaches assistive technology (MANIFESTO Out of Scope
@@ -750,9 +751,10 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
     engines, beside the proxy of the gate above `[INFERENCE: unprobed]`. If replacement proves impossible, DateInput
     accepts the string until upstream adds a `translations` key (plan §10.1), and the row routes an Out of Scope
     sentence for `docs/MANIFESTO.md:66` back to the main session as a document change (§11.2 item 12).
-  - Segment values: each segment's value and `valuetext` are asserted in the Chromium CDP tree. Chromium reports
-    `valuetext: ""` for the span segments (R5 §2.2), and what a screen reader then reads is a recorded gap, pending the
-    VoiceOver or manual pass that is Miguel's call (plan §10.1; R5 §6 Q7).
+  - Segment values, in the Chromium CDP tree: each segment's `value` is `0` while its placeholder shows and equals the
+    segment's number once set (R5 §2.2). `valuetext` is recorded as the observed `""` and is not asserted against
+    `aria-valuetext`; what a screen reader then reads is the recorded gap of the §10.2 R5 Q7 row, pending the desktop
+    screen-reader pass that is Miguel's decision (plan §10.1 `:733-734`; R5 §6 Q7).
   - The time-only value has no date in `FormData` or in `line-change`, in three engines; the R5 probe committed today's
     date through `onValueChange` (R5 §2.5).
   - The digit normaliser and the composition restore in Chromium (CDP composition) and Firefox; WebKit composition
@@ -779,7 +781,10 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
 - `data-error` is the shown error, which is the explicit `error` (§10 SD8) or the control's interaction state. Field reads
   `:state(user-invalid)` on a line control and `:user-invalid` on a native control. It never reads `:user-invalid` on a
   custom element, which Firefox matches from load (R2 §2.2; §10 SD4).
-- Disabled: §10 SD9.
+- Disabled: §10 SD9, as is. For a slotted-native host (C1, C5), Field applies SD9 to the slotted control: it re-reads
+  `:disabled` on the slotted control, and the `MutationObserver` watches that control's `disabled` attribute and the
+  `<fieldset>` elements above it. This applies SD9's mechanism to another element; it adds none. The C6 spec states
+  how Field finds the slotted control without importing C1 or C5 (MANIFESTO Law 4 `:45`).
 - Labelling: Field sets `control.ariaLabelledByElements` to the slotted label and `control.ariaDescribedByElements` to
   the hint and, while the error is shown, the error. It removes the error from the list when hidden, because a hidden
   element that stays referenced is still read (R3 §2.3, F15; §5 item 3).
@@ -898,10 +903,16 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
   12 345 (R1 §2.8, probe P14; §5 item 8). Re-applying the value on every render reformats each keystroke, so the
   binding applies it once (R1 §2.8).
 - Validity: the `FormControl` layer computes `rangeUnderflow`, `rangeOverflow`, `stepMismatch` and `badInput` (§10 SD3);
-  the machine drives stepping (R1 probe P15) and clamping `[INFERENCE: clamping not probed]` only (ARCHITECTURE §16.2
-  `:1501`).
+  the machine drives stepping (R1 probe P15; ARCHITECTURE §16.2 `:1501`).
 - Events carry the machine-readable value; `onValueChange` fires on a reformat with no user edit, so the component
   fires `line-change` only for a user commit (R1 §2.5).
+- Gates:
+  - The `inputmode` the machine sets, confirmed in three engines (ARCHITECTURE §16.2 `:1501`).
+  - Out-of-range entry (before approval): the row records what Zag 1.49.0 does to an out-of-range typed value on blur
+    and on Enter, in three engines, and when the layer's `rangeUnderflow` and `rangeOverflow` are reachable. No note
+    probed it; the date machine silently rewrites an out-of-range value on blur (R5 §2.3), which is why C4 keeps `min`
+    and `max` out of its machine. If the number machine clamps or rewrites the value, the row returns to Miguel before
+    it chooses a design.
 
 **C15 Editable** (Pre-built, `@zag-js/editable` 1.49.0; ARCHITECTURE §13.6 `:660-665`)
 
@@ -1298,8 +1309,8 @@ One MDX page under `apps/storybook/stories/`, as Phase 1 placed its guides (Phas
   `customElements.define(`, `customElements.get(` or `customElements.whenDefined(`; the tag in `createElement(`; and
   CSS or selector strings, such as a `querySelector(` argument (§10 SD26). Today `tagPattern` matches any occurrence
   (`packages/line-components/__tests__/bundle-splitting.test.ts:118`, `:204-207`). The test change lands in the first
-  first-wave row after which the scan sees both the `./input` row of `EXPECTED_TAGS` and another bundle that carries
-  the string `line-input`.
+  row after which the scan sees both the `./input` row of `EXPECTED_TAGS` and another bundle that carries the string
+  `line-input`, with the Phase 1 spec AM of §11.2 item 17.
 - The CDN contract of Phase 1 holds: jsDelivr `+esm` and unpkg raw files with an import map and the `process` shim; one
   exact version for every `@websublime/*` URL on a page (Phase 1 spec §7.7). P3 derives the import map (§6.P.3).
 
@@ -1544,7 +1555,7 @@ are not rows; §10.2 maps them.
 | SD23 | Where does the showcase read the auto-pair table? | A copy of the PRD §9.5 pair table in `apps/site`, guarded by the S1 test, which compares each accent's pair with the computed `--line-gray-1` of a scope that has no `data-gray`; no published change | An `AUTO_PAIR` export in `line-schemas`, a published change in its own row | R10 §5 gap 3, §6 Q6 | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
 | SD24 | What are the v1.0 `line` catalog id and file? | Id `https://line-ui.websublime.com/a2ui/v1_0/catalogs/line/v1/catalog.json`, with the protocol segment placed as in the upstream basic ids and `v1` kept as the `line` catalog's own version; emitted to `@websublime/line-genui/catalog.v1_0.json`; `./catalog.json` stays the v0.9.1 catalog | `…/a2ui/catalogs/line/v2/catalog.json`, which spends the catalog's own version on a protocol change; a per-protocol directory of exports, which adds subpaths for one file | R6 §2.5 (P4), §6 Q13; Phase 1 spec §10 SD42; ARCHITECTURE §17.3 `:1659`, `:1661` | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
 | SD25 | Which strings carry a date, a date-time and a time? | The HTML normalized strings at the field's granularity, for both the form value and the data model: `YYYY-MM-DD`, `YYYY-MM-DDTHH:MM` (seconds only at second granularity) and `HH:MM` (likewise). A time-only value carries no date (D18) | The same form value with data-model writes that always carry seconds, as the reference renderer writes `${date}T${time}:00`, which gives one value two strings; seconds always in both, which departs from the native normalized strings | R5 §2.6, §4 items 2 and 7; R6 §2.3; D18 | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
-| SD26 | How does the isolation scan treat a tag name that is also an event name, such as `line-input`? | The scan matches such a tag only in tag contexts: `<line-input`; `customElements.define(`, `get(` and `whenDefined(`; `createElement(`; and CSS or selector strings such as a `querySelector(` argument. The first first-wave row after which the scan sees both the `./input` row and another bundle that carries the string makes the `bundle-splitting.test.ts` change (§7.5) | (b) An `ALLOWED_TAG_REFERENCES` row per emitting subpath, which loses detection of a real reference to the tag in those bundles; (c) renaming the event, which changes ARCHITECTURE §17.2 rule C3 and the PRD | `packages/line-components/__tests__/bundle-splitting.test.ts:118`, `:204-207`; ARCHITECTURE §17.2 rule C3 `:1635`; coherence review round 1, ARCHITECTURE lens finding 2 | Coherence review round 1, row 01-Z34; decision, Miguel 2026-12-02 | Approved — Miguel 2026-12-02 |
+| SD26 | How does the isolation scan treat a tag name that is also an event name, such as `line-input`? | The scan matches such a tag only in tag contexts: `<line-input`; `customElements.define(`, `get(` and `whenDefined(`; `createElement(`; and CSS or selector strings such as a `querySelector(` argument. The first row after which the scan sees both the `./input` row and another bundle that carries the string makes the `bundle-splitting.test.ts` change (§7.5) | (b) An `ALLOWED_TAG_REFERENCES` row per emitting subpath, which loses detection of a real reference to the tag in those bundles; (c) renaming the event, which changes ARCHITECTURE §17.2 rule C3 (`:1635`) and §9 (`:519`) | `packages/line-components/__tests__/bundle-splitting.test.ts:118`, `:204-207`; ARCHITECTURE §17.2 rule C3 `:1635`; coherence review round 1, ARCHITECTURE lens finding 2 | Coherence review round 1, row 01-Z34; decision, Miguel 2026-12-02 | Approved — Miguel 2026-12-02 |
 
 ### 10.2 Coverage of plan §5.5 and the (B) list
 
@@ -1613,7 +1624,7 @@ questions outside the plan's list, the last rows of the table.
 | R5 Q4 | IME and digit normaliser | Rule, with a gate | §6.C.2 C4 |
 | R5 Q5 | "Empty" and the live-region move | Deferred: the C4 gates; DateInput replaces "Empty" through its moved live region (§11.1 R1) | §6.C.2 C4 |
 | R5 Q6 | iOS VoiceOver pass | Miguel (plan §10.1) | §6.C.2 C4 |
-| R5 Q7 | Screen-reader verification | Rule, with a gate: segment values and `valuetext` in the Chromium CDP tree; a manual pass is Miguel's | §7.3; §6.C.2 C4 |
+| R5 Q7 | Screen-reader verification | Rule, with a gate: segment `value` in the Chromium CDP tree, `valuetext` recorded as the observed `""`, a gap; the desktop screen-reader pass is Miguel's decision (plan §10.1 `:733-734`) | §7.3; §6.C.2 C4 |
 | R5 Q9 | A2UI flag defaults | SD21 | §6.G.8 |
 | R5 Q12 | Range selection out of Phase 2 | Rule | §2 |
 | R5 Q13 | DateInput's static fallback | Deferred: the C4 gate | §6.C.2 C4 |
@@ -1663,7 +1674,8 @@ questions outside the plan's list, the last rows of the table.
 
 ### 11.1 Resolved (Miguel, 2026-11-30)
 
-Miguel resolved the draft's questions on 2026-11-30, with the approval of every §10 row. None is open.
+Miguel resolved the draft's questions on 2026-11-30, with his approval of SD1–SD25; he approved SD26 on 2026-12-02.
+None is open.
 
 - **R1 DateInput's "Empty".** `@zag-js/date-input` 1.49.0 announces a fixed English "Empty" with no translation hook
   (R5 §2.5), and MANIFESTO Out of Scope treats dependency locale data as not bundled i18n only when the consumer can
@@ -1681,8 +1693,8 @@ Miguel resolved the draft's questions on 2026-11-30, with the approval of every 
 
 ### 11.2 Document changes this spec needs
 
-The main session lands each change, except items 11, 13, 15 and 16 and the ARCHITECTURE parts of items 8 and 9, which
-this branch lands.
+The main session lands each change, except items 11, 13, 15, 16 and 18 and the ARCHITECTURE parts of items 8 and 9,
+which this branch lands.
 
 | # | Document and locator | Change | When |
 |---|---|---|---|
@@ -1694,7 +1706,7 @@ this branch lands.
 | 6 | `docs/ARCHITECTURE.md:390`; `docs/PRD.md:175` | Drop or restate the run-time catch's `[INFERENCE]` and "not yet probed" | After F3's gate |
 | 7 | `docs/ARCHITECTURE.md:397`, `:646` | Drop the live-region move's `[INFERENCE]`, or return to Miguel | After C4's gate |
 | 8 | `docs/ARCHITECTURE.md:1434`; `docs/PRD.md:280` | ARCHITECTURE §15.3 names the C1 row and its per-engine gate as the place that states Input's detection (ARCHITECTURE v0.8.31). After C1's gate, both state detection per engine | ARCHITECTURE part done in this branch; the rest after C1's gate |
-| 9 | `docs/ARCHITECTURE.md:1501` | §16.2 Number Input says the `FormControl` layer computes the validity and the machine drives stepping and clamping only (§10 SD3; ARCHITECTURE v0.8.31). "The Phase 2 spec confirms the `inputmode` in three engines" becomes the confirmed fact | Validity part done in this branch; the `inputmode` part after C14 |
+| 9 | `docs/ARCHITECTURE.md:1501` | §16.2 Number Input says the `FormControl` layer computes the validity and the machine drives stepping (§10 SD3), and names the C14 out-of-range gate (ARCHITECTURE v0.8.31). "The Phase 2 spec confirms the `inputmode` in three engines" becomes the confirmed fact once the C14 `inputmode` gate passes | Validity part done in this branch; the `inputmode` part after C14 |
 | 10 | `docs/ARCHITECTURE.md:427`, `:510`, `:613`, `:1636` | Name the Input and Textarea host shape (SD6), the validity-change event (SD7) and the item tags (SD13), which these lines leave to this spec | Optional, now that Miguel approved those rows; the delegation stays true |
 | 11 | `docs/plans/02-plan-essential-forms.md:121-122`, `:635` | §2.3 and §7.1: state restore follows the native counterpart, so PasswordInput, like a native `<input type="password">`, restores nothing (§11.1 R2) | Done in this branch |
 | 12 | `docs/MANIFESTO.md:66` | An Out of Scope sentence on a dependency string with no override, only if the C4 probe shows DateInput cannot replace "Empty" (§11.1 R1) | The C4 row routes it back, if needed |
@@ -1702,6 +1714,8 @@ this branch lands.
 | 14 | `docs/PRD.md:139`, `:221`, `:1839-1841`; `docs/MANIFESTO.md:33`; `docs/ARCHITECTURE.md:1740-1741` | The renderer and `line-icons/a2ui` leave preview: a PRD revision-log entry with ARCHITECTURE and MANIFESTO aligned (PROCESS §3) | At the phase exit, G9 or Z1 |
 | 15 | `docs/ARCHITECTURE.md:1269` | §14.8 gains the `user-invalid` row (`data-user-invalid`, `:state(user-invalid)`), with the per-engine `:user-invalid` note (§10 SD4); ARCHITECTURE v0.8.31, whose revision note and row move the live ARCHITECTURE locators of this spec and the plan, realigned in this branch | Done in this branch |
 | 16 | `docs/specs/01-spec-core-primitives.md:3`, `:9`, `:2624` | The Status and Source Architecture lines name v0.8.31 and AM-127, whose row records that the spec cites no ARCHITECTURE line outside §12, so nothing else moves | Done in this branch |
+| 17 | `docs/specs/01-spec-core-primitives.md:2170` | §7.5, the Isolation scan row: a tag that is also an event name is matched only in tag contexts (§10 SD26), through an `AM-nnn` with trigger `decision` (Miguel, 2026-12-02) | The first commit of the row that changes `bundle-splitting.test.ts` (§7.5) |
+| 18 | `docs/plans/02-plan-essential-forms.md:722-723`, `:733-734` | §10.1 adds a tenth action: decide a desktop screen-reader pass for DateInput's moved live region, its "Empty" replacement and segment values (R5 §6 Q7) | Done in this branch |
 
 ---
 
