@@ -1,6 +1,6 @@
 # SPEC: Phase 2 — Essential Forms
 
-**Status:** DRAFT — Miguel approved SD1–SD25 on 2026-11-30 and SD26–SD31 on 2026-12-02, and resolved §11.1; the
+**Status:** DRAFT — Miguel approved SD1–SD25 on 2026-11-30 and SD26–SD33 on 2026-12-02, and resolved §11.1; the
 coherence review comes next (PROCESS §5)
 **Author:** Ada (architect), for row 01-Z34
 **Date:** 2026-11-30
@@ -199,7 +199,7 @@ the family's subpath, and an independently usable component keeps its own (D6; R
 | `./password-input` | `line-password-input` | independent | Custom (settled 2026-11-27) | form-associated, `FormControl` |
 | `./search-input` | `line-search-input` | independent | Custom | form-associated, `FormControl` |
 | `./date-input` | `line-date-input` | independent | Pre-built, `@zag-js/date-input` (D15) | form-associated, `FormControl` |
-| `./textarea` | `line-textarea` | independent | Custom, with `@zag-js/auto-resize` | the author's slotted `<textarea>` (D1); host per §10 SD6 |
+| `./textarea` | `line-textarea` | independent | Custom, with its own height-only resize (§10 SD32) | the author's slotted `<textarea>` (D1); host per §10 SD6 |
 | `./field` | `line-field` | independent | Custom | none |
 | `./fieldset` | `line-fieldset` | independent | Static | none; wraps the author's `<fieldset>` (D19) |
 | `./checkbox` | `line-checkbox` | independent | Pre-built, `@zag-js/checkbox` | form-associated, `FormControl` |
@@ -212,8 +212,8 @@ the family's subpath, and an independently usable component keeps its own (D6; R
 | `./editable` | `line-editable` | independent | Pre-built, `@zag-js/editable` | form-associated, `FormControl` |
 
 - **Dependencies.** Each C row that ships a pre-built component adds its machine at `^1.49.0`: `@zag-js/checkbox`,
-  `radio-group`, `switch`, `select`, `toggle-group`, `slider`, `number-input`, `editable` and `date-input`. C5 adds
-  `@zag-js/auto-resize`. P2 adds `@internationalized/date` at `^3.12.4` before C4 (D22; R8 §6 item 8). Every bare
+  `radio-group`, `switch`, `select`, `toggle-group`, `slider`, `number-input`, `editable` and `date-input`. C5 adds no
+  machine (§10 SD32). P2 adds `@internationalized/date` at `^3.12.4` before C4 (D22; R8 §6 item 8). Every bare
   specifier that line code imports is declared, or the Phase 1 "Undeclared bare specifiers" check fails (Phase 1 spec
   §7.5; R8 §2.7). `@zag-js/password-input` is not a dependency, because PasswordInput is Custom (`docs/PRD.md:281`).
 - **Version policy.** Every `@zag-js/*` range in `line-core`, `line-components` and the root manifest is a caret on one
@@ -303,11 +303,11 @@ spec APPROVED
  ├─► F2 controller start option ─► F3 run-time catch (probe gate)
  ├─► G1 web_core 0.16.1 ─► G2 v1.0 catalogs and session ─► G3 live write-back, native-control map ─► G4 surface form rule
  │                                       └─► G5 agent Button checks · G6 v1.0 Text headings
- └─► P1 per-machine size table · P2 @internationalized/date · P3 derived CDN import map · P6 Firefox engine tree
+ └─► P1 per-machine size table · P2 @internationalized/date · P3 derived CDN import map
           ▼
 first wave: C2 PasswordInput, C6 Field, C8 Checkbox (validating set) + C1 Input   (Phase 1 P17 before the C1 spec)
           ▼
-G7 TextField and CheckBox on both protocol versions
+G7 TextField and CheckBox on both protocol versions · P6 Firefox engine tree (after C6)
           ▼
 the other 11: C3 C4 C5 C7 C9 C10 C11 C12 C13 C14 C15   (C5 after C1; C4 after P2; Phase 1 P17 before the C11 spec)
           ▼
@@ -319,10 +319,10 @@ Phase 1 D5 ─► first Phase 2 Version PR          P4 Playwright 1.66, when it 
 
 | Step | Rows | Gate |
 |---|---|---|
-| 1 | F1, F2, G1, P1, P2, P3, P6 | Spec APPROVED, every §10 row approved. F1 and F2 touch different `line-core` files and may run on parallel branches (PROCESS §4). No C, G, D or S row waits on P6; P5 and Z1 do (§6.P.6) |
+| 1 | F1, F2, G1, P1, P2, P3 | Spec APPROVED, every §10 row approved. F1 and F2 touch different `line-core` files and may run on parallel branches (PROCESS §4) |
 | 2 | F3, G2–G6 | F3 after F1 and F2. G2 after G1; G3, G5 and G6 after G2; G4 after G3 |
 | 3 | C1, C2, C6, C8 | F1, F2, F3, G2, G3 and G4 merged. Each ships its descriptor in the same PR, on both protocol versions (plan §2.4; PRD §7.3). C1's spec after Phase 1 row P17 (plan §1.2) |
-| 4 | G7 | C1, C2, C6, C8, G3, G4, G5 merged |
+| 4 | G7, P6 | G7 after C1, C2, C6, C8, G3, G4 and G5 merged; P6 after C6. No C, G, D or S row waits on P6; P5 and Z1 do (§6.P.6) |
 | 5 | C3, C4, C5, C7, C9–C15 | G7 merged (plan §6). C4 after P2; C5 after C1; C9's spec after its probe gate (§6.C.2); C11's spec after Phase 1 row P17; C3, C4, C5 and C9–C15 run their `<line-fieldset>` assertion after C7 merges (§6.C.2 C7) |
 | 6 | G8, S1, rows D1, D2, D3 | G8 after C4, C5, C7, C9, C11, C12, C13 and C14; S1 after C9–C13 (D31); row D1 after C1 and C6; row D2 after C1, C5, C6, C7, C11 and G7; row D3 after Phase 1 row D5 and step 5 |
 | 7 | G9, P5, Z1 | G9 after every G and agent-exposed C row; P5 after every other row except P4 and Z1; Z1 after P5's Version PR merges. P4 runs when Playwright 1.66 ships and is no exit dependency (§6.P.4) |
@@ -604,14 +604,14 @@ Row numbers follow the PRD §7.4 table (`docs/PRD.md:957-973`); the execution or
 | C5 | Textarea | `0027-textarea.md` | C1, F2, F3, G3, G4, G7; C7 for the `<line-fieldset>` assertion | `true` | harness, path (a) through the slotted control |
 | C6 | Field | `0028-field.md` | F1–F3, G2 | `true` | `n/a` expected: neither value-bearing nor compound |
 | C7 | Fieldset | `0029-fieldset.md` | F1, G3, G4, G7 | `true` | `n/a` expected: neither value-bearing nor compound |
-| C8 | Checkbox | `0030-checkbox.md` | F1–F3, G2 | `true` | harness, path (a) |
+| C8 | Checkbox | `0030-checkbox.md` | F1–F3, G2; C6 for the Field case (whichever of C6 and C8 merges second) | `true` | harness, path (a) |
 | C9 | Radio Group | `0031-radio-group.md` | F1–F3, G7; the item-shape gate before the spec; C7 for the `<line-fieldset>` assertion | `true` | harness, path (a) |
 | C10 | Switch | `0032-switch.md` | F1–F3, G7; C7 for the `<line-fieldset>` assertion | `true` | harness, path (a) |
 | C11 | Select | `0033-select.md` | F1–F3, G7; Phase 1 P17 before the spec; C7 for the `<line-fieldset>` assertion | `true` | harness, path (a) |
 | C12 | Toggle Group | `0034-toggle-group.md` | F1–F3, G7; C7 for the `<line-fieldset>` assertion | `true` | harness, path (a) |
 | C13 | Slider | `0035-slider.md` | F1–F3, G7; C7 for the `<line-fieldset>` assertion | `true` | harness, path (a) |
 | C14 | Number Input | `0036-number-input.md` | F1–F3, G7; C7 for the `<line-fieldset>` assertion | `true` | harness, path (a) |
-| C15 | Editable | `0037-editable.md` | F1–F3, G7; C7 for the `<line-fieldset>` assertion | `true` | harness, path (a) |
+| C15 | Editable | `0037-editable.md` | F1–F3, G7; C7 for the `<line-fieldset>` assertion; C11, if the touch gate fails | `true` | harness, path (a) |
 
 - `agentExposed` defaults to `true` (ARCHITECTURE §17.3 `:1655`). Each component spec confirms the column or sets
   `false` with a reason (Phase 1 spec §10 SD38).
@@ -673,7 +673,9 @@ IDREF case from the upstream reports R3 §2.8 cites).
 Until P4:
 
 - Every row whose test page carries ARIA element references, reflected or IDREF, splits its Firefox pages: axe runs on a
-  page with no role locator, and role locators run on a separate page. The rows are C4, C8, C9, C10, C13, C14 and C15,
+  page with no role locator, and role locators run on a separate page. A role locator here is any Playwright ARIA
+  computation: `getByRole`, `getByLabel`, `ariaSnapshot`, `toHaveAccessibleName`, `toHaveRole` (R3 §2.8; #44135, axe
+  then `getByLabel`). The rows are C4, C8, C9, C10, C13, C14 and C15,
   which name their role element through reflection from a Zag label part, C11, whose parts carry `aria-controls`,
   `aria-labelledby` and `aria-activedescendant` (R4 §2.5), and the Field-related rows of §7.6 for the Firefox tests
   they still run. D32's axe skip stays scoped to the Field-related rows.
@@ -852,12 +854,19 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
   - An iOS VoiceOver pass is Miguel's decision (plan §10.1).
   - The reflection-read gate of §6.C.1 (§10 SD27).
 
-**C5 Textarea** (Custom, with `@zag-js/auto-resize`; ARCHITECTURE §13.3 `:648`)
+**C5 Textarea** (Custom; ARCHITECTURE §13.3 `:648`)
 
-- Anatomy, form, Field and events as C1, through `src/shared/slotted-control.ts`. Auto-resize sets the height of the
-  adopted `<textarea>`, which Law 5 allows (ARCHITECTURE §6 `:393`). Native resize stays on by default (ARCHITECTURE
-  §16.2 `:1574`). Enter inserts a newline, as a native textarea does.
+- Anatomy, form, Field and events as C1, through `src/shared/slotted-control.ts`. Native resize stays on by default
+  (ARCHITECTURE §16.2 `:1574`). Enter inserts a newline, as a native textarea does.
+- Auto-resize (§10 SD32): C5 implements its own height-only resize and does not use `@zag-js/auto-resize`, whose 1.49.0
+  helper also sets `style.overflowY` and defines an own `value` accessor that its cleanup never removes
+  (`dist/autoresize-textarea.mjs`). The resize recomputes on `input`, on a `value` write the component makes, and on a
+  `ResizeObserver` of the control. C5 writes only `style.height` on the adopted `<textarea>`, and only while it is
+  adopted; it defines no accessor and writes no other inline style, so its one write is the height Law 5 allows
+  (MANIFESTO `:47`; ARCHITECTURE §6 `:393`).
 - Gate: as C1, the `line` catalog node with a surface-created `<textarea>` included (§6.C.3).
+- Gate: after the host releases the control (slot change or disconnect), the `<textarea>` holds no own property and no
+  inline style other than the height C5 set, in three engines (§10 SD32).
 
 **C6 Field** (Custom; ARCHITECTURE §9 `:500-524`; D11–D13)
 
@@ -875,6 +884,9 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
   state in a task (`setTimeout(0)`) after each `invalid` it captures and after its control's form owner fires `reset`:
   a microtask queued in Field's listener would run before the host's `invalid` listener and before the elements reset
   `[INFERENCE: from HTML event-loop ordering; not probed]`.
+- A slotted element without `validity`, such as the `<line-fieldset>` of a `multipleSelection` × `checkbox` ChoicePicker
+  (§10 SD29): Field reads no validity from it, takes `data-error` from its explicit `error` only, and its reflection
+  writes on that host change nothing.
 - Disabled: §10 SD9, as is. For a slotted-native host (C1, C5), Field applies SD9 to the slotted control: it re-reads
   `:disabled` on the slotted control, and the `MutationObserver` watches that control's `disabled` attribute and the
   `<fieldset>` elements above it. This applies SD9's mechanism to another element; it adds none. The C6 spec states
@@ -899,6 +911,9 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
     `data-error`; after a trusted click on a reset button, a control that is invalid at its default clears its Field's
     `data-error`; in three engines.
   - Field around `<line-input>` (§6.C.2 C1): the cross-test lands in whichever of C1 and C6 merges second.
+  - A disabled outer `<fieldset>` around an enabled inner one, and toggling either one, update `data-disabled` on the
+    Field (§10 SD9; R9 §2.5).
+  - Field around `<line-fieldset>`: no throw, no validity read, `data-error` only from the explicit `error`.
   - The reflection-read gate of §6.C.1 (§10 SD27). The Firefox axe scan is skipped until P4 (§7.6).
 
 **C7 Fieldset** (Static; D19; ARCHITECTURE §15.1 `:1375`)
@@ -908,9 +923,9 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
 - The native fieldset disables every descendant native control and form-associated element, nested fieldsets and the
   first-legend exemption included (R9 §2.3, §2.5). Non-form-associated line components stay enabled, as under any
   native fieldset (Phase 1 spec §10 SD36; R9 §6 Q3).
-- Reset sheet: the fieldset and legend rules of `reset.fieldset.css` apply to the slotted fieldset through
-  `::slotted(fieldset)`; a legend, which is not a slotted element, takes consumer CSS (ARCHITECTURE §14.7 `:1211`;
-  R9 §6 Q2).
+- Reset sheet: C7 restates the `fieldset` rule of `reset.fieldset.css` as `::slotted(fieldset)` in its own styles,
+  because the published sheet's bare `fieldset {}` and `legend {}` selectors reach nothing slotted. The `legend` rule
+  cannot reach a slotted legend, which takes consumer CSS (ARCHITECTURE §14.4 `:1008`, §14.7 `:1211`; R9 §6 Q2).
 - Gates: `::slotted(fieldset)` neutralises the fieldset in three engines `[INFERENCE: not probed]`. The §6.F.1 disabled
   assertions pass for a native fieldset inside `<line-fieldset>` on every form control merged before C7: C1, C2, C6's
   control set (a native `<input>`, a native `<select>` and the F1 test element) and C8 (plan §7.1). Each form-associated
@@ -930,7 +945,8 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
   submits nothing. `checked` is the default (§10 SD2). `indeterminate` is a state (PRD §4.2 `:287`).
 - Label: the default slot holds the label text (R3 F14).
 - Gates: the press tracking binds (`data-active` while pressed) under the later start, in three engines (R1 §2.2,
-  probe P5); the label rule of §6.C.1 names the hidden input inside a Field; an author `<label for>` on
+  probe P5); the label rule of §6.C.1 names the hidden input inside a Field, a case that lands in whichever of C6 and
+  C8 merges second; an author `<label for>` on
   `<line-checkbox>` toggles it and focuses the hidden input, in three engines. R3 F5b toggled a host-role checkbox, not
   Zag's hidden-input anatomy, so this is unprobed (R3 §2.2, §5 item 4).
 - Gate: the reflection-read gate of §6.C.1 (§10 SD27).
@@ -1003,9 +1019,9 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
 - Showcase needs: item groups, slotted item content, a non-deselectable single selection, `line-change` with
   `detail.value` (R10 §2.2).
 - Gates (R4 §4 item 7): click-to-open in CI's Linux WebKit; the four focus cases of R4 §2.4 in the document and inside a
-  shadow root; Escape and outside click inside a modal `<dialog>`; flip at the viewport edge and RTL; the form round
-  trip through `ElementInternals`. Mobile claims rest on emulation until Miguel sets the real-device policy (plan
-  §10.1).
+  shadow root; the focus cases in the document under the Chromium Pixel 7 descriptor (`maxTouchPoints` 1; R4 §2.6, P8);
+  Escape and outside click inside a modal `<dialog>`; flip at the viewport edge and RTL; the form round trip through
+  `ElementInternals`. Mobile claims rest on emulation until Miguel sets the real-device policy (plan §10.1).
 - Gate (§10 SD14; R4 §6 Q6): a dialog opened with `showModal()` over an open listbox takes focus, the §10 SD15
   `focusout` remedy closes the listbox, and no part of the listbox paints above the dialog, in three engines (R4 §2.3
   `[INFERENCE: not probed for Select]`).
@@ -1031,6 +1047,10 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
 - Gate: Zag commits the value G8's step rule expects for decimal and fractional steps, within its tolerance; for 0–10
   in 3 steps the stops are 0, 3.333…, 6.666… and 10 (R6 §2.3; §6.G.8).
 - Gate: the reflection-read gate of §6.C.1 (§10 SD27).
+- Gate (before approval; §10 SD33): under the WebKit iPhone descriptor, a probe records Zag 1.49.0's
+  `document.documentElement.style.webkitUserSelect` write during a drag and its restore (`@zag-js/dom-query`
+  `text-selection.mjs`, through `trackPointerMove`) `[INFERENCE: read from source; unprobed]`. The row returns to Miguel
+  before approval with the result, as for DateInput's `document.body` case.
 
 **C14 Number Input** (Pre-built, `@zag-js/number-input` 1.49.0)
 
@@ -1051,8 +1071,9 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
     probed it; the date machine silently rewrites an out-of-range value on blur (R5 §2.3), which is why C4 keeps `min`
     and `max` out of its machine. If the number machine clamps or rewrites the value, the row returns to Miguel before
     it chooses a design.
-  - Locale default: a `de-DE` host with `value="1234.5"` shows `1.234,50`, submits `1234.5`, and is not reformatted on
-    each keystroke, in three engines.
+  - Locale default: a `de-DE` host with `value="1234.5"` and the fixture's `formatOptions` of
+    `minimumFractionDigits: 2` shows `1.234,50` (R1 P14's setting), submits `1234.5`, and is not reformatted on each
+    keystroke, in three engines.
   - The reflection-read gate of §6.C.1 (§10 SD27).
 
 **C15 Editable** (Pre-built, `@zag-js/editable` 1.49.0; ARCHITECTURE §13.6 `:661-666`)
@@ -1060,8 +1081,9 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
 - Internal parts; preview and edit states; Escape reverts; Enter commits the edit and submits no form (§10 SD5).
 - Form: `FormControl`; the committed value is the form value.
 - Gate: the reflection-read gate of §6.C.1 (§10 SD27).
-- Gate: Tab out of edit mode commits the edit, on desktop and under the Chromium Pixel 7 descriptor (`maxTouchPoints` 1;
-  R4 probe P8), in three engines. Zag commits on blur only through its interact-outside tracking, which registers no
+- Gate: Tab out of edit mode commits the edit, on desktop in three engines, and under the Pixel 7 descriptor in
+  Chromium, the one engine whose emulation sets `maxTouchPoints` 1 (R4 §2.6, probe P8). Zag commits on blur only
+  through its interact-outside tracking, which registers no
   `focusin` listener on a touch device (R4 §2.4) `[INFERENCE: Editable's path read from the Zag 1.49.0 source, not
   probed]`. If the gate fails, C15 applies the `focus-outside` helper of §10 SD15, which then serves Select and Editable,
   as SD15 foresees its reuse.
@@ -1344,6 +1366,7 @@ Owner of every P row: infra-supervisor (plan §4.0); test files are webcomponent
 
 #### 6.P.6 P6 — The Firefox engine tree (§10 SD31)
 
+- **Deps:** C6 (step 4).
 - Tries R3 §5 item 7's Firefox route, WebDriver plus the accessibility service through geckodriver, on Phase 2 pages
   with a reflected name, a reflected description and C6's hidden-error removal `[INFERENCE: unproven in this repo]`.
 - If the route reads them, the row adopts it as a gate of §7.3 through an `AM-nnn`; if not, it records the attempt and
@@ -1417,7 +1440,8 @@ One MDX page under `apps/storybook/stories/`, as Phase 1 placed its guides (Phas
 - **Acceptance** (R10 §2.5):
   - `apps/site/__tests__/theming.e2e.ts` asserts every `line-*` tag on the route is `:defined` in three engines.
   - The test drives each control by keyboard and asserts the effect on the scope: the attribute, a resolved role token,
-    `color-scheme` and the shadow knob.
+    `color-scheme` and the shadow knob. Until P4, Firefox axe runs on a page with no ARIA computation, and the keyboard
+    and role assertions run on a second page (§10 SD27; §7.6).
   - A shared URL sets the controls and the preview, and `FormData` matches the URL.
   - axe passes in three engines in light and dark on the default theme, and in Chromium on each accent with its
     auto-pair gray in both modes, with no exclusion. Row 01-Z30 brought the label pair to 4.5:1 on all 62 hue × mode
@@ -1526,7 +1550,9 @@ One MDX page under `apps/storybook/stories/`, as Phase 1 placed its guides (Phas
 | `@zag-js/select` | 26,738 | 20,167 |
 | `@zag-js/editable` | 5,314 | 2,676 |
 | `@zag-js/date-input` (with 4,919 B of `@internationalized/date`) | 16,507 | 15,870 |
-| `@zag-js/auto-resize` | 546 | — |
+
+- `@zag-js/auto-resize` (546 B in R8's sweep) leaves the table, because C5 uses its own resize (§10 SD32); no other
+  figure changes. C5's own resize lands in its component row, which P1 measures `[INFERENCE: not measured]`.
 
 - The < 5 KB target is soft and gates nothing; 1 KB is 1,000 B of GNU gzip output, as CI runs it (PRD §1.6 `:157`,
   §1.7 `:169`).
@@ -1554,11 +1580,11 @@ One MDX page under `apps/storybook/stories/`, as Phase 1 placed its guides (Phas
 | Every form claim is proven in the Browser tier; happy-dom fakes `attachInternals` | plan §5.3; Phase 1 retrospective lesson 7 |
 | Three engines through the `chromium`, `firefox` and `webkit` projects (`playwright.config.ts:39-41`). A WebKit claim holds once CI's `ubuntu-latest` run, which is Linux WebKit on x86_64, passes; a local macOS or aarch64 run does not establish it | plan §5.3; `.github/workflows/checks.yml:9`, `:47`; R2 §6 Q11; R3 §7 Q13; R9 §6 Q10 |
 | Field-related rows skip the Firefox axe scan until P4. A row is Field-related when a test page sets ARIA element references across a Field: C6, every Field-compatible control's forwarding tests, every test that places a control in `<line-field>`, and G7 and G8 | D32; plan §5.3; R3 §2.8 |
-| Until P4, every page whose elements carry ARIA element references, reflected or IDREF, Field-related or not (C4, C8, C9, C10, C11, C13, C14, C15), runs Firefox axe on a page with no role locator and its role locators on a separate page | §10 SD27; R3 §2.8 |
+| Until P4, every page whose elements carry ARIA element references, reflected or IDREF, Field-related or not (C4, C8, C9, C10, C11, C13, C14, C15, S1), runs Firefox axe on a page with no role locator and its role locators on a separate page; a role locator is any Playwright ARIA computation (`getByRole`, `getByLabel`, `ariaSnapshot`, `toHaveAccessibleName`, `toHaveRole`) | §10 SD27; R3 §2.8 (#44135) |
 | Until P4, no Firefox test reads a reflection property in the page's main world and runs a Playwright role computation on the same page; read-backs move to a second page | R3 §2.8, §5 item 7 |
 | A test that clicks a reset button waits a microtask before it asserts | R2 §2.3 |
 | Disabled is asserted as `:disabled`, focus refusal, `FormData` and the request, never with `toBeDisabled()` | R9 §6 Q9, §3.6 |
-| Restore is asserted on a back navigation; Playwright never entered the back/forward cache, and reload restore is Firefox-only | R2 §2.4, §6 Q5 |
+| Restore is asserted on a back navigation, on a page served without `Cache-Control: no-store`, under which Firefox restores nothing; Playwright never entered the back/forward cache, and reload restore is Firefox-only | R2 §2.4, §6 Q5 |
 | A test finds a control by slotted label text; Playwright 1.65 drops unslotted text from names | R3 §2.4 |
 | macOS WebKit skips buttons on Tab; the existing helpers press Alt+Tab there | R9 §2.6; `packages/line-components/__tests__/integration/alert/alert.e2e.ts:101-102` |
 | Touch runs through Playwright emulation (`hasTouch`); no device claim follows from it | R1 §2.12; R4 §2.6 |
@@ -1574,13 +1600,14 @@ move touches a node the machine appends to `document.body`, not author DOM, and 
 
 | Component | Write | Law 5 clause |
 |---|---|---|
-| Input, Textarea | `value`, `setCustomValidity()` and the forwarded ARIA reflection properties on the slotted control; Textarea's auto-resize height | a native control it adopts from its slot |
+| Input, Textarea | `value`, `setCustomValidity()` and the forwarded ARIA reflection properties on the slotted control; Textarea's `style.height` only, while adopted (§10 SD32) | a native control it adopts from its slot |
 | Field | `ariaLabelledByElements` and `ariaDescribedByElements` on its slotted control; never `for`, never an attribute | an orchestrator's ARIA reflection properties |
 | Select, Radio Group, Toggle Group | the machine props of §10 SD12 on their `line-*` parts | a family host's documented hooks |
 | Radio Group, Select | a machine input rendered in the page tree, with `form=""` (§6.F.1 Form value) | pending: the C9 and C11 gates decide where it lands; outside the four kinds, the row returns to Miguel (§10 SD30) |
 | Fieldset | none; it reads the author's fieldset | — |
 | PasswordInput | none; it listens on its form owner's `submit` | — |
 | DateInput | moves the machine's `document.body` live region into its own shadow root right after start (gate, §6.C.2) | none of the four kinds; the interim move of ARCHITECTURE §6 `:398`, under the Z29 review round 1 DateInput ruling (`docs/context/01-z29.md`), until upstream offers a `root` or an opt-out |
+| Slider | on iOS, Zag 1.49.0's drag tracking writes `style.webkitUserSelect` on `<html>` and restores it | pending: the C13 gate records the write; the row returns to Miguel before approval (§10 SD33) |
 
 - The `FormControl` layer never writes the host's `disabled` attribute (§6.F.1).
 - The surface creates and wires its own elements, `form=""` included, under the Phase 1 reading of Law 5 for
@@ -1763,7 +1790,7 @@ wording (`docs/PRD.md:980-989`), and the plan's additions are in *italics*.
 ## 10. Design Decisions
 
 Every row is a phase decision this spec makes between real options (PROCESS §3). Miguel approved SD1–SD25 on
-2026-11-30 and SD26–SD31 on 2026-12-02, each with the option the draft or the coherence review recommended; the "Rejected"
+2026-11-30 and SD26–SD33 on 2026-12-02, each with the option the draft or the coherence review recommended; the "Rejected"
 column keeps the alternatives and why they lost. Rules this spec states from evidence, with no real alternative left,
 are not rows; §10.2 maps them.
 
@@ -1802,6 +1829,8 @@ are not rows; §10.2 maps them.
 | SD29 | How does a `multipleSelection` × `checkbox` ChoicePicker take its label and checks in a Field? | The ChoicePicker `label` goes into the surface-created `<legend>`, and the Field label slot stays empty, as for CheckBox. The checks' error reaches the Field's explicit `error`, presentation only (SD8). `custom-validity`, the first check message (SD18), goes to the first `<line-checkbox>`, which is then `:invalid` with that `validationMessage`; no submission is blocked and focus does not move, because the checkboxes have no form owner (SD17) and the agent Button is disabled while checks fail (§6.G.5). Consequence (Miguel 2026-12-02): the surface sets `ariaDescribedByElements` on the native `<fieldset>` it creates, pointing at the Field's hint and error elements; it sets the Field's `error` only once a checkbox in the group has `user-invalid`; Field's own reflection writes on the `<line-fieldset>` host stay inert (§6.G.8) | (b) The label in the Field slot with no legend, which leaves the group without a native group name; (b) for the Field around `<line-fieldset>`, which leaves the group with no description and shows the error on first render | ARCHITECTURE §17.3 `:1691`, §9 `:519-522`; R6 §2.3; §10 SD8, SD17, SD18; coherence review round 6, ARCHITECTURE lens finding 1; round 7, ARCHITECTURE lens findings 1 and 2 and plan↔PRD lens finding 1; the Field consequence decided by Miguel on 2026-12-02 | Coherence review rounds 6 and 7, row 01-Z34; decision, Miguel 2026-12-02 | Approved — Miguel 2026-12-02 |
 | SD30 | May a light-DOM family's machine input (Radio Group's radios, Select's hidden `<select>`) land in author light DOM? | An item of the C9 and C11 gates: if the item shape the gate picks writes a node into author light DOM, outside the four Law 5 kinds (MANIFESTO `:47`), the row returns to Miguel before approval with the probe result. §7.7 records the write as pending on those gates | (b) Allowing it now as a new Law 5 reading, before any probe; (c) forbidding it now, so every machine input stays in a shadow root, before the gates have probed the shapes | MANIFESTO `:47`; R1 §2.3, §2.9 (P3, P11); R8 §2.2; `docs/context/01-z29.md` round 1 Law 5 scope; coherence review round 6, ARCHITECTURE lens finding 4 | Coherence review round 6, row 01-Z34; decision, Miguel 2026-12-02 | Approved — Miguel 2026-12-02 |
 | SD31 | How does the Browser tier assert names and descriptions? | Through the Chromium CDP tree, plus Playwright's role and name computation in three engines; Firefox and WebKit divergence (R3 F4, F15u, F10) is a recorded gap. Row P6 tries R3 §5 item 7's Firefox route, WebDriver plus the accessibility service, and adopts it if it works. The WebKit path stays Miguel's (plan §10.1) | (b) Requiring Firefox engine trees now, which is unproven in this repo and could block rows | R3 §2.4, §5 item 7; plan §8 (R3 Q11 mitigation), §10.1; coherence review round 6, research lens finding 9 | Coherence review round 6, row 01-Z34; decision, Miguel 2026-12-02 | Approved — Miguel 2026-12-02 |
+| SD32 | How does Textarea auto-resize without writing more than Law 5 allows? | C5 implements its own height-only resize and does not use `@zag-js/auto-resize`. It recomputes on `input`, on a `value` write the component makes and on a `ResizeObserver` of the control, writes only `style.height` on the adopted `<textarea>` and only while adopted, defines no accessor and writes no other inline style. C5 gate: after the host releases the control, no own property and no inline style other than that height remain, in three engines (§6.C.2 C5) | (b) Accepting the helper's extra writes (`style.overflowY`, an own `value` accessor its cleanup never removes) as a new Law 5 reading; (c) a gate that returns the choice later | MANIFESTO `:47`; ARCHITECTURE §6 `:393`; `@zag-js/auto-resize` 1.49.0 `dist/autoresize-textarea.mjs`; coherence review round 8, ARCHITECTURE lens finding 1 | Coherence review round 8, row 01-Z34; decision, Miguel 2026-12-02 | Approved — Miguel 2026-12-02 |
+| SD33 | May Slider's iOS drag write `style.webkitUserSelect` on `<html>`? | A C13 gate before approval: under the WebKit iPhone descriptor, a probe records Zag 1.49.0's `document.documentElement.style.webkitUserSelect` write during a drag and its restore; the row returns to Miguel before approval with the result, as with DateInput's `document.body` case. §7.7 records it as pending on that gate | (b) Accepting the write now as a Law 5 reading; (c) having C13 avoid the write, by overriding Zag or tracking the drag itself | MANIFESTO `:47`; ARCHITECTURE §6 `:392-398`; `@zag-js/slider` 1.49.0 `slider.machine.mjs:165`; `@zag-js/dom-query` 1.49.0 `pointer-move.mjs`, `text-selection.mjs`; coherence review round 8, ARCHITECTURE lens finding 5 | Coherence review round 8, row 01-Z34; decision, Miguel 2026-12-02 | Approved — Miguel 2026-12-02 |
 
 ### 10.2 Coverage of plan §5.5 and the (B) list
 
@@ -1810,8 +1839,8 @@ the place that answers it. "Rule" is a rule this spec states from evidence; "SDn
 row and gate that settle it; "Miguel" is an action outside the documents (plan §10.1); "Decided" is a D-decision.
 
 **Counts.** Plan §5.5, 9 items: SD 7, Deferred 2. The (B) list, 87 items: Rule 57, SD 23, Deferred 5, Miguel 1,
-Decided 1. In all, 96 items: Rule 57, SD 30 (25 distinct rows), Deferred 7, Miguel 1, Decided 1. SD24 and SD26–SD30,
-the `reset.css` rule and the R10 Q4 rule answer questions outside the plan's list, the last rows of the table.
+Decided 1. In all, 96 items: Rule 57, SD 30 (25 distinct rows), Deferred 7, Miguel 1, Decided 1. SD24, SD26–SD30, SD32
+and SD33, the `reset.css` rule and the R10 Q4 rule answer questions outside the plan's list, the last rows of the table.
 
 | Item | Question | Answer | Where |
 |---|---|---|---|
@@ -1919,6 +1948,8 @@ the `reset.css` rule and the R10 Q4 rule answer questions outside the plan's lis
 | Coherence review round 6, ARCHITECTURE lens finding 1 (outside the plan's list) | Label and checks of a `multipleSelection` × `checkbox` ChoicePicker in a Field | SD29 | §6.G.8 |
 | Coherence review round 6, ARCHITECTURE lens finding 4 (outside the plan's list) | A page-tree machine input and MANIFESTO Law 5 | SD30 | §6.C.2 C9, C11; §7.7 |
 | R10 Q4 (outside the plan's list) | The pairs R10 §2.5 measured below 4.5:1 | Rule: the preview paints no `-text-low` text on `gray-1` or `gray-2`; the site's link pairs go to ledger row 01-Z35 | §6.S.1 |
+| Coherence review round 8, ARCHITECTURE lens finding 1 (outside the plan's list) | Textarea auto-resize and Law 5 | SD32 | §6.C.2 C5; §7.7 |
+| Coherence review round 8, ARCHITECTURE lens finding 5 (outside the plan's list) | Slider's iOS write on `<html>` | SD33 | §6.C.2 C13; §7.7 |
 
 ---
 
@@ -1926,7 +1957,7 @@ the `reset.css` rule and the R10 Q4 rule answer questions outside the plan's lis
 
 ### 11.1 Resolved (Miguel, 2026-11-30)
 
-Miguel resolved the draft's questions on 2026-11-30, with his approval of SD1–SD25; he approved SD26–SD31 on
+Miguel resolved the draft's questions on 2026-11-30, with his approval of SD1–SD25; he approved SD26–SD33 on
 2026-12-02. None is open.
 
 - **R1 DateInput's "Empty".** `@zag-js/date-input` 1.49.0 announces a fixed English "Empty" with no translation hook
@@ -1946,8 +1977,8 @@ Miguel resolved the draft's questions on 2026-11-30, with his approval of SD1–
 
 ### 11.2 Document changes this spec needs
 
-The main session lands each change, except items 11, 13, 15, 16, 18, 19, 20 and 24 and the ARCHITECTURE parts of items
-8 and 9, which this branch lands.
+The main session lands each change, except items 11, 13, 15, 16, 18, 19, 20, 24 and 26 and the ARCHITECTURE parts of
+items 8 and 9, which this branch lands.
 
 | # | Document and locator | Change | When |
 |---|---|---|---|
@@ -1969,13 +2000,14 @@ The main session lands each change, except items 11, 13, 15, 16, 18, 19, 20 and 
 | 16 | `docs/specs/01-spec-core-primitives.md:3`, `:9`, `:2624` | The Status and Source Architecture lines name v0.8.31 and AM-127, whose row records that the spec cites no ARCHITECTURE line outside §12, so nothing else moves | Done in this branch |
 | 17 | `docs/specs/01-spec-core-primitives.md:2170` | §7.5, the Isolation scan row: a tag that is also an event name is matched only in tag contexts (§10 SD26), through an `AM-nnn` with trigger `decision` (Miguel, 2026-12-02) | The first commit of the row that changes `bundle-splitting.test.ts` (§7.5) |
 | 18 | `docs/plans/02-plan-essential-forms.md:722-723`, `:733-734` | §10.1 adds a tenth action: decide a desktop screen-reader pass for DateInput's moved live region, its "Empty" replacement and segment values (R5 §6 Q7) | Done in this branch |
-| 19 | `docs/ARCHITECTURE.md:14`, `:1650`, `:1658`, `:1691` | §17.3 adds the native-control map with the Fieldset children and name clause (§10 SD28), the drift-test exception for it, and the naming exceptions for CheckBox and the `multipleSelection` × `checkbox` ChoicePicker (§10 SD29); ARCHITECTURE v0.8.32, whose revision note and field move the live ARCHITECTURE locators of this spec and the plan, realigned in this branch | Done in this branch |
+| 19 | `docs/ARCHITECTURE.md:14`, `:1574`, `:1650`, `:1658`, `:1691` | §17.3 adds the native-control map with the Fieldset children and name clause (§10 SD28), the drift-test exception for it, and the naming exceptions for CheckBox and the `multipleSelection` × `checkbox` ChoicePicker (§10 SD29); §16.2 names Textarea's own height-only resize (§10 SD32); ARCHITECTURE v0.8.32, whose revision note and field move the live ARCHITECTURE locators of this spec and the plan, realigned in this branch | Done in this branch |
 | 20 | `docs/specs/01-spec-core-primitives.md:3`, `:9`, `:2625` | AM-128: the Status and Source Architecture lines name v0.8.32; that spec cites no ARCHITECTURE line outside §12 | Done in this branch |
 | 21 | Phase 1 spec §6.G.1 Fields (`docs/specs/01-spec-core-primitives.md:1317`) and its binding-map row (`:1324`), §6.G.4's accessibility exception list (`:1526`), and §6.G.5 Contract and Acceptance (`:1615`, `:1625`) | The descriptor gains the native-control map and the binding map's live-event member (D24); the `nativeControl` `HostNaming` kind joins the exception list; the drift test checks a prop the native-control map binds against a fixed list of the native element's members (§6.G.3; §10 SD28; ARCHITECTURE §17.3 `:1658`); through an `AM-nnn` with trigger `decision` (Miguel, 2026-12-02) | G3's first commit |
 | 22 | Phase 1 spec §4.6 manifest (`docs/specs/01-spec-core-primitives.md:438-441`) | `@websublime/line-testing` gains `./form-control`, the F1 test element (§4.5), through an `AM-nnn` with trigger `decision` (Miguel's AM-055 precedent, applied by row 01-Z34 on 2026-12-02) | F1's first commit |
-| 23 | `docs/ARCHITECTURE.md:1392`, `:1510`, `:1636` | §15.1, §16.2 and rule C3 assume machine inputs sit in a shadow root; align them with the page-tree mechanism the C9 and C11 gates pick (§6.F.1 Form value; §10 SD30) | After the C9 and C11 gates |
+| 23 | `docs/ARCHITECTURE.md:1392`, `:1393`, `:1510`, `:1636` | §15.1, §16.2 and rule C3 assume machine inputs sit in a shadow root; align them with the page-tree mechanism the C9 and C11 gates pick (§6.F.1 Form value; §10 SD30) | After the C9 and C11 gates |
 | 24 | `docs/plans/02-plan-essential-forms.md:153-154`, `:620` | §2.4 cites ARCHITECTURE §17.7 alone for the preview; §6 takes P4 out of the exit chain, carried forward to Phase 3 if Playwright 1.66 has not shipped, as `00-Z29` was (plan §1.2) | Done in this branch |
 | 25 | Phase 1 spec §6.G.4 (`docs/specs/01-spec-core-primitives.md:1518`, `:1594`) | A v1.0 Text heading marker renders as `<h1>`–`<h5>` without the `markdownRenderer` hook (D28; §6.G.6), through an `AM-nnn` with trigger `decision` | G6's first commit |
+| 26 | `docs/plans/02-plan-essential-forms.md:78` | §2.1: Textarea takes its own height-only resize, not the `@zag-js/auto-resize` helper (§10 SD32) | Done in this branch |
 
 ---
 
