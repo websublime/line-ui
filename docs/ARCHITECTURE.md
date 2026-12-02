@@ -1,6 +1,6 @@
 # line://ui — Architecture
 
-**Date:** 2026-11-27
+**Date:** 2026-12-02
 **Status:** APPROVED
 **Maintenance:** Living document — updated as architectural decisions evolve.
 **Source:** Extracted from PRD v0.8.3 §3 (Component Architecture) and §9 (Design System — Layered Package Model). Aligned with Manifesto Laws 2, 6, 7, 10 (revised 2026-05-19).
@@ -11,6 +11,7 @@ This document captures the **cross-cutting architectural decisions** that apply 
 ---
 
 ## Revision Notes
+- **v0.8.31 (2026-12-02)** — Aligned with the Phase 2 spec draft, coherence review round 1 (ledger row `01-Z34`, decisions by Miguel on 2026-11-30 and 2026-12-02; record in `docs/context/01-z34.md`). The change is minimal: one §14.8 table row and two sentences rewritten in place. §14.8 (State Reflection) adds the `user-invalid` state, the layer's error-after-interaction state, because `:user-invalid` on a form-associated host never matches in Chromium and WebKit and matches from load in Firefox (Phase 2 spec §10 SD4; Phase 2 research R2 §2.2). §15.3 (Autofill Detection) names the Phase 2 spec C1 row and its per-engine gate as the place that states Input's detection. §16.2 (Number Input) says the `FormControl` layer computes the validity and the machine drives stepping and clamping only (Phase 2 spec §10 SD3).
 - **v0.8.30 (2026-11-27)** — Aligned with PRD v0.8.39 (ledger row `01-Z30`, decision by Miguel on 2026-11-27; record in `docs/context/01-z30.md`; Phase 00 spec AM-092). The change is minimal: four §4 table cells.
   - §4 (CSS Customisation — Dual Layer): the palette-token and role-token rows and the `--line-{hue}-contrast` and `--line-{role}-contrast` naming rows say the contrast token is black or white per hue on step 9, one value for the saturated hues and `light-dark(#000, #fff)` for the six gray hues, where they said a static single value that is never `light-dark()`.
 - **v0.8.29 (2026-11-27)** — Aligned with PRD v0.8.38 (ledger row `01-Z29`, decisions D1–D33 by Miguel on 2026-11-27 after the Phase 2 research; record in `docs/context/01-z29.md`). The Phase 2 research notes (`docs/research/02-research-*.md`) contradicted this document in the sections below.
@@ -1265,6 +1266,7 @@ protected reflectState(name: string, active: boolean) {
 | checked | `data-checked` | `:state(checked)` | `:checked` |
 | indeterminate | `data-indeterminate` | `:state(indeterminate)` | `:indeterminate` |
 | invalid | `data-invalid` | `:state(invalid)` | `:invalid` (also works natively via `setValidity()`) |
+| user-invalid | `data-user-invalid` | `:state(user-invalid)` | `:user-invalid` (on a form-associated host Chromium and WebKit never match it and Firefox matches it from load, so the component sets this state: invalid after a user edit and `focusout`, or after an `invalid` event; Phase 2 spec §10 SD4; Phase 2 research R2 §2.2) |
 | valid | `data-valid` | `:state(valid)` | `:valid` (also works natively via `setValidity()`) |
 | empty | `data-empty` | `:state(empty)` | `:placeholder-shown` |
 | filled | `data-filled` | `:state(filled)` | -- |
@@ -1429,7 +1431,7 @@ line-search-input::part(input) {
 
 ### 15.3 Autofill Detection
 
-Browser autofill forces a background colour (typically light yellow) that cannot be prevented via CSS alone. The `reset.input.css` module includes an animation-based detection trick. It was observed in Chromium only (Phase 2 research R2 §2.6). BCD marks Firefox's `:autofill` and `:-webkit-autofill` as matching username and password fields only, and WebKit was not observable, so the Phase 2 spec verifies the other engines before a component claims detection there. The sheet lives in a shadow root and does not reach the slotted `<input>` of Input, so the Phase 2 spec also states how Input detects autofill. The trick in the sheet reads as follows.
+Browser autofill forces a background colour (typically light yellow) that cannot be prevented via CSS alone. The `reset.input.css` module includes an animation-based detection trick. It was observed in Chromium only (Phase 2 research R2 §2.6). BCD marks Firefox's `:autofill` and `:-webkit-autofill` as matching username and password fields only, and WebKit was not observable, so the Phase 2 spec verifies the other engines before a component claims detection there. The sheet lives in a shadow root and does not reach the slotted `<input>` of Input, so the Phase 2 spec's C1 row states how Input detects autofill: the host reflects `data-autofill` and `:state(autofill)` from the slotted `<input>`'s `:autofill`, under a gate proven per engine (Phase 2 spec §6.C.2 C1). The trick in the sheet reads as follows.
 
 ```css
 /* Already in reset.input.css */
@@ -1496,7 +1498,7 @@ This is the fundamental reason line://ui exists. If browsers let you fully style
 |---|---|
 | **Problem** | Chrome/Safari: `::-webkit-inner-spin-button { display: none }` works. Firefox: `appearance: textfield` removes them BUT also changes the input's validation behaviour. There is no way in Firefox to hide the arrows while keeping `type="number"` validation. |
 | **Affects** | `<line-number-input>` |
-| **line://ui strategy** | Use `<input type="text">` with the `inputmode` the Zag number-input machine sets, and no `pattern="[0-9]*"`, which would reject the locale-formatted display (decimals, negatives, group separators). This gives the mobile numeric keyboard without native spinner arrows in ANY browser. Validation is handled by the Zag.js machine, not native number type. The form value is machine-readable (`String(valueAsNumber)`), never the formatted display that the machine's own input submits in light DOM (Phase 2 research R1 §2.8). The Phase 2 spec confirms the `inputmode` in three engines. `::part(increment)` and `::part(decrement)` are parts the component renders, not custom elements. |
+| **line://ui strategy** | Use `<input type="text">` with the `inputmode` the Zag number-input machine sets, and no `pattern="[0-9]*"`, which would reject the locale-formatted display (decimals, negatives, group separators). This gives the mobile numeric keyboard without native spinner arrows in ANY browser. The `FormControl` layer computes the validity (`rangeUnderflow`, `rangeOverflow`, `stepMismatch`, `badInput`), not the native number type, and the Zag.js machine drives stepping and clamping only (Phase 2 spec §10 SD3). The form value is machine-readable (`String(valueAsNumber)`), never the formatted display that the machine's own input submits in light DOM (Phase 2 research R1 §2.8). The Phase 2 spec confirms the `inputmode` in three engines. `::part(increment)` and `::part(decrement)` are parts the component renders, not custom elements. |
 
 #### Select — Dropdown Options List
 
