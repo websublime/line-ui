@@ -1,7 +1,7 @@
 # SPEC: Phase 2 — Essential Forms
 
-**Status:** DRAFT — Miguel approved SD1–SD25 on 2026-11-30 and SD26–SD42 on 2026-12-02, and resolved §11.1; the
-coherence review comes next (PROCESS §5)
+**Status:** DRAFT — Miguel approved SD1–SD25 on 2026-11-30 and SD26–SD42 on 2026-12-02, with the SD6 and SD40
+consequences of 2026-12-03, and resolved §11.1; the coherence review comes next (PROCESS §5)
 **Author:** Ada (architect), for row 01-Z34
 **Date:** 2026-11-30
 **Phase target:** line://ui v0.3.0
@@ -222,6 +222,8 @@ the family's subpath, and an independently usable component keeps its own (D6; R
   `createLiveRegion` from it (`dist/index.mjs:24-27`), an infra-supervisor edit (§5). `line-components` otherwise
   reaches that package only through Zag machines, `@zag-js/date-input` and, if C11 adds it, `@zag-js/combobox`
   (`combobox.machine.mjs:6`; §10 SD42).
+  If C8's §10 SD41 Safari focus imports `isSafari` from `@zag-js/dom-query` (`platform.mjs:29`), C8 declares it at
+  `^1.49.0`, an infra-supervisor edit (§5).
 - **Version policy.** Every `@zag-js/*` range in `line-core`, `line-components` and the root manifest is a caret on one
   version, `^1.49.0`. Each machine pins its Zag internals exactly, so a consumer tree with mixed Zag versions bundles two
   copies of `@zag-js/core` (R8 §2.4, probe 3.3). The docs tell consumers to keep every `@zag-js/*` package on one
@@ -277,7 +279,7 @@ New and changed files, by the row that creates them. File classes follow §4.0.
 | `packages/line-components/src/shared/focus-outside.ts` (+): the zag#3088 remedy (§10 SD15) | C11 | webcomponents-supervisor |
 | `packages/line-components/__tests__/integration/<component>/`, `__tests__/a11y/<component>.e2e.ts`, `__tests__/visual/<component>.visual.ts` and baselines (+) | C1–C15 | webcomponents-supervisor |
 | `packages/line-components/package.json` (`exports` keys) and `vite.config.mjs` entries | C1–C15 | webcomponents-supervisor |
-| `packages/line-components/package.json` (`dependencies`), `bun.lock` | C rows, P2; C4 adds `@zag-js/live-region` (§10 SD39); C11 adds `@zag-js/focus-visible` only if its §10 SD34 mechanism imports it (§4.2) | infra-supervisor |
+| `packages/line-components/package.json` (`dependencies`), `bun.lock` | C rows, P2; C4 adds `@zag-js/live-region` (§10 SD39); C8 adds `@zag-js/dom-query` only if its §10 SD41 focus imports `isSafari`; C11 adds `@zag-js/focus-visible` only if its §10 SD34 mechanism imports it (§4.2) | infra-supervisor |
 | `packages/line-genui/src/catalog/descriptors/<component>.ts` (+) | C1–C15 | webcomponents-supervisor |
 | `packages/line-genui/src/catalog/**`, `src/a2ui/**`, `__tests__/**` | G1–G9 | webcomponents-supervisor |
 | `packages/line-genui/package.json` (`@a2ui/web_core` pin, peers, the v1.0 catalog export) | G1, G2, first `minor` PR | infra-supervisor; the v1.0 catalog `exports` key is webcomponents-supervisor (§4.0) |
@@ -290,7 +292,7 @@ New and changed files, by the row that creates them. File classes follow §4.0.
 | `getting-started.mdx`, including its import map from P3's derived closure (§6.P.3) | row D3 | webcomponents-supervisor |
 | `apps/site/src/pages/theming.astro` (+), its client module and site CSS, `apps/site/__tests__/theming.e2e.ts` (+) | S1 | webcomponents-supervisor |
 | `apps/site/package.json` (`devDependencies`: `@websublime/line-utils` and `@websublime/line-schemas`, whose `contrastFor(hue, mode)` over `PER_HUE_CONTRAST` and `PER_HUE_CONTRAST_DARK` the readout uses), `bun.lock` | S1 | infra-supervisor |
-| `docs/specs/0023-input.md` … `0037-editable.md` (+) | C1–C15, step 1 | the accountable owner |
+| `docs/specs/0023-input.md` … `0037-editable.md` (+) | C1–C15, each before its code (§6.C.3) | the accountable owner |
 | `docs/COMPETITIVE-COMPONENT-ANALYSIS.md` §4.2 rows | C1–C15 | the accountable owner |
 | `docs/retrospective/02-phase-02-retro.md` (+) | Z1 | main session |
 
@@ -335,7 +337,7 @@ Phase 1 D5 ─► first Phase 2 Version PR          P4 Playwright 1.66, when it 
 | 7 | G9, P5, Z1 | G9 after every G and agent-exposed C row; P5 after every other row except P4 and Z1; Z1 after P5's Version PR merges. P4 runs when Playwright 1.66 ships and is no exit dependency (§6.P.4) |
 
 - The O4 (c) dependency baseline that plan §6 puts first landed in Phase 1 row 01-Z14: the lock resolves Zag 1.49.0,
-  Playwright 1.65.1 and Changesets 3 (R1 §2.1; Phase 1 spec §10 SD77). No Phase 2 row repeats it.
+  Playwright 1.65.1 and Changesets 3 (Phase 1 spec §10 SD77; R1 §2.1 for Zag 1.49.0). No Phase 2 row repeats it.
 - Phase 1 row D5 lands before the first Phase 2 Version PR (plan §1.2, §6).
 
 ### 6.F Stream F — Form foundation (`line-core`)
@@ -391,7 +393,7 @@ Phase 1 D5 ─► first Phase 2 Version PR          P4 Playwright 1.66, when it 
   (`radio-group.connect.mjs:162`, `select.connect.mjs:354`), so every later spread keeps it, because `spreadProps`
   removes an attribute that a later spread leaves out (R3 §2.3); the input has no form owner and adds no `FormData`
   entry. The family does not pass its form `name` to the machine, so the radios group by the machine `id`, unique in the root
-  (§6.F.2), and two ownerless groups with the same form `name` never merge (HTML radio group rule; R6 §2.3; R1 §2.3)
+  (§6.F.2), and two ownerless groups with the same form `name` never merge (HTML radio group rule; R1 §2.3)
   `[INFERENCE: the C9 gate proves it]`. The `form=""` rule mirrors §10 SD17; whether the node sits in author light DOM,
   outside the four Law 5 kinds (MANIFESTO `:47`), is pending on the C9 and C11 gates (§10 SD30).
 
@@ -428,7 +430,8 @@ Phase 1 D5 ─► first Phase 2 Version PR          P4 Playwright 1.66, when it 
   `setFormValue` with the default, because Firefox restores the misrouted submission value itself (R2 §2.4). A
   multi-value state carries the stamp as entries, so it is never empty, because WebKit saves two items per `FormData`
   entry and restores only a non-empty saved state; a one-entry `FormData` comes back as a `FormData` (WebKit `5b391e6`
-  `FormAssociatedCustomElement.cpp`, `FormController.cpp:351-353`; R2 §2.4) `[INFERENCE: read from source]`.
+  `FormAssociatedCustomElement.cpp`, `FormController.cpp:351-353`) `[INFERENCE: read from source; R2 §2.4 reports only
+  that a one-item list becomes a string]`.
 - The callback always calls `setFormValue` itself, because Chromium and Firefox restore the submission value and WebKit
   does not (R2 §2.4).
 - It accepts a restore that arrives after the first render, and in Chromium after `load` (R2 §2.4).
@@ -553,7 +556,8 @@ passes (`.github/workflows/checks.yml:9`, `:47`; R2 §6 Q11).
 - **Changes**
   - `packages/line-core/src/machine/line-machine-controller.ts`: `LineMachineControllerOptions` gains a `start` option,
     `'connected'` (the default) or `'first-update'`. Under `'first-update'` the controller constructs and starts the
-    machine in the first `hostUpdated` after each `hostConnected`, as the R1 probe-only controller did (R1 §2.2).
+    machine in the first `hostUpdated` after each `hostConnected`, as the R1 probe-only controller did on a first
+    connection (R1 §2.2); the acceptance covers a reconnect.
   - The module comment (`:24-25`) and the `props` JSDoc say when scope is read for each option.
   - Controller tests under `packages/line-core/__tests__/`.
   - A `line-core` changeset, under the F1 rule: the first of F1 and F2 to merge carries the `minor` (§6.F.1; §7.1).
@@ -814,8 +818,20 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
   `ariaDescribedByElements`. `validity`, `validationMessage`, `required`, `readOnly` and `disabled` read through to the
   slotted control, and the host reflects `data-disabled` from it. The host reflects `data-user-invalid` and
   `:state(user-invalid)` from the slotted control's `:user-invalid`, which a native `<input>` matches after interaction
-  (R2 §2.2). It fires `line-validity-change` when the slotted control's validity changes without a user event, as after
-  `setCustomValidity()`. §10 SD6 stands, because the host itself never sets a form value or validity.
+  (R2 §2.2). It fires `line-validity-change` when the slotted control's validity changes through a source the host can
+  observe: its own `custom-validity`, its `value` setter, a `MutationObserver` on the slotted control's constraint
+  attributes, and reset. A script write to the slotted control's `value` or a direct `setCustomValidity()` on it fires
+  nothing the host can see. §10 SD6 stands, because the host itself never sets a form value or validity.
+- Labels (§10 SD6, consequence of 2026-12-03): the host is labelable, so a wrapping `<label>` or `<label for>` targets
+  it, not the slotted control (HTML labelable elements; R3 F6). The host reads its labels (`ElementInternals.labels`)
+  and sets them as the slotted control's `ariaLabelledByElements`, an ARIA reflection write on the adopted control,
+  which Law 5 allows; the label and the input share a tree, so the references resolve. Field's forwarded references
+  win when present, because a native control's `aria-labelledby` wins over its `<label>` in the name computation, so a
+  native control and a line control inside Field name the same way (ARCHITECTURE §9 `:513`). The host keeps the list
+  current: it re-reads on connect, on `slotchange`, and from a `MutationObserver` on its root node for `for` and
+  child-list changes `[INFERENCE: unprobed; the gate below covers it]`. It computes the list from `labels` and the
+  list Field stored, never from the control's property (§10 SD27). A click on a label that targets the host focuses
+  the slotted control.
 - Events: `line-input` and `line-change` from the slotted control's `input` and `change`. The native `input` and
   `change` bubble from the light-DOM control as they always do; the component dispatches neither (rule C3).
 - Implicit submission, autofill, IME and restore are the native control's own (ARCHITECTURE §15.1 `:1373`).
@@ -842,11 +858,10 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
     surface-created `<input>` in its slot that carries `form=""`, and a bound value writes back on `line-input` and
     `line-change`, in three engines.
   - Labelling and focus (before approval; §10 SD6), in three engines, before and after upgrade: a wrapping `<label>`
-    names the slotted control and focuses it on click; `<line-input>.focus()` and Field's label click both focus the
-    slotted control. A form-associated host is labelable and precedes its slotted control in tree order, and R3 F6
-    found a wrapping `<label>` around a form-associated host leaves the inner input unnamed in three engines
-    `[INFERENCE: R3 F6 probed a shadow-root input, not a slotted one]`. If either fails, SD6 returns to Miguel, or C1
-    overrides `focus()`, whichever the gate records. C5 runs the same gate (§6.C.2 C5).
+    names the slotted control and focuses it on click; `<label for>` with the host's `id` does the same;
+    `<line-input>.focus()` and Field's label click both focus the slotted control; changing a label's `for` or moving
+    the host into or out of a `<label>` updates the name. If the gate fails, the row returns to Miguel. C5 runs the
+    same gate (§6.C.2 C5).
 
 **C2 PasswordInput** (Custom, settled 2026-11-27; `docs/PRD.md:281`; ARCHITECTURE §8 `:442`)
 
@@ -895,19 +910,24 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
   component restores the segment text after `insertCompositionText` (R5 §2.5, §4 item 3).
 - `createCalendar` stays opt-in, so the Gregorian default bundle does not carry the 3,876 B of non-Gregorian calendars
   (R5 §2.4, §4 item 9). The opt-in mechanism is the component spec's.
-- Strings (§10 SD40, consequence of 2026-12-02): the host exposes per-segment string attributes, so they fit ARCHITECTURE
-  §17.2 rule C1 (`:1634`) and §17.3 as they stand, and the descriptor schema carries them: `<segment>-placeholder` and
-  `<segment>-label` for each segment C4 renders, `year`, `month`, `day`, `hour`, `minute` and `day-period` (Zag's
-  `dayPeriod`; D18's time-only mode uses `hour`, `minute` and `day-period`), and `era` only when a calendar C4 opts
-  into has more than one era (Zag's `EDITABLE_SEGMENTS`, `date-input/dist/utils/segments.mjs:30-44`, `:127-128`; read
-  in this review). C4 renders no `second` (minute granularity). `empty-label`, after the §10 SD10 `<part>-label`
-  pattern, is the consumer text that replaces "Empty" in the §10 SD39 announcement; when it is absent, the
-  announcement omits the word (MANIFESTO Out of Scope `:66`).
-- Wiring: C4's `translations.placeholder` returns, for each segment type, the attribute when set and otherwise Zag's
-  bundled placeholder, and its `translations.segmentLabel` returns the attribute when set and otherwise the label Zag
-  computes without an override (`Intl.DisplayNames` with `type: "dateTimeField"`, capitalised). A key without an
-  attribute therefore calls the bundled default and never yields `undefined` or `""`, because Zag's `segmentLabel`
-  has no fallback once set and a missing placeholder key renders `""` (`segments.mjs:69-73`, `:83-84`; R5 §2.5).
+- Strings (§10 SD40, consequences of 2026-12-02 and 2026-12-03): the host exposes per-segment string attributes, so
+  they fit ARCHITECTURE §17.2 rule C1 (`:1634`) and §17.3 as they stand, and the descriptor schema carries them:
+  `<segment>-placeholder` and `<segment>-label` for each segment C4 renders, `year`, `month`, `day`, `hour`, `minute`
+  and `day-period` (Zag's `dayPeriod`; D18's time-only mode uses `hour`, `minute` and `day-period`), and `era` when
+  the formatter emits an era segment, as the Gregorian calendar does for a BC value (`date-input.machine.mjs:153-156`;
+  `@internationalized/date` `GregorianCalendar.mjs:118-122`). Zag's editable types are its `EDITABLE_SEGMENTS`
+  (`date-input/dist/utils/segments.mjs:30-44`, read in this review). C4 renders no `second` (minute granularity).
+  `empty-label`, after the §10 SD10 `<part>-label` pattern, is the consumer text that replaces "Empty" in the §10 SD39
+  announcement; when it is absent, the announcement omits the word (MANIFESTO Out of Scope `:66`).
+- Wiring (consequence of 2026-12-03): C4 passes no `translations.placeholder`, so Zag's merged default serves every
+  segment (`date-input.machine.mjs:144`). Zag's default table is private to the package
+  (`dist/utils/placeholders.mjs:407-427`; `package.json` `exports` holds only `.` and `./package.json`; read in this
+  review), and C4 never copies it, because a copy would be line's own bundled i18n (MANIFESTO Out of Scope `:66`).
+  For a segment whose `<segment>-placeholder` is set, C4 renders that text in place of `segment.text` and replaces the
+  segment props' `aria-valuetext` while `segment.isPlaceholder` is true; this also covers `day-period` and `era`,
+  whose placeholder Zag takes from the formatted value (`segments.mjs:131`). C4's `translations.segmentLabel` returns
+  the attribute when set and otherwise `Intl.DisplayNames(locale, { type: "dateTimeField" })` of the type,
+  capitalised, which C4 computes itself, because Zag's `segmentLabel` has no fallback once set (`segments.mjs:69-73`).
 - Gates:
   - Live region and "Empty" (before approval; §10 SD39): C4 overrides the machine's `setupLiveRegion` effect, so the
     region is created in C4's shadow root from the start (`createLiveRegion({ root })`), and its `announceSegmentValue`
@@ -924,11 +944,11 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
     effect, C4 falls back to moving the region into its shadow root right after the machine starts and to §11.1 Q1's
     fallback (a), and the row returns to Miguel. A desktop screen-reader pass is Miguel's decision (plan §10.1
     `:733-734`).
-  - Strings (§10 SD40), in three engines, with a partial set of attributes: a `<segment>-placeholder` override
-    replaces that segment's placeholder and its `aria-valuetext` while the placeholder shows; a `<segment>-label`
-    override replaces that segment's `aria-label` and its label in the announcement; a segment with no attribute keeps
-    the bundled placeholder and the `Intl.DisplayNames` label; with no `empty-label` the announcement holds no "Empty"
-    `[INFERENCE: unprobed]`.
+  - Strings (§10 SD40), in three engines, with a partial set of attributes: a `<segment>-placeholder` override shows in
+    place of that segment's text and replaces its `aria-valuetext` while the placeholder shows, `day-period` included;
+    a `<segment>-label` override replaces that segment's `aria-label` and its label in the announcement; a segment
+    with no attribute keeps Zag's default placeholder and the `Intl.DisplayNames` label; with no `empty-label` the
+    announcement holds no "Empty" `[INFERENCE: unprobed]`.
   - Segment values, in the Chromium CDP tree: each segment's `value` is `0` while its placeholder shows and equals the
     segment's number once set (R5 §2.2). `valuetext` is recorded as the observed `""` and is not asserted against
     `aria-valuetext`; what a screen reader then reads is the recorded gap of the §10.2 R5 Q7 row, pending the desktop
@@ -1045,7 +1065,7 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
 - Safari focus (§10 SD41): in Safari, C8 focuses its hidden input on a pointer click, as Zag's switch does
   (`switch.connect.mjs:69`), and as Radio Group (`radio-group.connect.mjs:132`) and Toggle Group
   (`toggle-group.connect.mjs:92`) do; Zag's checkbox root props lack it (`checkbox.connect.mjs:49-72`; read in this
-  review). macOS WebKit does not focus a control on click (R1 §3.2 P3; R4 §2.7), so without it no `focusout` follows
+  review). macOS WebKit does not focus a control on click (R1 §3.2 P3), so without it no `focusout` follows
   a mouse toggle and `user-invalid` is never set (§10 SD4).
 - Gates: the press tracking binds (`data-active` while pressed) under the later start, in three engines (R1 §2.2,
   probe P5); the label rule of §6.C.1 names the hidden input inside a Field, a case that lands in whichever of C6 and
@@ -1054,8 +1074,11 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
   Zag's hidden-input anatomy, so this is unprobed (R3 §2.2, §5 item 4).
 - Gate: the reflection-read gate of §6.C.1 (§10 SD27).
 - Gate (before approval): the focus-visible override of §6.C.1 (§10 SD34).
-- Gate (§10 SD41), in the macOS WebKit build (§7.6 four builds): a mouse toggle of an invalid `required` checkbox,
-  then a click outside, sets `user-invalid`. CI's Linux WebKit focuses on mousedown (R1 §2.12), so CI cannot show it.
+- Gate (§10 SD41), in the macOS WebKit build (§7.6 four builds; the test runs only where `process.platform ===
+  'darwin'`): toggling an invalid `required` checkbox on and off again with the mouse, so it ends unchecked and
+  invalid, then clicking outside, sets `user-invalid`. CI's Linux WebKit focuses on mousedown (R1 §2.12)
+  `[INFERENCE: R1 observed it in the aarch64 container; CI's x86_64 runner ran no probe]`, so CI cannot show it; §7.6
+  records the exception.
 
 **C9 Radio Group** (Pre-built, `@zag-js/radio-group` 1.49.0; family `./radio-group`)
 
@@ -1073,7 +1096,8 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
   reach the host and `document`, and the component spec documents them under rule C3 `[INFERENCE: from DOM bubbling;
   not probed]`. If `form=""` cannot hold, the row returns to Miguel.
 - Gate (before approval): the family does not pass its form `name` to the machine, so the radios group by the machine
-  `id` (§6.F.1 Form value); two groups with the same `name` in two forms stay independent, in three engines (R6 §2.3).
+  `id` (§6.F.1 Form value); two groups with the same `name` in two forms stay independent, in three engines (HTML radio
+  group rule; R6 §2.3 reports only the upstream renderer's document-unique `name`).
 - Gate (§10 SD37), after start and after interaction, in three engines: no inline style and no `dir` the author did not
   write on the host or any part; an author `id` and an author `dir="auto"` unchanged; toggling `<html dir>` after start
   flips the arrow keys.
@@ -1140,8 +1164,9 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
   attribute references through Playwright's `toHaveAttribute` in three engines (§10 SD31). Any added machine, such as
   `@zag-js/listbox` or `@zag-js/combobox`, enters the per-machine table (R4 §2.8), and C11 applies the §10 SD34 and SD35
   overrides to every Zag machine it runs (`combobox.machine.mjs:355-360`, `:604-610`; `listbox.machine.mjs:124`,
-  `:162-163`) `[INFERENCE: read from source]`. A design that needs a separate component returns to Miguel, because D14
-  (b) keeps search inside Select.
+  `:162-163`) `[INFERENCE: read from source]`. In combobox the dismissable effect is `trackDismissableLayer`, which its
+  `disableLayer` prop also turns off (`combobox.machine.mjs:607-608`). A design that needs a separate component
+  returns to Miguel, because D14 (b) keeps search inside Select.
 - Added machines' regions and strings (§10 SD42): if C11 adds `@zag-js/combobox`, or any machine with live regions or
   English translations, it overrides `trackLiveRegion`, so any region is created in C11's own shadow root or none is,
   as §10 SD39 does for DateInput (`combobox.machine.mjs:355-360`, `:640-651`); and it routes consumer text through
@@ -1232,6 +1257,8 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
   the machine drives stepping (R1 probe P15; ARCHITECTURE §16.2 `:1502`).
 - Events carry the machine-readable value; `onValueChange` fires on a reformat with no user edit, so the component
   fires `line-change` only for a user commit (R1 §2.5).
+- `formatOptions` stays out of the descriptor, because rule C1 (`:1634`) lists no object kind; the C14 component spec
+  may flatten it into string and number attributes.
 - Gates:
   - The `inputmode` the machine sets, confirmed in three engines (ARCHITECTURE §16.2 `:1502`).
   - Out-of-range entry (before approval): the row records what Zag 1.49.0 does to an out-of-range typed value on blur
@@ -1325,7 +1352,7 @@ infra-supervisor edits. Every G row goes through security review, because agent 
   5. The exact-pin assertion (`packages/line-genui/__tests__/a2ui-session.test.ts:54-58`) reads 0.16.1.
 - The nested `openUrl` test of class 3 asserts the 0.16.0 rejection instead (R6 §2.6 class 3).
 - Acceptance: `bun test packages/line-genui` passes with 0.16.1; the surface bundle growth is recorded (R6 §2.6, +8,000 B
-  gzipped).
+  gzipped, measured with `Bun.build` and `zlib` level 9, not the repo build or GNU gzip).
 - Acceptance: the AM records, probe by probe, either a re-run of the Phase 1 R1 and R2 probes against 0.16.1, or that
   R6 §2.5–§2.6 covers that probe. A probe neither re-run nor covered blocks the AM `[INFERENCE: R6's coverage of every
   Phase 1 R2 projection probe was not checked]`.
@@ -1440,8 +1467,9 @@ infra-supervisor edits. Every G row goes through security review, because agent 
 - Acceptance: on both protocol versions, each type renders in a Field, a bound Text updates on each keystroke, a bound
   value writes back on `line-input` and on `line-change` through the row's adapter for TextField and CheckBox, a
   failing check sets the control invalid and fills the Field error slot, and the surface axe test passes.
-- Acceptance (§10 SD41), in the macOS WebKit build (§7.6 four builds): a mouse toggle of an invalid `required`
-  CheckBox, then a click outside, sets `user-invalid`, and the Field shows the error.
+- Acceptance (§10 SD41), in the macOS WebKit build (§7.6 four builds; only where `process.platform === 'darwin'`): a
+  CheckBox whose check fails while unchecked, toggled on and off with the mouse and then left by a click outside, has
+  `user-invalid`, and the Field shows the error.
 - Acceptance, the surface form rule for these types (§6.G.4), in three engines: `form=""` on the surface-created
   `<input>` leaves it with no form owner `[INFERENCE: R6 probed form-associated custom elements]`; a surface inside a
   host `<form>` adds no field, value or blocking validity from TextField or CheckBox; Enter in the `<input form="">` of
@@ -1558,8 +1586,9 @@ Owner of every P row: infra-supervisor (plan §4.0); test files are webcomponent
 
 - `blocked` until a stable Playwright ships Firefox build 1575 or later, expected as 1.66 (R3 §2.8). The row moves
   `playwright` and its browsers and checks `@axe-core/playwright` against it.
-- Acceptance: R3 probe 3.8 passes in Firefox on the new build, a main-world read then a role locator, axe and
-  `getByRole` in both orders, and the plain `aria-labelledby` (IDREF) case. Only then does the same PR lift the Firefox
+- Acceptance: P4 rebuilds R3 probe 3.8, whose files R3 deleted, and adds the plain `aria-labelledby` (IDREF) case from
+  the upstream reports R3 §2.8 cites. The probe passes in Firefox on the new build for a main-world read then a role
+  locator, for axe and `getByRole` in both orders, and for the IDREF case. Only then does the same PR lift the Firefox
   axe skip of §7.6, the §10 SD27 page split and the §7.6 main-world-read rule (R3 §2.8 `[INFERENCE]`).
 - P4 is no dependency of P5 or Z1. If Playwright 1.66 has not shipped at the phase exit, the row carries forward to
   Phase 3, as Phase 1 carried `00-Z29` (plan §1.2), and the §7.6 skip and the §10 SD27 page split stay until it lands.
@@ -1599,8 +1628,9 @@ One MDX page under `apps/storybook/stories/`, as Phase 1 placed its guides (Phas
   JavaScript for the whole session (R7 §2.3, §7 Q5);
 - Field, labelling and label activation (§6.C.2 C6), with the named `generic` host an author `<label for>` leaves in
   Chromium and Firefox (R3 F13);
-- a warning that a wrapping `<label>` around a form-associated line control leaves its inner control unnamed, so
-  authors use `<line-field>` or `<label for>` (R3 F6);
+- label association: Input's and Textarea's slotted control takes its name from a wrapping `<label>` or a
+  `<label for>` through the host (§10 SD6), and a wrapping `<label>` around any other form-associated line control
+  leaves its inner control unnamed, so authors use `<line-field>` or `<label for>` there (R3 F6);
 - implicit submission (§10 SD5), and the asymmetry that native rules never count a line control as a blocking field;
 - password managers as best effort;
 - SSR under §10 SD22: load `lit-element-hydrate-support` first, shim `CSSStyleSheet`, and the Astro, Next.js and Nuxt
@@ -1750,7 +1780,8 @@ One MDX page under `apps/storybook/stories/`, as Phase 1 placed its guides (Phas
   esbuild and `gzip -9 -n` on the packed tarball (Phase 1 spec §7.6).
 - The per-machine table of P1: each machine's marginal over the report's Zag baseline row and its code-split chunk
   (D21). For scale, R8 measured these marginals over that row (R8 §2.3) and the split chunks (R8 §2.4), in bytes of
-  Apple gzip; GNU gzip differed by −109 to +30 B on the §2.3 bundles (R8 §3.4):
+  Apple gzip. Over whole bundles GNU gzip differed by −109 to +30 B (R8 §2.6), and R8 §3.4 gives the GNU marginals,
+  3–63 B below the table:
 
 | Machine | Marginal (B) | Split chunk (B) |
 |---|---|---|
@@ -1793,6 +1824,7 @@ One MDX page under `apps/storybook/stories/`, as Phase 1 placed its guides (Phas
 | Every form claim is proven in the Browser tier; happy-dom fakes `attachInternals` | plan §5.3; Phase 1 retrospective lesson 7 |
 | Three engines through the `chromium`, `firefox` and `webkit` projects (`playwright.config.ts:39-41`). A WebKit claim holds once CI's `ubuntu-latest` run, which is Linux WebKit on x86_64, passes; a local macOS or aarch64 run does not establish it | plan §5.3; `.github/workflows/checks.yml:9`, `:47`; R2 §6 Q11; R3 §7 Q13; R9 §6 Q10 |
 | A probe gate before approval that names "four builds" means Chromium, Firefox, macOS WebKit and Linux WebKit, with the R1 §3.1 container run (`mcr.microsoft.com/playwright:v1.65.1-noble`) as the fourth build; CI's `ubuntu-latest` x86_64 run confirms it at acceptance | R1 §3.1; R2 §3; R9 §3.2 |
+| The §10 SD41 claim holds on a recorded macOS WebKit run, an exception to the CI rule above: its C8 and G7 tests run only where `process.platform === 'darwin'`, as the Tab helpers do, and the PR records the run | §10 SD41; R1 §3.2, §2.12; `packages/line-components/__tests__/integration/alert/alert.e2e.ts:101-102` |
 | Field-related rows skip the Firefox axe scan until P4. A row is Field-related when a test page sets ARIA element references across a Field: C6, every Field-compatible control's forwarding tests, every test that places a control in `<line-field>`, and G7 and G8 | D32; plan §5.3; R3 §2.8 |
 | Until P4, every page whose elements carry ARIA element references, reflected or IDREF, Field-related or not (C4, C8, C9, C10, C11, C13, C14, C15, S1), runs Firefox axe on a page with no role locator and its role locators on a separate page; a role locator is any Playwright ARIA computation (`getByRole`, `getByLabel`, `ariaSnapshot`, `toHaveAccessibleName`, `toHaveRole`) | §10 SD27; R3 §2.8 (#44135) |
 | Until P4, no Firefox test reads a reflection property in the page's main world and runs a Playwright role computation on the same page; read-backs move to a second page | R3 §2.8, §5 item 7 |
@@ -1814,7 +1846,7 @@ creates its live region in its own shadow root, so no node reaches `document.bod
 
 | Component | Write | Law 5 clause |
 |---|---|---|
-| Input, Textarea | `value`, `setCustomValidity()` and the forwarded ARIA reflection properties on the slotted control; Textarea's `style.height` only, while adopted (§10 SD32) | a native control it adopts from its slot |
+| Input, Textarea | `value`, `setCustomValidity()` and the forwarded ARIA reflection properties on the slotted control, including `ariaLabelledByElements` from the host's `ElementInternals.labels` when Field forwards none (§10 SD6); Textarea's `style.height` only, while adopted (§10 SD32) | a native control it adopts from its slot |
 | Field | `ariaLabelledByElements` and `ariaDescribedByElements` on its slotted control; never `for`, never an attribute | an orchestrator's ARIA reflection properties |
 | Select, Radio Group, Toggle Group | the machine props of §10 SD12 on their `line-*` parts, with no `style` and no `dir` key; author ids pass to the machine as `ids.root`, `ids.item`, `ids.trigger` or `ids.content`, otherwise Zag's generated part ids are documented hooks (§10 SD37) | a family host's documented hooks |
 | Radio Group, Select | a machine input rendered in the page tree, with `form=""` (§6.F.1 Form value) | pending: the C9 and C11 gates decide where it lands; outside the four kinds, the row returns to Miguel (§10 SD30) |
@@ -2009,7 +2041,7 @@ wording (`docs/PRD.md:980-989`), and the plan's additions are in *italics*.
 ## 10. Design Decisions
 
 Every row is a phase decision this spec makes between real options (PROCESS §3). Miguel approved SD1–SD25 on
-2026-11-30 and SD26–SD42 on 2026-12-02, each with the option the draft or the coherence review recommended; the "Rejected"
+2026-11-30 and SD26–SD42 on 2026-12-02, with the SD6 and SD40 consequences of 2026-12-03, each with the option the draft or the coherence review recommended; the "Rejected"
 column keeps the alternatives and why they lost. Rules this spec states from evidence, with no real alternative left,
 are not rows; §10.2 maps them. A bare `SDn` names a row of §10.1; a Phase 1 row is always cited as "Phase 1 spec §10
 SDn" or "Phase 1 SDn", so this spec's SD1 to SD42 and the Phase 1 rows of the same numbers cannot be confused.
@@ -2023,10 +2055,10 @@ SDn" or "Phase 1 SDn", so this spec's SD1 to SD42 and the Phase 1 rows of the sa
 | SD3 | How does the layer compute validity, and where do the messages come from? | The layer computes the flags of each component's declared constraints on every value change, with HTML's rule for each flag, so `minlength` and `maxlength` apply only after a user edit, as on a native input. The declared set includes `required` (`valueMissing`) wherever the native counterpart honours it; a C block names a control with none, such as Slider and Toggle Group (§6.C.3). Each message is the UA's localised text, read from a native `<input>` in the shadow root that carries the same constraint and value; `tooShort` and `tooLong`, which a script-set value never raises, take the message of the rendered input the user edited, otherwise the consumer attribute. A flag no native input can phrase, such as a partial DateInput entry, takes a consumer attribute the component spec names, with its behaviour when absent stated before that spec's approval. `custom-validity` overrides all. F1 gate: a native input that is not rendered yields the UA message for `required`, `pattern`, `min`, `max`, `step` and `type` in three engines `[INFERENCE]` | R2 §4 item 1 literally, `tooShort` and `tooLong` for every value source, which departs from HTML's rule and needs a consumer message for every flag; mirroring the inner native input's validity, which covers no machine without an inner input | R2 §2.1 (probe 3.1), §4 item 1, §6 Q9; MANIFESTO Out of Scope `:66`; plan §2.3 `:117`; coherence review round 10, plan↔PRD lens finding 2 (the `required` scope) | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
 | SD4 | What sets the error-after-interaction state, and what is it called? | `user-invalid` (`data-user-invalid`, `:state(user-invalid)`): invalid and interacted. "Interacted" is set by a `focusout` that leaves the control after a user edit since the last reset, and by an `invalid` event at the host, which covers a submission attempt and also a script `checkValidity()`, because the platform cannot tell them apart. A reset clears it | `focusout` only, so a blocked submission of an untouched field would show no Field error; Field driving the state, so a control outside a Field would have none; the names `touched`, which consumers would compose with `:invalid`, and `error`, taken by Field and Avatar (ARCHITECTURE §14.8 `:1284`) | R2 §2.2, §4 item 2, §6 Q4; whatwg/html#9878; R3 §2.7; D13 | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
 | SD5 | Which controls emulate implicit submission, and which fields block it? | PasswordInput, SearchInput, Number Input and DateInput run the HTML algorithm on Enter (`keydown`, not `isComposing`); Editable never does, because Enter commits its edit. The default button is the form's first native submit button: enabled, the layer clicks it, which keeps the submitter's `name=value`; disabled, nothing. With none, `requestSubmit()` runs when the form owns at most one blocking field, counting native text-like inputs (Input's slotted control included) and the emulating line controls. A line Button is never the default button. Consequence (Miguel 2026-12-02): the emulation also ignores a `keydown` with `keyCode === 229`, because Safari can deliver the IME-confirming Enter with `isComposing` false (WebKit bug 165004) `[INFERENCE: not probed in Safari 26/27]`; the F1 IME acceptance asserts it | No emulation, so Enter would never submit from a line text control; `requestSubmit()` always, which loses the submitter and ignores a disabled default button; counting every form-associated element as blocking, which no native rule does | R2 §2.5, §4 item 5, §6 Q7; D3; ARCHITECTURE §7 `:415-416`; coherence review round 13, research lens finding 5 | Drafting, row 01-Z34; decision, Miguel 2026-11-30; consequence, Miguel 2026-12-02 | Approved — Miguel 2026-11-30 |
-| SD6 | Are the Input and Textarea hosts form-associated? | Yes, for the callbacks only: the host never sets a form value or validity, so the slotted control stays the only participant; it gets `formResetCallback` and `formDisabledCallback` and matches `:disabled` under a fieldset, and it stays `:valid` while the slotted control carries `:invalid`. C1 gate on the `FormData`, `checkValidity()` and reset-order facts | A plain host, R7's probed "adopt" shape, which would observe the slotted control's events, the form owner's `reset` event and the ancestor fieldsets to stay in sync | R7 §2.3, §7 Q2; ARCHITECTURE §7 `:428`, §14.8 `:1282`; R2 §2.3 | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
+| SD6 | Are the Input and Textarea hosts form-associated? | Yes, for the callbacks only: the host never sets a form value or validity, so the slotted control stays the only participant; it gets `formResetCallback` and `formDisabledCallback` and matches `:disabled` under a fieldset, and it stays `:valid` while the slotted control carries `:invalid`. C1 gate on the `FormData`, `checkValidity()` and reset-order facts. Consequence (Miguel 2026-12-03): because the host is labelable, a wrapping `<label>` or `<label for>` targets it, so the host reads its labels (`ElementInternals.labels`) and sets them as the slotted control's `ariaLabelledByElements`, an ARIA reflection write Law 5 allows, keeps the list current on connect, on `slotchange` and through a `MutationObserver` on its root `[INFERENCE: gated]`, and focuses the slotted control on a label click. Field's forwarded references win when present, as a native control's `aria-labelledby` wins over its `<label>`. C1 gate before approval, in three engines, before and after upgrade: a wrapping `<label>` and `<label for=host-id>` each name the slotted control and focus it on click, and `<line-input>.focus()` and Field's label click focus it; a failure returns the row to Miguel | A plain host, R7's probed "adopt" shape, which would observe the slotted control's events, the form owner's `reset` event and the ancestor fieldsets to stay in sync; for the consequence, (b) a plain host, the alternative above, and (c) documenting a wrapping label as unsupported | R7 §2.3, §7 Q2; ARCHITECTURE §7 `:428`, §9 `:513`, `:519-522`, §14.8 `:1282`; R2 §2.3; R3 F6; MANIFESTO `:47`; coherence review round 14, research lens finding 14 | Drafting, row 01-Z34; decision, Miguel 2026-11-30; consequence, Miguel 2026-12-03 | Approved — Miguel 2026-11-30 |
 | SD7 | What is the validity-change event of a Field-compatible line control? | `line-validity-change`, `detail: { valid: boolean; message: string }`, bubbling, not composed, on every change of `validity.valid` or `validationMessage` from any source | The pair `line-invalid` and `line-valid` of ARCHITECTURE v0.8.28, two events where one carries the state; `line-validity`, which breaks the `-change` naming | R3 §2.5, §7 Q5; ARCHITECTURE §9 `:511`, `:521`; the Phase 1 `-change` naming (`line-icon-registry-change`) | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
 | SD8 | What does `<line-field error>` do to its control? | Presentation only: it shows the error slot, adds the error to the described-by list and sets `data-error`; the control's validity and `aria-invalid` stay the control's own. To block a submission the author or the surface sets the control's `custom-validity` (rule C4) | Field also setting `ariaInvalid` on the control, a reflection property Law 5 allows, which line controls would forward and which would compete with the control's own `aria-invalid`; Field setting the control's validity, a method call Law 5 grants an adopting component, not an orchestrator | R3 §2.7, §7 Q6; ARCHITECTURE §9 `:509`, §6 `:393-394` | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
-| SD9 | How does Field learn that a fieldset disabled its control? | Field re-reads `control.matches(':disabled')` on every native event and on `line-validity-change`, and a `MutationObserver` watches the `disabled` attribute of the control and of each ancestor `<fieldset>`, re-collected on connect and on `slotchange`. C6 gate on nested fieldsets in three engines `[INFERENCE]` | Native events only, which stay stale, because a disabled control receives no events; a disabled-change event from line controls, which misses native controls (ARCHITECTURE §9 "any control") | R9 §2.1, §4, §6 Q6; ARCHITECTURE §9 `:502` | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
+| SD9 | How does Field learn that a fieldset disabled its control? | Field re-reads `control.matches(':disabled')` on every native event and on `line-validity-change`, and a `MutationObserver` watches the `disabled` attribute of the control and of each ancestor `<fieldset>`, re-collected on connect and on `slotchange`. C6 gate on nested fieldsets in three engines `[INFERENCE]` | Native events only, which stay stale, because a fieldset toggle fires no event on the control; a disabled-change event from line controls, which misses native controls (ARCHITECTURE §9 "any control") | R9 §2.1, §4, §6 Q6; ARCHITECTURE §9 `:502` | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
 | SD10 | How are internal parts named? | A host attribute `<part>-label` (`toggle-label`, `clear-label`, `increment-label`, `decrement-label`), consumer text. A part whose action has a keyboard path on the role element (the steppers and the arrow keys) renders unlabelled as pointer-only, `aria-hidden="true"` and out of the tab order. A part with no other keyboard path (the password toggle) renders only when labelled. Value text, such as Slider's, takes a consumer template attribute, as AvatarGroup's `overflow-label` does | Parts that always render, so an unlabelled one fails axe as the author's error; slots for part content, against ARCHITECTURE §13.3's "part (not slot)" | plan §5.5; PRD §1.7 `:173`; MANIFESTO Out of Scope `:66`; ARCHITECTURE §13.3 `:645-646`; Phase 1 spec AM-095 | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
 | SD11 | How do Input, Select, Number Input and Button align in size? | No `size` attribute in Phase 2. Each single-line control's frame takes `--line-<component>-height` with Button's default, `var(--line-size-7)`, and Button's padding and font-size defaults, so they align by default; consumers rescale through tokens | A reflected `size` enum on every control and on Button, a cross-component API with no PRD basis; sizing left to each component spec, which would not align them | plan §5.5; `packages/line-components/src/button/button.ts:80-83`, `:119-122`; ARCHITECTURE §17.2 rule C6 | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
 | SD12 | Which element applies the machine props in a light-DOM family? | The family host spreads each part's props onto its `line-*` parts, the shape R4 probe P7 proved in four builds; each component spec documents the writes as hooks (Law 5) | Each part applying its own props from the host's API through a module-private reference, which keeps every write on the part's own element but was not probed | R4 §2.5, §4 item 3, §6 Q5; R1 §2.9, probe P11; MANIFESTO `:47`; ARCHITECTURE §6 `:395` | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
@@ -2057,8 +2089,8 @@ SDn" or "Phase 1 SDn", so this spec's SD1 to SD42 and the Phase 1 rows of the sa
 | SD37 | What do light-DOM families do with Zag's `style` and `id` props on author elements? | A family drops the `style` key of every Zag prop object it spreads on an element in author light DOM (the host and its `line-*` parts) and moves any declaration it needs into its own CSS. It keeps an author `id` on the host by passing it as the machine's `ids.root`. The C9 and C12 gates, and C11's where its root or content props carry a style, assert after start and after interaction, in three engines, no inline style on the host or parts and an unchanged author `id`. §7.7 notes both. Consequence (Miguel 2026-12-02): families also drop Zag's `dir` key, and the C9, C11 and C12 gates add, in three engines, that toggling `<html dir>` after start flips the arrow keys, the host and parts keep no own `dir` they did not author, and an author `dir="auto"` survives | (b) A gate that returns the choice to Miguel later; for the consequence, a gate that returns to Miguel | MANIFESTO `:47`; ARCHITECTURE §17.4; §10 SD12, SD14, SD35; `radio-group.connect.mjs:59-74`, `toggle-group.connect.mjs:29-39`; `@zag-js/vanilla` 1.49.0 `spread-props.mjs:37-43`; `radio-group.dom.mjs:3`, `toggle-group.dom.mjs:4`, `select.dom.mjs:2` (`ids.root`); `dir`: `radio-group.connect.mjs:73`, `:94`, `toggle-group.connect.mjs:33`, `:76`, `select.connect.mjs:110`, `:157`, `:253`, `:383`, `packages/line-core/src/mixins/direction.ts`; coherence review round 10, ARCHITECTURE lens finding 2; round 11, ARCHITECTURE lens finding 3 | Coherence review rounds 10 and 11, row 01-Z34; decision, Miguel 2026-12-02 | Approved — Miguel 2026-12-02 |
 | SD38 | How do Number Input and Editable keep Zag's English strings from assistive technology? | C14 drops `aria-roledescription` ("numberfield") from its input's spread props in its own shadow root; CDP gate: no role description. C15 passes consumer text through Zag `translations` from SD10's `<part>-label` attributes (input, edit, submit and cancel) and drops from its spread props each `aria-label` whose key has no consumer label, the input's included; gate: with no consumer labels, the role elements carry no Zag English string | (b) A gate that returns the choice to Miguel later, as with DateInput's "Empty" | MANIFESTO Out of Scope `:66`; §10 SD10; `number-input.connect.mjs:129`; `editable.connect.mjs:6-11`, `:98`, `:171`, `:215`, `:241`, `:259`; `@zag-js/utils` `object.mjs:40-48`; coherence review round 10, ARCHITECTURE lens finding 3; round 11, ARCHITECTURE lens finding 6 | Coherence review round 10, row 01-Z34; decision, Miguel 2026-12-02 | Approved — Miguel 2026-12-02 |
 | SD39 | How does DateInput keep its live region and "Empty" off `document.body` and away from assistive technology? | C4 overrides Zag 1.49.0's `setupLiveRegion` effect, so the region is created in C4's shadow root from the start (`createLiveRegion({ root })`), and its `announceSegmentValue` action, so it announces consumer text in place of "Empty". No node ever reaches `document.body`. This supersedes the move of the Z29 round 1 DateInput ruling and of ARCHITECTURE `:398` and `:647`. Gate before approval, in three engines: the overrides take effect (through `machine.implementations`), no node is appended to `document.body`, the region keeps `role`, `aria-live` and `aria-atomic`, its text never holds Zag's "Empty" (a `MutationObserver` record), and in Chromium the announcements reach the CDP live-region properties. If the override does not take effect, the row falls back to the move and to §11.1 Q1's fallback (a). Consequence (Miguel 2026-12-02): the consumer text is the `empty-label` attribute, and when it is absent the announcement omits the word (SD40); C4 declares `@zag-js/live-region` | (b) Keeping the move and correcting only the premise | MANIFESTO `:47`, Out of Scope `:66`; ARCHITECTURE §6 `:398`, §13.3 `:647`; R5 §2.5, §4 items 4–5; `date-input.machine.mjs:67`, `:240-246`, `:415-426`; `@zag-js/live-region` 1.49.0 `dist/index.mjs:24-27`; `@zag-js/vanilla` `machine.mjs:78`, `:94`; coherence review round 11, ARCHITECTURE lens finding 2; round 12, ARCHITECTURE lens findings 1 and 2 | Coherence review rounds 11 and 12, row 01-Z34; decision, Miguel 2026-12-02 | Approved — Miguel 2026-12-02 |
-| SD40 | How does the consumer override DateInput's segment placeholders, segment labels and the "Empty" replacement? | C4 exposes three JSON attributes on the host (rule C1), which the descriptor schema carries: `segment-placeholders`, an object keyed by segment type, wired to Zag's `translations.placeholder`; `segment-labels`, wired to `translations.segmentLabel`; `empty-label`, after the SD10 `<part>-label` pattern, the consumer text that replaces "Empty" (SD39). When `empty-label` is absent, the announcement omits the word. Gate, in three engines: an override replaces the bundled placeholder and the segment's `aria-valuetext`, and an absent `empty-label` announces no "Empty". Consequence (Miguel 2026-12-02): the two objects become per-segment string attributes, `<segment>-placeholder` and `<segment>-label` for the segments C4 renders (`year`, `month`, `day`, `hour`, `minute`, `day-period`, and `era` when the calendar has more than one), which conform to rule C1 and §17.3 unchanged; `empty-label` stays. A segment without an attribute falls back to Zag's bundled placeholder or the `Intl.DisplayNames` label, because C4's wiring calls the bundled default rather than returning `undefined`. The gate splits: a placeholder override replaces the placeholder and the `aria-valuetext` while the placeholder shows; a label override replaces the segment's `aria-label` and the announcement label; both are proven with a partial set | (b) A function-valued `translations` property kept out of the descriptor; for the consequence, (b) keeping the objects, leaving them out of the tools, and amending rule C1 and Phase 1 SD47 | MANIFESTO Out of Scope `:66`; ARCHITECTURE §17.2 rule C1 `:1634`, §17.3 `:1666`; §10 SD10, SD39; `@zag-js/date-input` 1.49.0 `dist/utils/segments.mjs:30-44`, `:69-73`, `:83-84`, `:127-128`; R5 §2.5; D7; coherence review round 12, ARCHITECTURE lens finding 1; round 13, ARCHITECTURE lens finding 2 and research lens finding 3 | Coherence review rounds 12 and 13, row 01-Z34; decision, Miguel 2026-12-02 | Approved — Miguel 2026-12-02 |
-| SD41 | How does a mouse toggle of `<line-checkbox>` in Safari reach `user-invalid`? | In Safari, C8 focuses its hidden input on a pointer click, as Zag's switch does (`switch.connect.mjs:69`) and as Radio Group (`radio-group.connect.mjs:132`) and Toggle Group (`toggle-group.connect.mjs:92`) do; Zag's checkbox lacks it (`checkbox.connect.mjs:49-72`). Gate in the macOS WebKit build (§7.6 four builds): mouse-toggle an invalid `required` checkbox, click outside, and `user-invalid` is set. G7 acceptance runs the same check for CheckBox | (b) A gate only, which records the Safari gap without fixing it | R1 §3.2 (P3), §2.12; R4 §2.7; §10 SD4; D13; `@zag-js/dom-query` `platform.mjs` (`isSafari`); coherence review round 13, research lens finding 2 | Coherence review round 13, row 01-Z34; decision, Miguel 2026-12-02 | Approved — Miguel 2026-12-02 |
+| SD40 | How does the consumer override DateInput's segment placeholders, segment labels and the "Empty" replacement? | C4 exposes three JSON attributes on the host (rule C1), which the descriptor schema carries: `segment-placeholders`, an object keyed by segment type, wired to Zag's `translations.placeholder`; `segment-labels`, wired to `translations.segmentLabel`; `empty-label`, after the SD10 `<part>-label` pattern, the consumer text that replaces "Empty" (SD39). When `empty-label` is absent, the announcement omits the word. Gate, in three engines: an override replaces the bundled placeholder and the segment's `aria-valuetext`, and an absent `empty-label` announces no "Empty". Consequence (Miguel 2026-12-02): the two objects become per-segment string attributes, `<segment>-placeholder` and `<segment>-label` for the segments C4 renders (`year`, `month`, `day`, `hour`, `minute`, `day-period`, and `era` when the formatter emits one), which conform to rule C1 and §17.3 unchanged; `empty-label` stays. A segment without an attribute keeps Zag's default placeholder and the `Intl.DisplayNames` label. The gate splits: a placeholder override replaces the placeholder and the `aria-valuetext` while the placeholder shows; a label override replaces the segment's `aria-label` and the announcement label; both are proven with a partial set. Consequence (Miguel 2026-12-03), the mechanism changes and the decision stays: C4 passes no `translations.placeholder`, so Zag's merged default serves every segment; for a segment whose `<segment>-placeholder` is set, C4 renders that text in place of `segment.text` and replaces the segment props' `aria-valuetext` while `segment.isPlaceholder` is true, `day-period` and `era` included; `translations.segmentLabel` returns the attribute or the `Intl.DisplayNames` label C4 computes itself. Zag's default table is not exported, and C4 never copies it | (b) A function-valued `translations` property kept out of the descriptor; for the 2026-12-02 consequence, (b) keeping the objects, leaving them out of the tools, and amending rule C1 and Phase 1 SD47 | MANIFESTO Out of Scope `:66`; ARCHITECTURE §17.2 rule C1 `:1634`, §17.3 `:1666`; §10 SD10, SD39; `@zag-js/date-input` 1.49.0 `date-input.machine.mjs:144`, `:153-156`, `dist/utils/segments.mjs:30-44`, `:69-73`, `:83-84`, `:127-131`, `dist/utils/placeholders.mjs:407-427`, `package.json` `exports`; R5 §2.5; D7; coherence review round 12, ARCHITECTURE lens finding 1; round 13, ARCHITECTURE lens finding 2 and research lens finding 3; round 14, ARCHITECTURE lens finding 1 and minor 1 | Coherence review rounds 12, 13 and 14, row 01-Z34; decision, Miguel 2026-12-02; consequence, Miguel 2026-12-03 | Approved — Miguel 2026-12-02 |
+| SD41 | How does a mouse toggle of `<line-checkbox>` in Safari reach `user-invalid`? | In Safari, C8 focuses its hidden input on a pointer click, as Zag's switch does (`switch.connect.mjs:69`) and as Radio Group (`radio-group.connect.mjs:132`) and Toggle Group (`toggle-group.connect.mjs:92`) do; Zag's checkbox lacks it (`checkbox.connect.mjs:49-72`). Gate in the macOS WebKit build (§7.6 four builds; only where `process.platform === 'darwin'`, recorded per the §7.6 exception): toggling an invalid `required` checkbox on and off again with the mouse, so it ends unchecked and invalid, then clicking outside, sets `user-invalid`. G7 acceptance runs the same check for a CheckBox whose check fails while unchecked | (b) A gate only, which records the Safari gap without fixing it | R1 §3.2 (P3), §2.12; §10 SD4; D13; `@zag-js/dom-query` `platform.mjs` (`isSafari`); coherence review round 13, research lens finding 2; round 14, research lens findings 1 and 2 | Coherence review rounds 13 and 14, row 01-Z34; decision, Miguel 2026-12-02 | Approved — Miguel 2026-12-02 |
 | SD42 | What does C11 do with the live regions and English strings of a machine it adds, such as `@zag-js/combobox`? | It overrides `trackLiveRegion`, so any region is created in C11's own shadow root or none is (the SD39 precedent), and routes consumer text through `translations` for `triggerLabel`, `clearTriggerLabel`, `resultsCount`, `noResults`, `loading` and `highlightedItem`, dropping each English default without a consumer value (the SD38 precedent). Select's own `clearTriggerLabel` takes the same treatment if C11 renders a clear trigger. Gate in three engines: no node appended outside C11's tree, and no Zag English string in the CDP tree or in the region text; if the override is refused, the row returns to Miguel | (b) A gate that returns the choice to Miguel later | MANIFESTO `:47`, Out of Scope `:66`; §10 SD34, SD35, SD38, SD39; `combobox.machine.mjs:6`, `:355-360`, `:640-651`; `combobox.translations.mjs`; `select.connect.mjs:8`; `@zag-js/live-region` `dist/index.mjs:27`; coherence review round 13, ARCHITECTURE lens finding 1 | Coherence review round 13, row 01-Z34; decision, Miguel 2026-12-02 | Approved — Miguel 2026-12-02 |
 
 ### 10.2 Coverage of plan §5.5 and the (B) list
@@ -2196,8 +2228,8 @@ table.
 ### 11.1 Resolved (Miguel, 2026-11-30)
 
 Miguel resolved the draft's questions on 2026-11-30, with his approval of SD1–SD25; he approved SD26–SD42 on
-2026-12-02. None is open. The items are Q1–Q3, renumbered from `docs/context/01-z34.md` Q1, Q3 and Q4, so they are not
-read as the research notes R1–R3.
+2026-12-02 and the SD6 and SD40 consequences on 2026-12-03. None is open. The items are Q1–Q3, renumbered from
+`docs/context/01-z34.md` Q1, Q3 and Q4, so they are not read as the research notes R1–R3.
 
 - **Q1 DateInput's "Empty".** `@zag-js/date-input` 1.49.0 announces a fixed English "Empty" with no translation hook
   (R5 §2.5), and MANIFESTO Out of Scope treats dependency locale data as not bundled i18n only when the consumer can
