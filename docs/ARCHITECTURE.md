@@ -11,7 +11,7 @@ This document captures the **cross-cutting architectural decisions** that apply 
 ---
 
 ## Revision Notes
-- **v0.8.32 (2026-12-02/04)** — Aligned with the Phase 2 spec draft, coherence reviews rounds 4 to 6, 8, 11, 15, 16, 18 and 19 (ledger row `01-Z34`, decisions by Miguel on 2026-12-02 and 2026-12-03, and main-session defaults on 2026-12-03 for the §14.8 `valid` change and the empty Number Input value; record in `docs/context/01-z34.md`). The change is minimal: one §17.3 descriptor field, two §17.3 sentences, two §16.2 table cells, one §6 sentence, one §13.3 item, and one §14.8 table row and note extended in place. §17.3 (Descriptors and catalogs) adds the native-control map, through which the surface creates the native control in the slot of Input, Textarea and Fieldset and applies the surface form rule to it, so a `line` catalog node of those components renders with its control; a Fieldset node's children and accessible name go to the native `<fieldset>` (Phase 2 spec §10 SD28). The drift-test sentence adds the native-control map's exception, bounded by the Phase 2 spec §10 SD45 allowlist (Miguel, 2026-12-03), and the Field-wrapping sentence says CheckBox takes its name from its slotted text and a multiple-selection checkbox ChoicePicker from its `<legend>` (Phase 2 spec §6.G.3, §6.G.7, §10 SD29). §16.2's Textarea resize cell says the `auto-resize` prop is the component's own height-only resize, which writes only the `<textarea>`'s height, not a machine (Phase 2 spec §10 SD32), and its NumberInput strategy cell says an empty field submits `""`, because `valueAsNumber` is then `NaN` (Phase 2 spec §6.C.2 C14). §6 (DOM ownership) and §13.3 (DateInput) say DateInput overrides the machine's live-region effect, so the region is created in its own shadow root and never reaches `document.body`, and its segment announcement, so it carries consumer text; the move into the shadow root after start becomes the fallback if the override does not take effect (Phase 2 spec §10 SD39, which supersedes the move of the Z29 review round 1 DateInput ruling). §6 names the call with Zag's assertive level and document, `createLiveRegion({ level: "assertive", document, root })` (round 19). §14.8 (State Reflection) says the `valid` state is not reflected, because the `FormControl` layer and Button reflect only the invalid state, as rule C4 requires; `:valid` still matches natively (Phase 2 spec §6.F.1).
+- **v0.8.32 (2026-12-02/04)** — Aligned with the Phase 2 spec draft, coherence reviews rounds 4 to 6, 8, 11, 15, 16, 18, 19 and 20 (ledger row `01-Z34`, decisions by Miguel on 2026-12-02, 2026-12-03 and 2026-12-04, and main-session defaults on 2026-12-03 for the §14.8 `valid` change and the empty Number Input value; record in `docs/context/01-z34.md`). The change is minimal: one §17.3 descriptor field, two §17.3 sentences, two §16.2 table cells, one §6 sentence, one §13.3 item, one §14.8 table row and note, and the PasswordInput lines of round 20, all extended in place. §17.3 (Descriptors and catalogs) adds the native-control map, through which the surface creates the native control in the slot of Input, Textarea and Fieldset and applies the surface form rule to it, so a `line` catalog node of those components renders with its control; a Fieldset node's children and accessible name go to the native `<fieldset>` (Phase 2 spec §10 SD28). The drift-test sentence adds the native-control map's exception, bounded by the Phase 2 spec §10 SD45 allowlist (Miguel, 2026-12-03), and the Field-wrapping sentence says CheckBox takes its name from its slotted text and a multiple-selection checkbox ChoicePicker from its `<legend>` (Phase 2 spec §6.G.3, §6.G.7, §10 SD29). §16.2's Textarea resize cell says the `auto-resize` prop is the component's own height-only resize, which writes only the `<textarea>`'s height, not a machine (Phase 2 spec §10 SD32), and its NumberInput strategy cell says an empty field submits `""`, because `valueAsNumber` is then `NaN` (Phase 2 spec §6.C.2 C14). §6 (DOM ownership) and §13.3 (DateInput) say DateInput overrides the machine's live-region effect, so the region is created in its own shadow root and never reaches `document.body`, and its segment announcement, so it carries consumer text; the move into the shadow root after start becomes the fallback if the override does not take effect (Phase 2 spec §10 SD39, which supersedes the move of the Z29 review round 1 DateInput ruling). §6 names the call with Zag's assertive level and document, `createLiveRegion({ level: "assertive", document, root })` (round 19). §14.8 (State Reflection) says the `valid` state is not reflected, because the `FormControl` layer and Button reflect only the invalid state, as rule C4 requires; `:valid` still matches natively (Phase 2 spec §6.F.1). Round 20 (Phase 2 spec §10 SD46, Miguel, 2026-12-04): PasswordInput takes the Input shape, so §7, §8, §13.3, §14.7, §14.9, §15.1, §16.2 and §17.3 name its control as the author's `<input type="password">`, slotted in light DOM, which no engine saves or restores, and the §17.3 native-control map creates it for a `line` catalog node; §8 also names SearchInput as the validating set's text control, by Miguel's revision of plan O1 (Phase 2 spec §10 SD47, 2026-12-04).
 - **v0.8.31 (2026-12-02)** — Aligned with the Phase 2 spec draft, coherence review round 1 (ledger row `01-Z34`, decisions by Miguel on 2026-11-30 and 2026-12-02; record in `docs/context/01-z34.md`). The change is minimal: one §14.8 table row and two sentences rewritten in place. §14.8 (State Reflection) adds the `user-invalid` state, the layer's error-after-interaction state, because `:user-invalid` on a form-associated host never matches in Chromium and WebKit and matches from load in Firefox (Phase 2 spec §10 SD4; Phase 2 research R2 §2.2). §15.3 (Autofill Detection) names the Phase 2 spec C1 row and its per-engine gate as the place that states Input's detection. §16.2 (Number Input) says the `FormControl` layer computes the validity and the machine drives stepping (Phase 2 spec §10 SD3); what the machine does to an out-of-range typed value is a Phase 2 spec C14 gate.
 - **v0.8.30 (2026-11-27)** — Aligned with PRD v0.8.39 (ledger row `01-Z30`, decision by Miguel on 2026-11-27; record in `docs/context/01-z30.md`; Phase 00 spec AM-092). The change is minimal: four §4 table cells.
   - §4 (CSS Customisation — Dual Layer): the palette-token and role-token rows and the `--line-{hue}-contrast` and `--line-{role}-contrast` naming rows say the contrast token is black or white per hue on step 9, one value for the saturated hues and `light-dark(#000, #fff)` for the six gray hues, where they said a static single value that is never `light-dark()`.
@@ -425,7 +425,7 @@ Form controls participate in native HTML `<form>` elements in one of two ways (M
 - No `<line-form>` wrapper component. Each framework has its own form management solutions. Nice-to-have post-1.0.
 - No cross-field validation orchestration. This is application-level logic.
 
-**Form-associated components:** Button, PasswordInput, SearchInput, DateInput, Select, Checkbox, RadioGroup, Switch, NumberInput, Editable, ToggleGroup, Slider, Combobox, DatePicker, TimePicker, ColorPicker, PinInput, Rating, RangeSlider, FileUpload, TagInput, MentionInput, SearchField. Input and Textarea are not on the list, because their slotted native control is the form participant; a host that submitted a value of its own would submit it twice (Phase 2 research R7 §2.3). Whether their hosts set `formAssociated` for its callbacks, without a form value, is left to the Phase 2 spec (R7 §7 Q2).
+**Form-associated components:** Button, SearchInput, DateInput, Select, Checkbox, RadioGroup, Switch, NumberInput, Editable, ToggleGroup, Slider, Combobox, DatePicker, TimePicker, ColorPicker, PinInput, Rating, RangeSlider, FileUpload, TagInput, MentionInput, SearchField. Input, Textarea and PasswordInput are not on the list, because their slotted native control is the form participant; a host that submitted a value of its own would submit it twice (Phase 2 research R7 §2.3), and for PasswordInput the engine would also save that value in its form state, which it never does for a native password input (Phase 2 spec §10 SD46). Whether their hosts set `formAssociated` for its callbacks, without a form value, is left to the Phase 2 spec (R7 §7 Q2).
 
 ---
 
@@ -439,7 +439,7 @@ Form controls participate in native HTML `<form>` elements in one of two ways (M
 | **Custom machine** | Uses `createMachine()` from `@zag-js/core` | Interactive components with states where no pre-built machine exists | Input, Textarea, Field, Tag Input, Search Field |
 | **Static** | No machine | Purely presentational components with zero interaction state | Badge, Separator, Skeleton, VisuallyHidden, Center |
 
-PasswordInput runs a custom machine: Miguel settled its tier on 2026-11-27 (ledger row `01-Z29`), when he made it the form-associated text control of the Phase 2 validating set, so `@zag-js/password-input` 1.49.0 is not used. DateInput is pre-built on `@zag-js/date-input` 1.49.0 (§13.3).
+PasswordInput runs a custom machine: Miguel settled its tier on 2026-11-27 (ledger row `01-Z29`), when he made it the form-associated text control of the Phase 2 validating set, so `@zag-js/password-input` 1.49.0 is not used. Since 2026-12-04 its control is the author's slotted `<input type="password">`, and the machine holds only the visibility (Phase 2 spec §10 SD46); SearchInput then became the validating set's text control (Phase 2 spec §10 SD47). DateInput is pre-built on `@zag-js/date-input` 1.49.0 (§13.3).
 
 **Why custom machines for "simple" components like Input:**
 
@@ -642,7 +642,7 @@ Architectural decisions for specific components that were debated and resolved. 
 ### 13.3 Input Decomposition
 
 - **Input** — Custom machine around an author's native `<input>`, slotted in light DOM, which stays the form control (§7, §15.1). Slots: prefix/suffix and the control. Detects autofill where the Phase 2 spec verifies it (§15.3).
-- **PasswordInput** — Separate. Internal `toggle` part (not slot) because it must coordinate `type` toggle.
+- **PasswordInput** — Separate. Custom machine around an author's native `<input type="password">`, slotted in light DOM, which stays the form control (§7, §15.1; Phase 2 spec §10 SD46). Internal `toggle` part (not slot) because it must coordinate the adopted control's `type` toggle.
 - **SearchInput** — Separate. Internal `clear` part (not slot) because it must call `CLEAR` on machine.
 - **DateInput** — Separate, Phase 2, pre-built on `@zag-js/date-input`: locale-aware editable segments (`role="spinbutton"`), with a time-only mode for the A2UI DateTimeInput (§17.3). No popup. Different from DatePicker (Phase 4). The machine appends its live region to `document.body` by default, so DateInput overrides the machine's live-region effect to create the region in its own shadow root, and its segment announcement to carry consumer text (§6, MANIFESTO Law 5; Phase 2 spec §10 SD39). The override is a probe gate of the Phase 2 spec [INFERENCE: unprobed]; if it does not take effect, DateInput moves the region into its shadow root right after start, and the row goes back to Miguel. An upstream `root` option or opt-out would replace the override.
 - **Textarea** — Separate, Custom machine around an author's native `<textarea>`, slotted in light DOM, which stays the form control (§7, §15.1). Auto-resize.
@@ -766,7 +766,7 @@ a {
 }
 ```
 
-#### `reset.input.css` — PasswordInput, SearchInput, NumberInput, Combobox
+#### `reset.input.css` — SearchInput, NumberInput, Combobox
 
 ```css
 input {
@@ -1186,7 +1186,7 @@ Which modules each component category uses:
 | Button, IconButton | x | | x | | | | | | | | |
 | ButtonGroup | x | | | | | | | | | | |
 | SplitButton | x | | x | | | | | | | | |
-| PasswordInput, SearchInput | x | x | | | | | | | | | |
+| SearchInput | x | x | | | | | | | | | |
 | Input, DateInput | x | | | | | | | | | | |
 | NumberInput | x | x | x | | | | | | | | |
 | Textarea | x | | | | | | | | | | |
@@ -1315,7 +1315,7 @@ line-input[data-focus-visible]::part(root) {
 this.attachShadow({ mode: 'open', delegatesFocus: true });
 ```
 
-Useful for PasswordInput, SearchInput and NumberInput — clicking anywhere on the component focuses the internal `<input>`. Input and Textarea need none, because their native control is slotted in light DOM (§15.1). Supported in Chrome 53+, Firefox 94+, Safari 15+.
+Useful for SearchInput and NumberInput — clicking anywhere on the component focuses the internal `<input>`. Input, Textarea and PasswordInput need none, because their native control is slotted in light DOM (§15.1). Supported in Chrome 53+, Firefox 94+, Safari 15+.
 
 ### 14.10 Consumer-Side Reset for Slotted Content
 
@@ -1364,13 +1364,13 @@ Input and Textarea slot an author's native `<input>` or `<textarea>` (§15.1). C
 
 ### 15.1 When to Use Native Elements Inside Shadow DOM
 
-Some components need a native HTML element because certain platform APIs are only available on native elements. Input, Textarea and Fieldset take that element from the author, slotted in light DOM. The other components below render it inside their shadow DOM.
+Some components need a native HTML element because certain platform APIs are only available on native elements. Input, Textarea, PasswordInput and Fieldset take that element from the author, slotted in light DOM. The other components below render it inside their shadow DOM.
 
 **Components whose native element is the author's, slotted in light DOM:**
 
 | Component | Slotted element | What it gives |
 |-----------|-----------------|---------------|
-| Input | `<input>` | Form participation before upgrade and without JavaScript, native validity, reset, `form=`, fieldset disabling, implicit submission and `<label for>` naming (Phase 2 research R7 §3.2); IME composition, autofill, password managers, selection API (`setSelectionRange`, `selectionStart`), mobile keyboard hints (`inputmode`, `enterkeyhint`), speech-to-text |
+| Input, PasswordInput | `<input>`; PasswordInput's is `<input type="password">` (Phase 2 spec §10 SD46) | Form participation before upgrade and without JavaScript, native validity, reset, `form=`, fieldset disabling, implicit submission and `<label for>` naming (Phase 2 research R7 §3.2); IME composition, autofill, password managers, selection API (`setSelectionRange`, `selectionStart`), mobile keyboard hints (`inputmode`, `enterkeyhint`), speech-to-text; for PasswordInput, password-manager detection in light DOM and no saved form state for the password |
 | Textarea | `<textarea>` | The same form participation; IME, selection API, speech-to-text, undo/redo stack |
 | Fieldset | `<fieldset>` with its `<legend>` | Disabled propagation to every descendant native control and form-associated element, nesting and the first-legend rule (Phase 2 research R9 §2.10, mechanism C). `<line-fieldset>` reads the fieldset and never writes it. The A2UI surface creates the native fieldset when it renders a `<line-fieldset>` (§17.3) |
 
@@ -1380,7 +1380,7 @@ MANIFESTO Law 1 covers the zones a component renders. The slotted `<input>`, `<t
 
 | Component | Internal element | APIs that require it |
 |-----------|-----------------|---------------------|
-| PasswordInput | `<input type="password">` | Password manager detection (1Password, Bitwarden, LastPass look for this) |
+| PasswordInput | none since Phase 2 spec §10 SD46: its `<input type="password">` is the author's, slotted in light DOM (table above) | — |
 | SearchInput | `<input>` | Autofill, IME |
 | FileUpload | `<input type="file">` | OS file dialog (no JS API exists to open it) |
 | NumberInput | `<input type="text">` with the machine's `inputmode` (§16.2) | Mobile numeric keyboard |
@@ -1547,7 +1547,7 @@ This is the fundamental reason line://ui exists. If browsers let you fully style
 |---|---|
 | **Problem** | Password managers (1Password, Bitwarden, LastPass) look for `<input type="password">` to inject their autofill UI. Some managers detect inputs inside shadow DOM, some don't. |
 | **Affects** | `<line-password-input>` |
-| **line://ui strategy** | `<line-password-input>` always uses a real `<input type="password">` inside shadow DOM. The `name` and `autocomplete` attributes are forwarded from the host to the internal input. This maximises compatibility. Managers that don't support shadow DOM detection will miss it — this is a known limitation of ALL Web Component form libraries. |
+| **line://ui strategy** | `<line-password-input>` adopts the author's `<input type="password">`, slotted in light DOM, so a manager that scans the document finds it before upgrade, after it and without JavaScript, and the author sets `name` and `autocomplete` on it directly. The engine saves and restores nothing for it, as for any native password input (Phase 2 spec §10 SD46). What stays best effort is each manager's own heuristics. |
 
 #### Scrollbar — Firefox Styling Limitations
 
@@ -1585,12 +1585,12 @@ This is the fundamental reason line://ui exists. If browsers let you fully style
 | File dialog | **Hidden native** — invisible `<input type="file">`, custom visible UI | Hidden file input |
 | Color dialog | **Avoid** — fully custom color picker UI | No native color input |
 | Autofill forced background | **Mitigate** — delay hack + detection + state reflection | Native input (unavoidable) |
-| Password manager detection | **Best effort** — real `<input type="password">` + attribute forwarding | Native password input |
+| Password manager detection | **Best effort** — the author's `<input type="password">`, slotted in light DOM (Phase 2 spec §10 SD46) | Native password input (author's) |
 | Scrollbar styling (Firefox) | **Replace** — custom scrollbar overlay, native hidden | Native scrollbar hidden |
 | Details animation | **Avoid** — custom disclosure components with Presence | No native details |
 | Textarea resize handle | **Consumer** — the slotted `<textarea>` takes the consumer's `resize`; custom auto-resize via prop | Native textarea (author's) |
 
-**Pattern summary:** The dominant strategy is **avoidance** — don't use the native element that causes the problem. Render custom UI powered by Zag.js machines. Use `ElementInternals` for form integration. The native element only appears when there is literally no alternative (file dialog, password manager detection, text input for IME/autofill), and Input, Textarea and Fieldset take it from the author in light DOM (§15.1).
+**Pattern summary:** The dominant strategy is **avoidance** — don't use the native element that causes the problem. Render custom UI powered by Zag.js machines. Use `ElementInternals` for form integration. The native element only appears when there is literally no alternative (file dialog, password manager detection, text input for IME/autofill), and Input, Textarea, PasswordInput and Fieldset take it from the author in light DOM (§15.1).
 
 ---
 
@@ -1647,7 +1647,7 @@ Every component spec states these rules in its Agent contract section (PRD §8.1
 - A descriptor holds these fields:
   - the catalog name, the tag, and `load()`, which imports the component subpath;
   - the prop schema and the slot map;
-  - the native-control map, which names the native element the surface creates in a component's slot when the component's form control is an author's native element, such as Input's `<input>`, Textarea's `<textarea>` and Fieldset's `<fieldset>` and `<legend>`, and the props bound to that element; the surface applies the Phase 2 surface form rule to it, as to every native control it creates, and for Fieldset it places the node's children inside the native `<fieldset>` after its `<legend>` and writes the node's `accessibility.label` on that `<fieldset>`, not on the host (Phase 2 spec §10 SD17, SD28);
+  - the native-control map, which names the native element the surface creates in a component's slot when the component's form control is an author's native element, such as Input's `<input>`, PasswordInput's `<input type="password">`, Textarea's `<textarea>` and Fieldset's `<fieldset>` and `<legend>`, and the props bound to that element; the surface applies the Phase 2 surface form rule to it, as to every native control it creates, and for Fieldset it places the node's children inside the native `<fieldset>` after its `<legend>` and writes the node's `accessibility.label` on that `<fieldset>`, not on the host (Phase 2 spec §10 SD17, SD28, SD46);
   - the binding map (prop → property or attribute, a surface lookup such as Icon `name` → `iconMap` (Phase 1 spec AM-071), a text binding, which writes the prop's string as the host's text content, such as Chip `label` (Phase 1 spec AM-092), or a URL binding, which runs the prop's URL through the surface's URL policy and sets the attribute only to an allowed URL, such as Avatar `src` (Phase 1 spec AM-094); the value prop; the commit event that §17.2 rule C9 names; the live event, `line-input` for a value-bearing component, on which the surface also writes the value back to the data model, so a bound value updates on each edit as A2UI v0.9.1 and v1.0 require (Phase 2 research R6 §5 item 1));
   - the action map (prop → DOM event);
   - the accessibility requirements and the agent-facing description;
@@ -1677,7 +1677,7 @@ Coverage of the `basic` catalog grows by phase. An unmapped basic type renders a
 | Row, Column, List | `<line-stack>` | 1 |
 | Divider | `<line-separator>` | 1 |
 | Button | `<line-button>`, disabled while its node's checks fail, as A2UI v0.9.1 and v1.0 require (from Phase 2) | 1 |
-| TextField | `<line-input>` with the native `<input>` it slots, `<line-textarea>` with the native `<textarea>` it slots (the surface creates both native controls), `<line-password-input>`, `<line-number-input>` | 2 |
+| TextField | `<line-input>` with the native `<input>` it slots, `<line-password-input>` with the native `<input type="password">` it slots, `<line-textarea>` with the native `<textarea>` it slots (the surface creates the three native controls), `<line-number-input>` | 2 |
 | CheckBox | `<line-checkbox>` | 2 |
 | ChoicePicker | `<line-radio-group>`, a `<line-fieldset>` around a native `<fieldset>` that the surface creates, holding `<line-checkbox>` elements, `<line-select>` or `<line-toggle-group>`. A `filterable` single-selection ChoicePicker maps to `<line-select>` with its search | 2 |
 | Slider | `<line-slider>` | 2 |

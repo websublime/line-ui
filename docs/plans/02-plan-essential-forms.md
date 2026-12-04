@@ -1,6 +1,6 @@
 # PHASE PLAN: Phase 02 — Essential Forms
 
-**Status:** APPROVED — Miguel at the plan gate on 2026-11-25 (row 01-Z11), after the plan↔PRD lens passed in round 2. Miguel resolved O1–O8 (§5.4, §11). Row 01-Z13 landed the O6 (c) locator policy (#366), and PRD v0.8.36, ARCHITECTURE v0.8.28 and the MANIFESTO revision of 2026-11-25 land the decisions that O3 (b), O5 (b) and O8 (a) need, in one commit with this plan (§10). Row 01-Z27 on 2026-11-26 realigns the live `docs/PRD.md` locators by one line to PRD v0.8.37, whose revision note moves them (Source PRD line). Row 01-Z29 on 2026-11-27 revises §1–§11 to the post-research decisions D1–D33 (§5.6) and closes the §5.7 gaps, with PRD v0.8.38, ARCHITECTURE v0.8.29 and the MANIFESTO revision of 2026-11-27 in one commit (§10 step 4); its review round 1 the same day adds Miguel's Law 5 scope, the Law 1 reading, the DateInput live-region move and the DatePicker trigger slot, and lists his actions outside the documents (§10.1). Row 01-Z30 on 2026-11-27 states the contrast token that brings the primary label to 4.5:1 on step 9 in §2 and §8, and realigns the live `docs/PRD.md` locators by one line and the live `docs/ARCHITECTURE.md` locators by two to PRD v0.8.39 and ARCHITECTURE v0.8.30, whose revision notes move them (Source lines). Row 01-Z31 on 2026-11-27 names the focus-ring step, `--line-accent-11`, in §2.8 and the §8 ring risk (D30), and realigns the live `docs/PRD.md` locators by one line to PRD v0.8.40, whose revision note moves them (Source PRD line). Row 01-Z34 on 2026-11-30 applies Miguel's rulings of 2026-11-30 on the Phase 2 spec's open questions: §6 runs the `@a2ui/web_core` pin and the v1.0 catalogs (spec rows G1 and G2) before the first wave and notes that row 01-Z14 landed the O4 baseline, and §2.3 and §7.1 read state restore as following the native counterpart, so PasswordInput restores nothing. Its coherence review round 1 on 2026-12-02 realigns the live `docs/ARCHITECTURE.md` locators to ARCHITECTURE v0.8.31, whose revision note moves them by one line and whose §14.8 row moves the lines below it by one more (Source Architecture line). Its round 2 adds a tenth action to §10.1, the desktop screen-reader pass for DateInput (R5 §6 Q7). Its round 4 cites Miguel's restore ruling in §2.3 in place of R2, and realigns the live `docs/ARCHITECTURE.md` locators to ARCHITECTURE v0.8.32, whose revision note moves them by one line and whose §17.3 descriptor field moves the lines below it by one more (Source Architecture line). Its round 6 takes P4 (Playwright 1.66) out of the §6 exit chain, so the row carries forward to Phase 3 if 1.66 has not shipped at the exit, as `00-Z29` did (§1.2), and §2.4 cites ARCHITECTURE §17.7 alone for the preview. Its round 7 adds to §6 the live write-back and native-control map and the surface form rule (spec rows G3 and G4) before the first wave, as the spec's order of 2026-12-02 runs them. Its round 8 gives Textarea its own height-only resize in §2.1 in place of the `@zag-js/auto-resize` helper, whose extra writes Law 5 does not allow (Miguel, 2026-12-02; spec §10 SD32). Its round 10 corrects the §1.2 Button locator to `docs/specs/0002-button.md:357`, where the `custom-validity` convention sits (`:356` is the `variant` row). Its round 11 narrows §2.3's `required` to controls whose native counterpart honours it (spec §10 SD3), cites the spec's renamed §11.1 Q2 in §2.3, and has §8 name DateInput's override of its live-region effect, with the move as the fallback, and §10.1 name the region in DateInput's shadow root (Miguel, 2026-12-02; spec §10 SD39). Its round 14 notes in the §5.5 (B) R5 bullet that spec §10 SD39 overrides the live-region effect and keeps the move as its fallback. Its round 16 marks the §4.4 O4 baseline bullet as landed in Phase 1 row 01-Z14, as §6 notes. Its round 18 adds "(rule C4 after upgrade only)" to the §7.1 Input and Textarea criterion, because the `custom-validity` attribute does nothing on an undefined host.
+**Status:** APPROVED — Miguel at the plan gate on 2026-11-25 (row 01-Z11), after the plan↔PRD lens passed in round 2. Miguel resolved O1–O8 (§5.4, §11). Row 01-Z13 landed the O6 (c) locator policy (#366), and PRD v0.8.36, ARCHITECTURE v0.8.28 and the MANIFESTO revision of 2026-11-25 land the decisions that O3 (b), O5 (b) and O8 (a) need, in one commit with this plan (§10). Row 01-Z27 on 2026-11-26 realigns the live `docs/PRD.md` locators by one line to PRD v0.8.37, whose revision note moves them (Source PRD line). Row 01-Z29 on 2026-11-27 revises §1–§11 to the post-research decisions D1–D33 (§5.6) and closes the §5.7 gaps, with PRD v0.8.38, ARCHITECTURE v0.8.29 and the MANIFESTO revision of 2026-11-27 in one commit (§10 step 4); its review round 1 the same day adds Miguel's Law 5 scope, the Law 1 reading, the DateInput live-region move and the DatePicker trigger slot, and lists his actions outside the documents (§10.1). Row 01-Z30 on 2026-11-27 states the contrast token that brings the primary label to 4.5:1 on step 9 in §2 and §8, and realigns the live `docs/PRD.md` locators by one line and the live `docs/ARCHITECTURE.md` locators by two to PRD v0.8.39 and ARCHITECTURE v0.8.30, whose revision notes move them (Source lines). Row 01-Z31 on 2026-11-27 names the focus-ring step, `--line-accent-11`, in §2.8 and the §8 ring risk (D30), and realigns the live `docs/PRD.md` locators by one line to PRD v0.8.40, whose revision note moves them (Source PRD line). Row 01-Z34 on 2026-11-30 applies Miguel's rulings of 2026-11-30 on the Phase 2 spec's open questions: §6 runs the `@a2ui/web_core` pin and the v1.0 catalogs (spec rows G1 and G2) before the first wave and notes that row 01-Z14 landed the O4 baseline, and §2.3 and §7.1 read state restore as following the native counterpart, so PasswordInput restores nothing. Its coherence review round 1 on 2026-12-02 realigns the live `docs/ARCHITECTURE.md` locators to ARCHITECTURE v0.8.31, whose revision note moves them by one line and whose §14.8 row moves the lines below it by one more (Source Architecture line). Its round 2 adds a tenth action to §10.1, the desktop screen-reader pass for DateInput (R5 §6 Q7). Its round 4 cites Miguel's restore ruling in §2.3 in place of R2, and realigns the live `docs/ARCHITECTURE.md` locators to ARCHITECTURE v0.8.32, whose revision note moves them by one line and whose §17.3 descriptor field moves the lines below it by one more (Source Architecture line). Its round 6 takes P4 (Playwright 1.66) out of the §6 exit chain, so the row carries forward to Phase 3 if 1.66 has not shipped at the exit, as `00-Z29` did (§1.2), and §2.4 cites ARCHITECTURE §17.7 alone for the preview. Its round 7 adds to §6 the live write-back and native-control map and the surface form rule (spec rows G3 and G4) before the first wave, as the spec's order of 2026-12-02 runs them. Its round 8 gives Textarea its own height-only resize in §2.1 in place of the `@zag-js/auto-resize` helper, whose extra writes Law 5 does not allow (Miguel, 2026-12-02; spec §10 SD32). Its round 10 corrects the §1.2 Button locator to `docs/specs/0002-button.md:357`, where the `custom-validity` convention sits (`:356` is the `variant` row). Its round 11 narrows §2.3's `required` to controls whose native counterpart honours it (spec §10 SD3), cites the spec's renamed §11.1 Q2 in §2.3, and has §8 name DateInput's override of its live-region effect, with the move as the fallback, and §10.1 name the region in DateInput's shadow root (Miguel, 2026-12-02; spec §10 SD39). Its round 14 notes in the §5.5 (B) R5 bullet that spec §10 SD39 overrides the live-region effect and keeps the move as its fallback. Its round 16 marks the §4.4 O4 baseline bullet as landed in Phase 1 row 01-Z14, as §6 notes. Its round 18 adds "(rule C4 after upgrade only)" to the §7.1 Input and Textarea criterion, because the `custom-validity` attribute does nothing on an undefined host. Its round 20 (2026-12-04) gives PasswordInput the Input shape by Miguel's decision (spec §10 SD46), so §2.1 names its author's slotted `<input type="password">` and §2.3 and §7.1 name PasswordInput beside Input and Textarea; and §7.1 limits the baseline criterion to every story of every Phase 2 component, as §2.5 does. On 2026-12-04 Miguel also revises O1 after SD46 (spec §10 SD47): SearchInput becomes the validating set's text `FormControl` control and PasswordInput stays in the first wave beside Input as the proof of the slotted shape, so O1's Resolution, §2.1, §5.6, the D1 row, the §6 diagram and the §11 O1 row say so.
 **Author:** line://ui orchestrator (row 01-Z11)
 **Date:** 2026-11-25
 **Phase Version Target:** `line://ui` v0.3.0 (also called "Phase 2" in the PRD)
@@ -72,7 +72,7 @@ PRD §7.4 lists what the phase validates.
 | Component | PRD tier (§4.2) | Form participation (ARCH §7) | Pre-built machine on npm (1.49.0 on 2026-11-25) | Spec |
 |---|---|---|---|---|
 | Input | Custom | the author's slotted native `<input>` (D1) | — | `0023-input.md` |
-| PasswordInput | Custom (settled 2026-11-27, row 01-Z29) | form-associated | `@zag-js/password-input`, not used | `0024-password-input.md` |
+| PasswordInput | Custom (settled 2026-11-27, row 01-Z29) | the author's slotted native `<input type="password">`; the host is form-associated for its callbacks only (Phase 2 spec §10 SD46, Miguel 2026-12-04) | `@zag-js/password-input`, not used | `0024-password-input.md` |
 | SearchInput | Custom | form-associated | — | `0025-search-input.md` |
 | DateInput | Pre-built (D15) | form-associated | `@zag-js/date-input` | `0026-date-input.md` |
 | Textarea | Custom | the author's slotted native `<textarea>` (D1) | — (its own height-only resize, spec §10 SD32) | `0027-textarea.md` |
@@ -90,8 +90,8 @@ PRD §7.4 lists what the phase validates.
 - Spec numbers 0023–0037 are fixed by the PRD §4.2 links. Each component spec is written just-in-time and is
   APPROVED before its code (PRD §8.2), with the Agent contract section filled (PRD §8.1).
 - PRD v0.8.38 settles both open tiers in §4.2 and §7.4 (`docs/PRD.md:281`, `:283`, `:960`, `:962`). DateInput is
-  pre-built on `@zag-js/date-input` (D15). PasswordInput is Custom: Miguel made it the form-associated text control of
-  the O1 validating set on 2026-11-27, which settled its tier in place of D16's "the Phase 2 spec settles it".
+  pre-built on `@zag-js/date-input` (D15). PasswordInput is Custom: Miguel made it the O1 validating set's text control
+  on 2026-11-27, settling its tier in place of D16; on 2026-12-04 SearchInput took that role (O1; Phase 2 spec SD47).
 
 ### 2.2 Field orchestration
 
@@ -121,9 +121,9 @@ Every form-associated component proves, in the Browser tier and in three engines
 - state restore on history navigation, where the engine supports it and the native counterpart restores; PasswordInput
   restores nothing, by Miguel's ruling (Phase 2 spec §11.1 Q2; `docs/context/01-z34.md` Q3) and the Phase 2 spec C2 gate.
 
-Input and Textarea prove the same through the author's slotted native control, which the platform handles natively
-(MANIFESTO Law 8; D1). The exit criterion of PRD §7.4 names submit, reset and validation (`docs/PRD.md:982`); restore
-and the `form` attribute are plan additions (§7).
+Input, Textarea and PasswordInput prove the same through the author's slotted native control, which the platform
+handles natively (MANIFESTO Law 8; D1; Phase 2 spec §10 SD46). The exit criterion of PRD §7.4 names submit, reset
+and validation (`docs/PRD.md:982`); restore and the `form` attribute are plan additions (§7).
 
 ### 2.4 Agent-driven UI
 
@@ -360,10 +360,10 @@ Each fork names its options, what each decides, and a recommendation. Miguel res
 
 #### O1 Build order and the form foundation
 
-**Resolution:** (a) chosen — Miguel, 2026-11-25. Revised by Miguel on 2026-11-27 (row 01-Z29) after D1 made Input a
-slotted-native control that no longer exercises the form-associated value path: PasswordInput replaces Input in the
-validating set as its form-associated text control on a custom machine, and Input joins the first wave beside the
-set, so stream G still maps TextField and CheckBox as (a) planned.
+**Resolution:** (a) chosen — Miguel, 2026-11-25. Revised by Miguel on 2026-11-27 (row 01-Z29): after D1 made Input
+slotted-native, PasswordInput replaced it in the validating set and Input joined the first wave beside the set. Revised
+by Miguel on 2026-12-04 (row 01-Z34, SD47): SearchInput is the set's text `FormControl` control, because PasswordInput
+took the Input shape (Phase 2 spec §10 SD46) and stays beside Input as the slotted proof; stream G still maps TextField and CheckBox.
 
 | Option | What it decides | Recommendation |
 |---|---|---|
@@ -546,11 +546,11 @@ sit in each note's Recommendations section, and R8 numbers its §6 items without
 Miguel decided D1–D33 on 2026-11-27 (row 01-Z29; record in `docs/context/01-z29.md`, evidence and options in
 `docs/context/01-z29-register.md`). D14 (b), D18 (a), D23 (b) and D32 (b) depart from the register's recommendation.
 Miguel then made PasswordInput the validating set's form-associated text control, which settles its tier as Custom in
-place of D16, and moved Input into the first wave (O1).
+place of D16, and moved Input into the first wave (O1); on 2026-12-04 SearchInput took that role (Phase 2 spec SD47).
 
 | # | Decision | Where it lands |
 |---|---|---|
-| D1 | Input and Textarea take an author's native control slotted in light DOM; PasswordInput replaces Input in the O1 validating set | MANIFESTO Law 8; PRD §1.7, §4.2; ARCH §7, §13.3, §14.9, §14.10, §15, §16.2, §17.2 C4, §17.3; plan O1, §2.1, §2.3, §6 |
+| D1 | Input and Textarea take an author's native control slotted in light DOM; PasswordInput replaces Input in the O1 validating set (revised 2026-12-04: SearchInput is the set's text control, Phase 2 spec SD47) | MANIFESTO Law 8; PRD §1.7, §4.2; ARCH §7, §13.3, §14.9, §14.10, §15, §16.2, §17.2 C4, §17.3; plan O1, §2.1, §2.3, §6 |
 | D2 | Select is custom on `@zag-js/select`; a native `<select>` in `<line-field>` is its no-JavaScript and OS-picker path | MANIFESTO Law 8; PRD §1.7; ARCH §16.2, §16.3 |
 | D3 | Participation through `ElementInternals` or an author's slotted native control; spec-algorithm implicit submission is native semantics | MANIFESTO Law 7; ARCH §7 |
 | D4 | Machine effects in the component's own tree are its cycle; on author DOM a component sets properties and calls methods on a native control it adopts from its slot, an orchestrator sets ARIA reflection properties, a host that manages `line-*` children (a group or family host) writes documented hooks on them, such as ButtonGroup's roving `tabindex` and position, and Button creates a transient submitter; no restructuring of author DOM; nothing on `document.body` (scope set by Miguel at review round 1, with a Law 1 reading for adopted author elements and DateInput's live region moved into its shadow root) | MANIFESTO Laws 1, 5; ARCH §6, §9, §13.3, §15.1, §17.2 C4, C5; plan §5.5, §8 |
@@ -608,11 +608,11 @@ wording (O8 (a)). The Where column names the lines before the revision; Resolved
 
 ## 6. Task Dependencies
 
-Per O1 (a) as revised on 2026-11-27, O4 (c), O5 (b) and the Phase 2 spec's order (row 01-Z34, 2026-11-30 and 2026-12-02):
+Per O1 (a) as revised on 2026-11-27 and 2026-12-04, O4 (c), O5 (b) and the Phase 2 spec's order (row 01-Z34, 2026-11-30 and 2026-12-02):
 
 ```
-P (O4 dependency baseline, landed in Phase 1 row 01-Z14) ──► F (form foundation) ──► C PasswordInput, Field, Checkbox (validating set) + C Input ──► G TextField, CheckBox ──► C the other 11 (each with its descriptor)
-G web_core 0.16.1 pin ──► G v1.0 catalogs and per-version descriptor schemas ──► G live write-back and native-control map ──► G surface form rule ──► C PasswordInput, Field, Checkbox + C Input (each ships its descriptor on both protocol versions, §2.4)
+P (O4 dependency baseline, landed in Phase 1 row 01-Z14) ──► F (form foundation) ──► C SearchInput, Field, Checkbox (validating set) + C Input, PasswordInput ──► G TextField, CheckBox ──► C the other 10 (each with its descriptor)
+G web_core 0.16.1 pin ──► G v1.0 catalogs and per-version descriptor schemas ──► G live write-back and native-control map ──► G surface form rule ──► C SearchInput, Field, Checkbox + C Input, PasswordInput (each ships its descriptor on both protocol versions, §2.4)
 Z (O6 locator policy) ──► first component spec
 P17 (Phase 1, Button manifest type) ──► Input and Select specs
 D Patterns + floating label ◄── Field and Input
@@ -633,13 +633,13 @@ The 10 PRD §7.4 criteria (v0.8.36) keep their wording; the plan's additions are
 - [ ] Field correctly detects child state via events, validity, and explicit props
 - [ ] formAssociated components participate in native `<form>` submit, reset, and validation
 - [ ] *Each form-associated component also proves the `form` attribute, disabled from a native `<fieldset>` ancestor, including one inside `<line-fieldset>`, external validity (C4), and state restore where the engine supports it and the native counterpart restores (PasswordInput, like a native `<input type="password">`, restores nothing), in three engines.*
-- [ ] *Input and Textarea prove the same through the author's slotted native control (rule C4 after upgrade only), before upgrade and after it, in three engines (MANIFESTO Law 8).*
+- [ ] *Input, Textarea and PasswordInput prove the same through the author's slotted native control (rule C4 after upgrade only), before upgrade and after it, in three engines (MANIFESTO Law 8).*
 - [ ] Storybook documentation complete for every component
 - [ ] Zero axe-core violations
 - [ ] CEM manifest generated and verified
 - [ ] Changeset entry for every component
 - [ ] *Every Phase 2 component spec is APPROVED before code, with the Agent contract section filled.*
-- [ ] *Every story has a committed Chromium baseline, and the visual tier passes.*
+- [ ] *Every story of every Phase 2 component has a committed Chromium baseline, and the visual tier passes.*
 - [ ] *Every component fills its htmx Tests row, and every value-bearing or compound component runs the harness for the four PRD Appendix A behaviours (`docs/PRD.md:1753-1756`), path (a) among them for each form-associated component.*
 - [ ] *Every component fills its row in `docs/COMPETITIVE-COMPONENT-ANALYSIS.md` §4.2.*
 - [ ] *Each component's gzipped size is reported against the < 5 KB soft target (1 KB = 1,000 B, GNU gzip as CI runs it), and the report's per-machine table lists each Zag machine's marginal weight and split chunk (not gating).*
@@ -741,7 +741,7 @@ tenth, the desktop screen-reader pass. Each stays with Miguel.
 
 | Id | Question | Resolution |
 |---|---|---|
-| O1 | In which order does Phase 2 build, and is there a shared form layer? | A shared form-control layer in `line-core` first, proven on PasswordInput, Field and Checkbox with Input in the same first wave (revised 2026-11-27); then TextField and CheckBox in stream G; then the other 11 |
+| O1 | In which order does Phase 2 build, and is there a shared form layer? | A shared form-control layer in `line-core` first, proven on SearchInput, Field and Checkbox with Input and PasswordInput in the same first wave (revised 2026-11-27 and 2026-12-04, Phase 2 spec SD47); then TextField and CheckBox in stream G; then the other 10 |
 | O2 | How are the exit criteria extended? | The PRD §7.4 criteria verbatim (10 after PRD v0.8.36), plus the plan's criteria in italics (§7) |
 | O3 | Which A2UI version does Phase 2 target? | v1.0 beside v0.9.1; `web_core` to 0.16.x through a spec AM; the preview ends at the phase exit |
 | O4 | What is the dependency baseline? | A refresh within the current majors before the first component row, with Changesets v3 and `changelog-github` 1 in the same row |
