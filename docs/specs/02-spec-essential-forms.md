@@ -807,7 +807,7 @@ unprobed (§6.C.2 C1). Firefox and WebKit have no automation hook, so no compone
   Input, Textarea and PasswordInput (§10 SD46). No control takes its role from `ElementInternals` when a native element
   can carry it (Phase 1 spec §10 SD31; R3 §2.2 F3, F5c; §7 Q10).
 - A family part that is itself the focus target, such as `line-select-trigger`, carries its role as an attribute on its
-  own host, the shape R4 probe P7 proved in four engine builds. Its component spec states it and proves it with the §7.3
+  own host, the shape whose behaviour R4 probe P7 proved in four engine builds. Its component spec states it and proves it with the §7.3
   assertions.
 - A control whose name comes from its content slots its label text. Unslotted text is not rendered, no engine includes
   it in the name, and Playwright 1.65 drops it (R3 §2.4, F14; §7 Q12).
@@ -1005,7 +1005,7 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
   focuses the slotted control. Before upgrade the host is not labelable, because an undefined element is not
   form-associated (R7 §2.1) and HTML's labelable elements include only form-associated custom elements, so without
   JavaScript only a wrapping `<label>`, whose first labelable descendant is then the slotted control, or a
-  `<label for>` with the slotted control's own `id` names it (R7 §2.1; R11 §2.2, `lab-nojs` and `lab-preupgrade`,
+  `<label for>` with the slotted control's own `id` names it (R7 §2.1, §2.2; R11 §2.2, `lab-nojs` and `lab-preupgrade`,
   six builds).
 - Disabled (§10 SD44): the host forwards its own `disabled` to the adopted control's `disabled` property, a standard
   property Law 5 allows, as a union with the author's: it never clears an author `disabled` (§10 SD48; §7.7.1). A
@@ -1511,7 +1511,7 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
   `:disabled` on the slotted control, and the `MutationObserver` watches that control's `disabled` attribute and the
   `<fieldset>` elements above it. This applies SD9's mechanism to another element; it adds none. Field finds that
   control without importing C1, C2 or C5 (MANIFESTO Law 4 `:45`), and only for a slotted element whose tag name,
-  compared as a string, is `line-input`, `line-password-input` or `line-textarea` (§4.2 `:208`, `:209`, `:212`): the
+  compared as a string, is `line-input`, `line-password-input` or `line-textarea` (§4.2 `:210`, `:211`, `:214`): the
   first light-DOM child `<input>`, `<textarea>` or `<select>` that carries no `slot` attribute, a lookup that needs no
   definition, so it works before the host upgrades (R11 §3.2, §5 G14; main session 2026-12-09). Field treats any other
   custom element as a `FormControl` host and reads the host itself, so a family's own light-DOM machine input, such as
@@ -1645,8 +1645,9 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
   surface-created `<fieldset>` and `<legend>`, the node's children sit inside the `<fieldset>` after the `<legend>`, the
   `<fieldset>` carries `form=""`, and a bound `disabled` disables the children, in three engines.
 - Gate: the group takes its accessible name from the node's `accessibility.label`, which the surface writes on the
-  native `<fieldset>`, in the Chromium CDP tree and in Playwright in three engines `[INFERENCE: the effect on the name is
-  unprobed]`.
+  native `<fieldset>`, in the Chromium CDP tree and in Playwright in three engines, and its description from the
+  node's `accessibility.description`, written there too, in the Chromium CDP tree (§7.3) `[INFERENCE: the effect on
+  the name and the description is unprobed]`.
 
 **C8 Checkbox** (Pre-built, `@zag-js/checkbox` 1.49.0)
 
@@ -2038,13 +2039,14 @@ infra-supervisor edits. Every G row goes through security review, because agent 
   `HostNaming` kind, `nativeControl`, which sets `accessibility.label` and `.description` on the native element in place
   of the host (`packages/line-genui/src/catalog/descriptor.ts:170-174`). Every descriptor other than Input,
   PasswordInput, Textarea and Fieldset leaves the map absent.
-  The Fieldset tool keeps `accessibilityLabel`, and the controlled tier applies it to the native `<fieldset>` through
+  The Fieldset tool keeps `accessibilityLabel` and `accessibilityDescription`, and the controlled tier applies them to the native `<fieldset>` through
   the same kind; the walker's `takesAccessibility` gains the `nativeControl` case
   (`packages/line-genui/src/catalog/tools.ts:145-153`; Phase 1 spec §6.G.3; §11.2 item 21).
 - The app, not line, renders a frontend-tool call (Phase 1 spec §6.G.3), so the G3 tool docs state that a parameter
   of `line_input`, `line_password_input` or `line_textarea` that the native-control map binds, and the `disabled` and
-  `<legend>` text of `line_fieldset`, go on the native element the app creates in the host's slot, not on the host
-  (§11.2 item 21).
+  `<legend>` text of `line_fieldset`, go on the native element the app creates in the host's slot, not on the host,
+  and that the app writes the map's fixed attributes on that element at creation: `type="password"` and the
+  `autocomplete` token the C2 security review sets, if any (§10 SD45, SD46; §11.2 item 21).
 - The surface creates that element with the host, writes its fixed attributes and its bound props, and slots it before
   it appends the host, so the host upgrades with its control in place `[INFERENCE: the order is unprobed]`; G4 adds
   `form=""` at creation. The surface writes the fixed attributes once, at creation, and never again, so a surface
@@ -2103,7 +2105,7 @@ infra-supervisor edits. Every G row goes through security review, because agent 
 #### 6.G.5 G5 — The agent Button and its checks (D27)
 
 - The surface sets `disabled` on an agent `<line-button>` while its node's `isValid` is false, on both protocol
-  versions, as A2UI requires; a v1.0 `warning` or `info` result leaves `isValid` true (R6 §2.2, P1, P6; `info`
+  versions, as A2UI requires (R6 P6); a v1.0 `warning` or `info` result leaves `isValid` true (R6 §2.2, P1; `info`
   `[INFERENCE: from the generic-binder source]`).
 - Acceptance, on both protocol versions in three engines: a Button carrying a failing `required` check renders
   disabled and enables when the check passes; on v1.0, a Button whose only failing check has `severity: "warning"`
@@ -3055,7 +3057,7 @@ row's `AM-nnn`, written by its accountable owner (§4.0). This branch lands item
 | 18 | `docs/plans/02-plan-essential-forms.md:722-723`, `:733-734` | §10.1 adds a tenth action: decide a desktop screen-reader pass for DateInput's live region, its "Empty" replacement and segment values (R5 §6 Q7); since §10 SD39 the action names the region in DateInput's shadow root, not a moved one | Done in this branch |
 | 19 | `docs/ARCHITECTURE.md:3`, `:14`, `:1574`, `:1650`, `:1658`, `:1691` | §17.3 adds the native-control map with the Fieldset children and name clause (§10 SD28), the drift-test exception for it, bounded by the §10 SD45 allowlist, and the naming exceptions for CheckBox and the `multipleSelection` × `checkbox` ChoicePicker (§10 SD29); §16.2 names Textarea's own height-only resize (§10 SD32); ARCHITECTURE v0.8.32, whose revision note and field move the live ARCHITECTURE locators of this spec and the plan, realigned in this branch, and whose Date header reads 2026-12-02/09 | Done in this branch |
 | 20 | `docs/specs/01-spec-core-primitives.md:3`, `:9`, `:2625` | AM-128: the Status and Source Architecture lines name v0.8.32; that spec cites no ARCHITECTURE line outside §12 | Done in this branch |
-| 21 | Phase 1 spec §6.G.1 Fields (`docs/specs/01-spec-core-primitives.md:1317`) and its binding-map row (`:1324`), §6.G.3's walker accessibility rule (`:1417`), §6.G.4's accessibility exception list (`:1526`), and §6.G.5 Contract and Acceptance (`:1615`, `:1625`); `packages/line-genui/src/catalog/tools.ts:145-153` | The descriptor gains the native-control map and the binding map's live-event member (D24); the `nativeControl` `HostNaming` kind joins the exception list, and the walker's `takesAccessibility` takes it as carrying `accessibilityLabel`, which the controlled tier applies to the native `<fieldset>`; the G3 tool docs state that a `line_input`, `line_password_input` or `line_textarea` parameter the native-control map binds, and the `disabled` and `<legend>` text of `line_fieldset`, go on the native element the app creates in the host's slot; the drift test checks a prop the native-control map binds against a fixed list of the native element's members (§6.G.3; §10 SD28; ARCHITECTURE §17.3 `:1658`); the native-control map binds only the §10 SD45 allowlist, and the drift and schema test fails a descriptor that binds anything else, after Phase 1 spec AM-081; the map's fixed-attributes member holds only PasswordInput's `type="password"` and one `autocomplete` token, which the surface writes once, at creation and before append, and never binds, and the test accepts these fixed values (§10 SD45, SD46); through an `AM-nnn` with trigger `decision` (Miguel, 2026-12-02; SD45, Miguel 2026-12-03; SD45 and SD46 consequences, 2026-12-04) | G3's first commit |
+| 21 | Phase 1 spec §6.G.1 Fields (`docs/specs/01-spec-core-primitives.md:1317`) and its binding-map row (`:1324`), §6.G.3's walker accessibility rule (`:1417`), §6.G.4's accessibility exception list (`:1526`), and §6.G.5 Contract and Acceptance (`:1615`, `:1625`); `packages/line-genui/src/catalog/tools.ts:145-153` | The descriptor gains the native-control map and the binding map's live-event member (D24); the `nativeControl` `HostNaming` kind joins the exception list, and the walker's `takesAccessibility` takes it as carrying `accessibilityLabel` and `accessibilityDescription`, which the controlled tier applies to the native `<fieldset>`; the G3 tool docs state that a `line_input`, `line_password_input` or `line_textarea` parameter the native-control map binds, and the `disabled` and `<legend>` text of `line_fieldset`, go on the native element the app creates in the host's slot, and that the app writes the map's fixed attributes on it at creation (`type="password"` and the `autocomplete` token the C2 security review sets, if any); the drift test checks a prop the native-control map binds against a fixed list of the native element's members (§6.G.3; §10 SD28; ARCHITECTURE §17.3 `:1658`); the native-control map binds only the §10 SD45 allowlist, and the drift and schema test fails a descriptor that binds anything else, after Phase 1 spec AM-081; the map's fixed-attributes member holds only PasswordInput's `type="password"` and one `autocomplete` token, which the surface writes once, at creation and before append, and never binds, and the test accepts these fixed values (§10 SD45, SD46); through an `AM-nnn` with trigger `decision` (Miguel, 2026-12-02; SD45, Miguel 2026-12-03; SD45 and SD46 consequences, 2026-12-04) | G3's first commit |
 | 22 | Phase 1 spec §4.6 manifest (`docs/specs/01-spec-core-primitives.md:438-441`) | `@websublime/line-testing` gains `./form-control`, the F1 test element (§4.5), through an `AM-nnn` with trigger `decision` (Miguel's AM-055 precedent, applied by row 01-Z34 on 2026-12-02) | F1's first commit |
 | 23 | `docs/ARCHITECTURE.md:1392`, `:1393`, `:1510`, `:1636`, `:1638` | §15.1, §16.2 and rule C3 assume machine inputs sit in a shadow root; align them with the page-tree mechanism the C9 and C11 gates pick (§6.F.1 Form value; §10 SD30). Rule C5 (`:1638`) adds "or, in a light-DOM family, the family part that carries the role" | After the C9 and C11 gates |
 | 24 | `docs/plans/02-plan-essential-forms.md:153-154`, `:620` | §2.4 cites ARCHITECTURE §17.7 (`:1742-1743`) as its only ARCHITECTURE source for the preview; §6 takes P4 out of the exit chain, carried forward to Phase 3 if Playwright 1.66 has not shipped, as `00-Z29` was (plan §1.2) | Done in this branch |
