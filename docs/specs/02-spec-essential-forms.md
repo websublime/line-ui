@@ -2,7 +2,7 @@
 
 **Status:** DRAFT — Miguel approved SD1–SD25 on 2026-11-30, SD26–SD42 and the SD5 consequence on 2026-12-02, SD43, SD44, SD45 and the SD6
 consequences on 2026-12-03, SD46, SD47 and SD48 on 2026-12-04, and SD48's fork 1 and five SD48 consequences on 2026-12-09, and the consequences each row's Origin records; the main session corrected SD40's mechanism and added
-consequences to SD6, SD9, SD29, SD35 and SD43 on 2026-12-03, to SD6, SD27, SD28, SD44, SD45 and SD46 on 2026-12-04, and to SD32, SD42, SD43 and SD48 on 2026-12-09.
+consequences to SD6, SD9, SD29, SD35 and SD43 on 2026-12-03, to SD6, SD27, SD28, SD44, SD45 and SD46 on 2026-12-04, and to SD6, SD32, SD42, SD43 and SD48 on 2026-12-09.
 §11.1 is resolved; the coherence review is in progress (PROCESS §5)
 **Author:** Ada (architect), for row 01-Z34
 **Date:** 2026-11-30
@@ -332,7 +332,7 @@ G7 TextField and CheckBox on both protocol versions (after G5 too)
           ▼
 the other 10: C4 C5 C7 C9 C10 C11 C12 C13 C14 C15   (C5 after C1; C4 after P2; Phase 1 P17 before the C11 spec)
           ▼
-G8 ChoicePicker, Slider, DateTimeInput, TextField longText and number · S1 showcase (after C9–C13) · rows D1, D2, D3
+G8 ChoicePicker, Slider, DateTimeInput, TextField longText and number · S1 showcase (after C9–C13) · rows D1, D2, D3 (gates per the table)
           ▼
 G9 preview exit ─► P5 phase-exit minors ─► phase-exit Version PR ─► Z1 exit and retrospective
 Phase 1 D5 ─► first Phase 2 Version PR          P4 Playwright 1.66, when it ships; no exit dependency (§6.P.4)
@@ -465,10 +465,11 @@ P6 Firefox engine tree (after C6; only P5 and Z1 wait on it, §6.P.6)
   does not (R2 §2.4).
 - It accepts a restore that arrives after the first render, and in Chromium after `load` (R2 §2.4).
 - A restore that arrives before the machine starts seeds the machine's start value; one that arrives after start goes
-  through the value setter, as reset does. The early case is common: R2 §3.4 shows the callback arriving while the
+  through the value setter, as reset does. R2 §3.4 shows the callback arriving while the
   document loads in all three engines on upgrade, and Firefox also delivers one at creation for a definition in
-  `<head>` (R2 §2.4) `[INFERENCE: R2 §3.4 used a plain `HTMLElement`, with no render and no machine start; the F1
-  early-restore case checks it]`.
+  `<head>` (R2 §2.4) `[INFERENCE: R2 §3.4 used a plain `HTMLElement`, with no render and no machine start]`; with a
+  Lit element defined in `<head>` and a back navigation, R11 saw only the late order, the restore after the first
+  render, in six builds (R11 §2.2, §5 G18), so the early order is gated through the F1 delayed-render case.
 - It never saves `File` state (R2 §2.4).
 - PasswordInput is not a `FormControl` control. Its control is the author's slotted `<input type="password">`, which
   no engine saves or restores (§6.C.2 C2 Restore), while Chromium and Firefox save and restore a form-associated
@@ -558,8 +559,9 @@ the surface detaches, has no form to submit (R6 §2.4) `[INFERENCE: R6 §2.4; th
   R11 §5 G1, §7.2 step 1 and §7.3 `f1-mo-reread`, six builds; §10 SD43 consequence, main session 2026-12-09); for a slotted
   control (C1, C2, C5), where the writer forwards the host's value itself, through an attribute `MutationObserver`
   on the host; and from a `MutationObserver` on the host's root node
-  for `for`, `id` and child-list changes `[INFERENCE: R11 §2.2 ran these triggers with a writer that read the `labels`
-  NodeList; the F1 acceptance covers the writer's own resolution]`. A reference from a shadow-root role element to a
+  for `for`, `id` and child-list changes; the `id` trigger ran with the writer's own resolution in six builds (R11
+  §7.2 `ad-f1-aria` (4–5)) `[INFERENCE: the `for` and child-list triggers ran only with a writer that read the
+  `labels` NodeList (R11 §2.2); the F1 acceptance covers them]`. A reference from a shadow-root role element to a
   light-DOM label points into an ancestor
   tree, which element reflection allows (R3 §2.2, F2, and F12 for the hand-off; R4 §2.5 P5 for `ariaActiveDescendantElement`). A light-DOM
   family states its path in its component spec.
@@ -1427,11 +1429,12 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
   release, a move and the host's disconnect, the `<textarea>` holds no own property and exactly its captured inline
   `style.height`, absence included (§10 SD32); other inline declarations an engine wrote, and an empty `style`
   attribute, are not host writes and are not checked (R11 §5 G9). Its phase (3) for `style.height` runs three cases in
-  a fixture whose textarea has `width: 100%` of its container, each with a `ResizeObserver` on the textarea observing
+  a fixture whose textarea has `width: 100%` of its container and `box-sizing: border-box` from the start, each with
+  a `ResizeObserver` on the textarea observing
   its content box, the box C5 observes, an `error`
   listener on `window` and the inline `style` read after each step. (a) `textarea.style.height = '200px'`, then the
-  height-only resize it causes: the height stays `200px`; then a stylesheet class that adds vertical padding under
-  `box-sizing: border-box`, a height-only resize of the content box with no inline write, for which the test's
+  height-only resize it causes: the height stays `200px`; then a stylesheet class that changes only `padding-block`,
+  a height-only resize of the content box with no inline write, for which the test's
   observer records a callback: the height stays `200px`, so a host that takes
   a height-only callback as a source change fails (R11 §5 G8) `[INFERENCE: a `rows` change does not resize a textarea
   whose inline height is set, so the step changes the content box through CSS; unprobed]`; then the container's width
@@ -1448,17 +1451,21 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
   equivalent, the inline writes a drag makes: for (b) `textarea.style.height` set to a new px value, for (c)
   `textarea.style.width` and `textarea.style.height` set together (R11 §2.6, §2.9, §5 G9; main session 2026-12-09).
 - Gate (§10 SD32 consequences, main session 2026-12-09), in three engines: no height write lands on the textarea
-  after its release. Each case starts a recompute and releases the textarea before its frame: (a) a container width
-  change, released from a second `ResizeObserver` created after the host's, whose callback runs after the host's in
-  the same rendering update and disconnects itself before it releases; (b) a Playwright `fill`, an `input`, released
-  in the same task. Each case releases twice: by a slot change (`textarea.slot = 'prefix'`), and by a move of the
-  textarea out of the host into a rendered container. After two animation frames `style.height`, read as the inline
-  style, equals the restored capture, and no `error` reaches `window`. The gate accepts either means,
-  `cancelAnimationFrame` or a frame callback that checks it still holds the control (R11 §7.2 `ad-c5-cancel-slot`,
-  §7.3 `c5-no-cancel-raf` and `c5-no-cancel-raf-guarded`, §7.4 G20, G21). A release by `host.remove()` is no step,
-  because a stale frame's fit on the detached textarea is not a valid length and its write is dropped, so the
-  outcome cannot fail (R11 §7.3 `c5-no-cancel-raf`, §7.4 G20). Case (b) is `[INFERENCE: unprobed; R11 deferred only
-  observer-caused writes]`.
+  after its release. Each run uses a freshly adopted textarea, with the test's listener or observer added after the
+  host's, so the host's runs first, and a `requestAnimationFrame` spy installed before adoption. Each case starts a
+  recompute and releases the textarea before its frame: (a) a container width change, released from a second
+  `ResizeObserver` created after the host's, whose callback runs after the host's in the same rendering update and
+  disconnects itself before it releases; (b) a Playwright `fill`, an `input`, released from an `input` listener the
+  test adds after the host's. At the release the spy shows a height frame requested and not yet run, the order R11
+  logged (frame scheduled, then release). Each case releases twice, each on a fresh adoption: by a slot change
+  (`textarea.slot = 'prefix'`), and by a move of the textarea out of the host into a rendered container
+  `[INFERENCE: unprobed; R11 ran slot-change and disconnect releases]`. After two animation frames `style.height`,
+  read as the inline style, equals the restored capture, and no `error` reaches `window`. The gate accepts either
+  means, `cancelAnimationFrame` or a frame callback that checks it still holds the control (R11 §7.2
+  `ad-c5-cancel-slot`, §7.3 `c5-no-cancel-raf` and `c5-no-cancel-raf-guarded`, §7.4 G20, G21). A release by
+  `host.remove()` is no step, because a stale frame's fit on the detached textarea is not a valid length and its
+  write is dropped, so the outcome cannot fail (R11 §7.3 `c5-no-cancel-raf`, §7.4 G20). Case (b) is `[INFERENCE:
+  unprobed; R11 deferred only observer-caused writes]`.
 - Gate (§10 SD32): after `form.reset()`, and after a reset through the control's `form` attribute, the height matches
   the reset content after the next animation frame, in three engines.
 
@@ -1490,9 +1497,11 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
   reflection property on it, because a reflection write on a host with no forwarding override names and describes that
   host itself (R3 §2.2, F2c, which observed the name in three engines and the description in Chromium and Firefox,
   WebKit's being unreadable `[INFERENCE: R3 probed form-associated hosts]`; §10 SD29 consequence of 2026-12-03). Such a
-  host matches neither `:disabled` nor `:enabled` (R9 §2.6), so Field reads
-  `data-disabled` from it, and Field's §10 SD9 `MutationObserver` also watches that host's `data-disabled` (SD9
-  consequence of 2026-12-03). C7 carries the gate, because it merges after C6 (§6.C.2 C7).
+  host matches neither `:disabled` nor `:enabled` (R9 §2.6), so Field reads `data-disabled` from it. The target of
+  Field's §10 SD9 `MutationObserver` for `data-disabled` is any slotted element that matches neither `:disabled` nor
+  `:enabled`, SD9's criterion (SD9 consequence of 2026-12-03), not the `validity` classification below, so an element
+  still undefined when Field collects its targets is watched too. C7 carries the gate, because it merges after C6
+  (§6.C.2 C7).
 - Disabled: §10 SD9, as is. For a slotted-native host (C1, C2, C5), Field applies SD9 to the slotted control: it re-reads
   `:disabled` on the slotted control, and the `MutationObserver` watches that control's `disabled` attribute and the
   `<fieldset>` elements above it. This applies SD9's mechanism to another element; it adds none. Field finds that
@@ -1501,7 +1510,8 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
   first light-DOM child `<input>`, `<textarea>` or `<select>` that carries no `slot` attribute, a lookup that needs no
   definition, so it works before the host upgrades (R11 §3.2, §5 G14; main session 2026-12-09). Field treats any other
   custom element as a `FormControl` host and reads the host itself, so a family's own light-DOM machine input, such as
-  Select's hidden `<select>`, is never taken for its control (§6.F.1 Form value; main session 2026-12-09).
+  Select's hidden `<select>`, is never taken for its control (§6.F.1 Form value; main session 2026-12-09). C6 adds
+  the `./field` row of `ALLOWED_TAG_REFERENCES` for these three tags (§4.2; Phase 1 spec AM-090).
 - Labelling: Field sets `control.ariaLabelledByElements` to the slotted label and `control.ariaDescribedByElements` to
   the hint and, while the error is shown, the error. It removes the error from the list when hidden, because a hidden
   element that stays referenced is still read (R3 §2.3, F15; §5 item 3). Field keeps the list it set and edits that
@@ -1623,8 +1633,9 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
   `document.body`, and in a second run left in a Field that is then removed, keeps both values, which fails a Field
   that writes `null` on elements it did not write to. Both read with `getAttribute` on the host (§6.C.2 C6; R11 §3.5
   `field-null-all`, `field-write-no-validity`).
-- Gate, in three engines: toggling `disabled` on the slotted fieldset, and on an ancestor `<fieldset>`, updates
-  `<line-fieldset>`'s `data-disabled`, and Field around it reflects `data-disabled` (§6.C.2 C6).
+- Gate, in three engines, run twice, with `<line-fieldset>` defined before `<line-field>` and with `<line-field>`
+  defined first: toggling `disabled` on the slotted fieldset, and on an ancestor `<fieldset>`, updates
+  `<line-fieldset>`'s `data-disabled`, and Field around it reflects `data-disabled` (§6.C.2 C6; §10 SD9).
 - `line` catalog node (§6.C.3; §10 SD28): on both protocol versions, a Fieldset node renders `<line-fieldset>` around a
   surface-created `<fieldset>` and `<legend>`, the node's children sit inside the `<fieldset>` after the `<legend>`, the
   `<fieldset>` carries `form=""`, and a bound `disabled` disables the children, in three engines.
@@ -2753,7 +2764,7 @@ wording (`docs/PRD.md:980-989`), and the plan's additions are in *italics*.
 Every row is a phase decision this spec makes between real options (PROCESS §3). Miguel approved SD1–SD25 on
 2026-11-30, SD26–SD42 and the SD5 consequence on 2026-12-02, SD43, SD44, SD45 and the SD6 consequences on 2026-12-03, and SD46, SD47 and SD48 on
 2026-12-04, and SD48's fork 1 and five SD48 consequences on 2026-12-09, and the consequences each row's Origin records; the main session corrected SD40's mechanism and added consequences to SD6, SD9, SD29, SD35 and SD43 on
-2026-12-03, to SD6, SD27, SD28, SD44, SD45 and SD46 on 2026-12-04, and to SD32, SD42, SD43 and SD48 on 2026-12-09. Each takes the option the draft or the coherence review recommended; the "Rejected"
+2026-12-03, to SD6, SD27, SD28, SD44, SD45 and SD46 on 2026-12-04, and to SD6, SD32, SD42, SD43 and SD48 on 2026-12-09. Each takes the option the draft or the coherence review recommended; the "Rejected"
 column keeps the alternatives and why they lost. Rules this spec states from evidence, with no real alternative left,
 are not rows; §10.2 maps them. A bare `SDn` names a row of §10.1; a Phase 1 row is always cited as "Phase 1 spec §10
 SDn" or "Phase 1 SDn", so this spec's SD1 to SD48 and the Phase 1 rows of the same numbers cannot be confused.
@@ -2954,7 +2965,7 @@ Miguel resolved the draft's questions on 2026-11-30, with his approval of SD1–
 consequence on
 2026-12-02, SD43, SD44, SD45 and the SD6 consequences on 2026-12-03, SD46, SD47 and SD48 on 2026-12-04, and SD48's fork 1 and five SD48 consequences on 2026-12-09, and the consequences each row's Origin records, and the main
 session corrected SD40's mechanism and added consequences to SD6, SD9, SD29, SD35 and SD43 on 2026-12-03, and to SD6,
-SD27, SD28, SD44, SD45 and SD46 on 2026-12-04, and to SD32, SD42, SD43 and SD48 on 2026-12-09. None is open. The items are Q1–Q3, renumbered from
+SD27, SD28, SD44, SD45 and SD46 on 2026-12-04, and to SD6, SD32, SD42, SD43 and SD48 on 2026-12-09. None is open. The items are Q1–Q3, renumbered from
 `docs/context/01-z34.md` Q1, Q3 and Q4, so they are not read as the research notes R1–R3.
 
 - **Q1 DateInput's "Empty".** `@zag-js/date-input` 1.49.0 announces a fixed English "Empty" with no translation hook
@@ -2979,7 +2990,7 @@ SD27, SD28, SD44, SD45 and SD46 on 2026-12-04, and to SD32, SD42, SD43 and SD48 
 
 The main session lands each change whose When column names no row. A change landed in a row's first commit is that
 row's `AM-nnn`, written by its accountable owner (§4.0). This branch lands items 11, 13, 15, 16, 18, 19, 20, 24, 26,
-28, 29, 30, 31, 33, 34 and 36 and the ARCHITECTURE parts of items 8 and 9.
+28, 29, 30, 31, 33, 34, 36 and 37 and the ARCHITECTURE parts of items 8 and 9.
 
 | # | Document and locator | Change | When |
 |---|---|---|---|
