@@ -1,7 +1,7 @@
 # Research: Host-write lifecycle, Field forwarding and the label writer in real browsers (R11)
 
 **Row:** `01-Z34` (Phase 2 spec probe R11; Miguel 2026-12-09, option (A): probe before the coherence review continues, `docs/context/01-z34.md:219-223`)
-**Date:** 2026-12-09 (every probe ran the same day, §3)
+**Date:** 2026-12-09 (every probe ran the same day, §3; the round-29 addendum, §7, ran the same day against `0225e20`)
 **Toolchain baseline:** row 01-Z14, as R3: Bun 1.4.5 (bundling only), Playwright 1.65.1 with Chromium 159.0.8154.6, Firefox 159.0 (build 1572) and WebKit 27.2 (build 2388), Lit 3.3.3 and axe-core 4.14.1 through `@axe-core/playwright` 4.14.1, all resolved from the worktree's `node_modules`. The macOS runs used Node 22.23.5, the Linux runs the container's Node 26.13.1 (§3.1).
 **Repo sources (at `6d9e1f5`, branch `docs/01-z34-phase2-spec`):** `docs/specs/02-spec-essential-forms.md` §6.F.1 (`:361-640`), §6.F.3 (`:675-707`), §6.C.1 (`:746-908`), §6.C.2 C1 (`:915-1114`), C5 (`:1284-1326`), C6 (`:1328-1438`), C7 (`:1440-1471`), §7.6 (`:2335-2354`), §7.7.1 (`:2381-2403`), §10 SD6, SD9, SD32, SD43, SD44, SD48 (`:2601`, `:2604`, `:2627`, `:2638`, `:2639`, `:2643`); `docs/ARCHITECTURE.md` (v0.8.32) §9 (`:500-524`) and §17.2 rule C5 (`:1638`); `docs/context/01-z34.md` (rounds 21–28, the SD48 rulings); `docs/research/02-research-field-labelling.md` (R3) §2.4, §2.8, §3.3, §3.5; `docs/research/02-research-form-associated-contract.md` (R2) §2.4; `docs/PROCESS.md:20-22`.
 **Status:** Evidence. Research carries no rules (`docs/PROCESS.md:20-22`). The prototype implements the spec's rules literally; where the spec left a choice open, the choice is listed as a spec gap in §5, not as a recommendation. Every conflict is left unresolved for the spec and Miguel (§6).
@@ -36,6 +36,19 @@
 >   - A host move and a `moveBefore()` both release and re-adopt with no `slotchange`.
 >   - WebKit 27.2 has no `moveBefore`.
 >   - The engines write different inline styles when the resizer is dragged (§2.6).
+> - **Addendum (round 29, `0225e20`, §7).** I ran the six rules round 29 changed or added, literally as worded, in six builds:
+>   - the F1 writer re-read in `updated()`;
+>   - the host's capture-phase `reset` listener against Field's non-capture one, with each element defined first;
+>   - the phase (8) order run;
+>   - Field's SD6 lookup limited to three tags, against a `<line-select>` stand-in;
+>   - the F3 flip inside a probe Field and inside `<line-field>`;
+>   - C5's release cancelling a pending height frame.
+>
+>   All 520 assertions passed (Linux WebKit included), and so did repeats of the reset and frame cases (3 runs each, all macOS engines and Linux WebKit). Each rule's mutant failed in six builds. Two gate shapes cannot fail as worded:
+>   - **G19.** The order run's case (ii) cannot fail when its two host attribute writes land in one Lit update.
+>   - **G20.** C5's release-cancel gate can be met without `cancelAnimationFrame`: a frame callback that checks adoption passes it, and so does a disconnect release.
+>
+>   **G21** records an ambiguity: which C5 height writes the frame deferral covers.
 
 ---
 
@@ -603,6 +616,115 @@ These are for the spec revision and for Miguel. None is decided here.
 10. **G14.** Which lookup does C6 use for an SD6 host's slotted control? If it is the light-DOM child, the `whenDefined` re-collection is redundant, and the late-definition toggle steps need another way to fail.
 11. **G16.** With WebKit's `labels` stale after an `id` change, does the `id`-change acceptance stay as a three-engine claim, become a recorded WebKit gap, or does the writer get another labels source (for example a root scan for `label[for=id]`)? Upstream WebKit status was not searched.
 12. **G18.** Which method delivers a form-state restore before the first render (for example a render delayed behind a promise, or a definition that runs while the document is still parsing)?
+
+## 7. Addendum (round 29, `0225e20`)
+
+Main asked on 2026-12-09 for an addendum after coherence review round 29. The spec at `0225e20` carries nine `[INFERENCE: pending R11 addendum]` marks:
+
+- **Item 1 (F1 writer re-read):** `:558`, `:610`, and the SD43 row (`:2784`).
+- **Item 2 (reset listener phases):** `:974`, `:1205-1206`, `:1461-1462`, and the SD6 row (`:2747`).
+- **Item 3 (phase (8) order run):** `:1177-1178`, and the SD48 row (`:2789`).
+
+Main added three items with no mark: item 4 (Field's SD6 lookup), item 5 (the F3 flip) and item 6 (C5's pending height frame). This section executes all six literally as the revised spec words them. The method is the same as §3: a throwaway prototype outside the repo, the aria and reflect pages per engine (the Firefox split of §7.6), and a mutant for every rule.
+
+### 7.1 Method changes from §3
+
+- **Prototype.** A new reduced prototype in `/tmp/z34-r11-probe/`, deleted after this section was written. It has:
+  - an F1 element `test-fc`;
+  - a C1 host `line-input`, with:
+    - adoption and release;
+    - Field's stored lists;
+    - `user-invalid` read on `change`, `focusout`, a capture-phase `invalid`, and a task after `reset`;
+    - the `reset` listener on `control.form`, re-resolved on a `form` attribute change;
+    - the `disabled` union entry;
+    - custom validity with the round-29 order: restore `disabled` first, then compare, then apply the pending value (`:1057-1064`).
+  - a C5 host `line-textarea`, with `style.height`, auto-resize and the frame deferral;
+  - a C6 `line-field` written to the round-29 text (`:1452-1503`);
+  - a probe Field, `probe-field`, which writes `ariaLabelledByElements` and `ariaDescribedByElements` on its slotted control on connect and on `slotchange`, and nothing else (as R3 §3.2);
+  - a `<line-select>` stand-in: a form-associated light-DOM host, `required`, with no value and `setValidity({ valueMissing })`. It sets `:state(user-invalid)` on a capture-phase `invalid` and clears it in `formResetCallback`, and on connect it appends a hidden `<select form="">` as a direct, unslotted light-DOM child, the machine input of a light-DOM family (`:415-421`).
+- **Labels.** The F1 writer resolves its labels itself: `<label for>` matched against the host's `id` attribute, plus an ancestor `<label>` without `for`. It reads no `labels` NodeList (`:984`; R11 §5 G16).
+- **Choice: frame deferral scope.** The C5 host defers to the next animation frame only the height write a `ResizeObserver` callback causes. Writes caused by `input` and reset stay synchronous (§7.4 G21).
+- **Choice: frame callback.** The frame callback keeps the control it was scheduled for in a closure and has no adoption check, so only `cancelAnimationFrame` on release stops its write (§7.4 G20).
+- **Builds.** Chromium 159.0.8154.6, Firefox 159.0 (build 1572) and WebKit 27.2 (build 2388), on macOS 27.2.1 arm64 (Node 22.23.5) and in `mcr.microsoft.com/playwright:v1.65.1-noble` on arm64 (Node 26.13.1), with Playwright 1.65.1 and Lit 3.3.3 from the worktree.
+- **Repeats.** The reset and frame scenarios ran three more times in every macOS engine and in Linux WebKit.
+- **Test harness.** The C5 frame cases release from a second `ResizeObserver`, created after the host's, so its callback runs after the host's callback in the same rendering update. That observer disconnects itself before it releases. Without that disconnect, removing the observed textarea inside its own callback raised the `ResizeObserver` loop error in Chromium; the error came from the test's observer, not the host.
+
+### 7.2 Results per step
+
+Every assertion passed in every build: Ch-m 90/90, FF-m 85/85, WK-m 85/85, Ch-l 90/90, FF-l 85/85, WK-l 85/85. Firefox and WebKit run fewer because the CDP checks are Chromium-only. The repeats were 3 × 120/120 in the macOS engines and 3 × 40/40 in Linux WebKit. There was no FAIL, no METHOD GAP and no page error.
+
+| Step | Operation | Expected | Method | Ch-m | FF-m | WK-m | Ch-l | FF-l | WK-l |
+|---|---|---|---|---|---|---|---|---|---|
+| **1. F1 writer re-read in `updated()`** (`:550-558`, acceptance `:603-613`) | | | | | | | | | |
+| ad-f1-aria (0) | first render; `<label for=fc1>` and an own name element; `fc3` has `aria-label="HostStatic"` at the first render | "Own Email", getter `["own","l1"]`; "HostStatic", role `aria-labelledby` `null` | Playwright; getter; attribute | PASS | PASS | PASS | PASS | PASS | PASS |
+| ad-f1-aria (1) | `host.setAttribute('aria-label','HostL'); await host.updateComplete` | read right after `updateComplete`: role `aria-label` `"HostL"`, `aria-labelledby` `null`; name "HostL"; getter null or []; the log shows `updated()` (changed `hostAriaLabel`), then a writer re-read that saw the role's `aria-label` "HostL" | attribute; Playwright; getter; page log | PASS | PASS | PASS | PASS | PASS | PASS |
+| ad-f1-aria (2) | `host.removeAttribute('aria-label'); await host.updateComplete` | right after: `aria-label` `null`, `aria-labelledby` `""`; name "Own Email"; getter `["own","l1"]`; re-read after `updated()` | the same | PASS | PASS | PASS | PASS | PASS | PASS |
+| ad-f1-aria (3) | `host.setAttribute('aria-description','HD'); await host.updateComplete` | name "Own Email"; CDP description "HD"; re-read after `updated()` | Playwright; CDP; page log | PASS | PASS | PASS | PASS | PASS | PASS |
+| ad-f1-aria (4–5) | (extra) host `id` changed away and back, with the writer's own label resolution | "Own", then "Own Email" | Playwright | PASS | PASS | PASS | PASS | PASS | PASS |
+| **2. Reset listener phases** (`:970-974`, gate `:1197-1206`, Field `:1452-1462`) | | | | | | | | | |
+| ad-reset-input-first (0) | `define('line-input')`, then `define('line-field')` | the host's listener is registered first, in the capture phase | page log | PASS | PASS | PASS | PASS | PASS | PASS |
+| ad-reset-input-first (1–5) | edit to `:user-invalid`; `f.reset()`; edit; click `f`'s reset button; `form` → `g`, edit, `g.reset()` | after each reset, read after a task: host `:state(user-invalid)` false and Field `data-error` false; the host's reset task ran before Field's | `:state()`; attribute; page log | PASS | PASS | PASS | PASS | PASS | PASS |
+| ad-reset-field-first (0) | `define('line-field')`, then `define('line-input')` | **Field's listener is registered first**; the host's is in the capture phase | page log | PASS | PASS | PASS | PASS | PASS | PASS |
+| ad-reset-field-first (1–5) | the same five operations | the same; the host's reset task still runs first | the same | PASS | PASS | PASS | PASS | PASS | PASS |
+| **3. Phase (8) order run** (`:1171-1178`) | | | | | | | | | |
+| ad-p8-order (0–1) | (1) adopt with the host enabled and `custom-validity="H1"`; (2) `host.setAttribute('disabled','')` | message `"H1"`; control disabled | `validity`; property | PASS | PASS | PASS | PASS | PASS | PASS |
+| ad-p8-order (3) | (3) `control.setCustomValidity('A1')`; (i) release by slot change while the host is disabled | control enabled; `A1` kept (`validationMessage` `"A1"`) | property; `validity` | PASS | PASS | PASS | PASS | PASS | PASS |
+| ad-p8-order (4) | (3), then (ii) `host.setAttribute('custom-validity','H2')`, `await host.updateComplete`, `host.removeAttribute('disabled')` | `A1` kept | `validity` | PASS | PASS | PASS | PASS | PASS | PASS |
+| ad-p8-order (5) | (3), then (ii) with both host writes in one task, no `await` between | `A1` kept | `validity` | PASS, **CANNOT FAIL** (G19) | same | same | same | same | same |
+| **4. Field's SD6 lookup limited to three tags** (`:1473-1481`; C11 cross-gate `:1773-1776`) | | | | | | | | | |
+| ad-c11-cross (0) | `<line-field>` around a `required` stand-in with no value, inside form `f` | the hidden `<select form="">` is a direct, unslotted light child with no form owner; 0 `FormData` entries | property | PASS | PASS | PASS | PASS | PASS | PASS |
+| ad-c11-cross (1) | trusted click on `f`'s submit button | submission blocked; stand-in `:state(user-invalid)`; Field `data-error` | property; `:state()`; attribute | PASS (the step cannot fail for this mutant by construction: the error is read on the host) | same | same | same | same | same |
+| ad-c11-cross (2) | `f.reset()`, read after a task | stand-in state false; Field `data-error` false | `:state()`; attribute | PASS | PASS | PASS | PASS | PASS | PASS |
+| **5. F3 flip** (`:730-735`; C6 `:1570-1573`) | | | | | | | | | |
+| ad-f3-flip (0) | before the flip: the F1 element in `probe-field`, in `line-field`, and outside both with a `<label for>` | names "PLabel", "LLabel", "OLabel"; CDP descriptions "PHint", "LHint"; getters `["ph"]`, `["lh"]` | Playwright; CDP; getter | PASS | PASS | PASS | PASS | PASS | PASS |
+| ad-f3-flip (1) | forced fallback flip on all three | each role element replaced (`#fb`); the same names, descriptions and getters on the new role element | property; Playwright; CDP; getter | PASS | PASS | PASS | PASS | PASS | PASS |
+| **6. Release cancels C5's pending height frame** (`:1025-1028`; deferral `:1385-1388`) | | | | | | | | | |
+| ad-c5-cancel-slot (0) | container 400 → 250 px; after the host's RO callback schedules its frame, a later RO callback releases by slot change | order: frame scheduled, then release; the release cancelled the frame; no height write from the frame; `style.height` `""` (the captured absence) after two frames; no window error | page log; inline style; window `error` | PASS | PASS | PASS | PASS | PASS | PASS |
+| ad-c5-cancel-disconnect (0) | the same, with release by `host.remove()` | the same | the same | PASS (the outcome checks cannot fail: G20) | same | same | same | same | same |
+| ad-c5-raf (0) (extra) | container 400 → 250 px, no release | `style.height` is the new content fit, written from the frame; no `ResizeObserver` loop `ErrorEvent` (R11 §2.6 G6, now deferred) | property; page log; window `error` | PASS | PASS | PASS | PASS | PASS | PASS |
+
+### 7.3 Mutation results
+
+"Killed by" lists the assertions that passed in the baseline and failed under the mutant. They are the same in all six builds, except that Chromium's CDP checks add kills for the F3 mutants. Log-only kills are instrumentation and do not count as the gate failing.
+
+| Mutant | Rule broken | Ch-m | FF-m | WK-m | Ch-l | FF-l | WK-l | Killed by |
+|---|---|---|---|---|---|---|---|---|
+| `f1-mo-reread` | the re-read runs in an attribute `MutationObserver` callback on the host, not in `updated()` | killed | killed | killed | killed | killed | killed | ad-f1-aria (1): name "Own Email" (expected "HostL"); right after `updateComplete`, `aria-labelledby` `""`; getter `["own","l1"]`. (2): name `""` (expected "Own Email"). The callback runs before Lit renders the new `aria-label`, as `:555-556` reasons |
+| `host-reset-noncapture` | the host's `reset` listener without capture | killed | killed | killed | killed | killed | killed | ad-reset-field-first (2), (4), (5): Field `data-error` true, and Field's task ran first. In the `<line-input>`-first run only the log check fails, because the host's non-capture listener is registered first and still runs first, as `:1202-1204` foresees |
+| `cv-compare-before-restore` | release and `disabled` removal compare custom validity before restoring `disabled` | killed | killed | killed | killed | killed | killed | ad-p8-order (3): customError false (`A1` cleared). (4): message `"H2"`. **(5), the same-task form, passed with the mutant** (G19) |
+| `field-lookup-unrestricted` | Field's SD6 lookup applied to any custom element | killed | killed | killed | killed | killed | killed | ad-c11-cross (2): Field `data-error` stays true after `f.reset()`. Field resolved the form owner through the hidden `<select form="">`, whose `form` is `null` |
+| `f1-no-render-reapply` | the writer does not re-read after the flip's render | killed | killed | killed | killed | killed | killed | ad-f3-flip (1): names `""` in both Fields and outside |
+| `f1-desc-no-reapply` | the described-by list is not re-applied after the flip | killed | killed | killed | killed | killed | killed | ad-f3-flip (1): getters `null`; CDP description `""` in Chromium |
+| `c5-no-cancel-raf` | release does not cancel the pending frame | killed | killed | killed | killed | killed | killed | ad-c5-cancel-slot: the frame wrote `style.height` (`"80px"` in WK-m) after the restore, so it reads non-empty. ad-c5-cancel-disconnect: **only the log checks fail**, because the frame's fit on the detached textarea is not a valid length (`NaNpx`), so the write is dropped (G20) |
+| `c5-no-cancel-raf-guarded` | no `cancelAnimationFrame`, but the frame callback skips a control the host no longer holds | killed by instrumentation only | same | same | same | same | same | only the log check "release cancelled the frame"; every outcome check passed (G20) |
+
+### 7.4 Spec gaps and contradictions found (continuing §5)
+
+19. **G19 — The order run's case (ii) cannot fail when its two host writes coalesce.** Locator: `:1174-1176`, "(ii) `host.setAttribute('custom-validity', 'H2')` and `host.removeAttribute('disabled')`".
+    - The text does not say whether an update separates the two writes. On a Lit host, two attribute writes in one task coalesce into one update, and the outcome depends on the order in which that update handles the two changed properties.
+    - The prototype handles `disabled` first. Under `cv-compare-before-restore` it then had no pending value to apply: the source change came later in the same update, after `disabled` was restored, so the comparison could read `A1`.
+    - Result: the same-task form passed with the mutant in six builds, while the form with `await host.updateComplete` between the writes killed it in six builds.
+    - The spec states neither the separation nor the order within one update.
+20. **G20 — The release-cancel rule's outcome cannot tell `cancelAnimationFrame` from a guard, and a disconnect release cannot fail.** Locator: `:1025-1028`.
+    - A frame callback that checks whether the host still holds the control writes nothing after the release either: `c5-no-cancel-raf-guarded` passed every outcome check in six builds.
+    - After a disconnect, the textarea is detached, so a stale frame's content fit is not a valid length and its write is dropped. The disconnect run's outcome checks therefore passed even with no cancel at all, so only a slot-change release (or a move that keeps the textarea rendered) can fail on outcome.
+    - The spec names the mechanism (`cancelAnimationFrame`) but words the gate only as the outcome.
+21. **G21 — The scope of the frame deferral is unstated.** Locator: `:1385-1388`.
+    - "C5 makes the height write outside the `ResizeObserver` callback, in the next animation frame" can mean only the writes an observer callback causes, or every recompute (`input`, a component `value` write, `formResetCallback`, the `reset` listener).
+    - The prototype deferred only observer-caused writes, so the release cancel covers only those frames.
+    - If every recompute is deferred, the cancel at `:1027` also covers frames scheduled by `input` and reset. No gate exercises a release between an `input` and its frame.
+
+The nine pending marks, as executed:
+
+- **`:558`, `:610`, SD43 (`:2784`):** the re-read in `updated()` after the render passed in six builds, and the log shows it after `updated()`. The attribute-observer alternative fails in six builds.
+- **`:974`, `:1205-1206`, `:1461-1462`, SD6 (`:2747`):** with either definition order, the host's capture-phase task ran first and Field's `data-error` cleared, for `f.reset()`, the reset button and `g.reset()`, in six builds and the repeats. A non-capture host fails the `<line-field>`-first run.
+- **`:1177-1178`, SD48 (`:2789`):** cases (i) and (ii) keep `A1` in six builds, and a compare-before-restore host fails both, subject to G19 for (ii).
+
+### 7.5 Open questions (continuing §6)
+
+13. **G19.** Does the order run's case (ii) await `host.updateComplete` between `setAttribute('custom-validity', 'H2')` and `removeAttribute('disabled')`? Or does the spec fix the order in which one update handles a `disabled` removal and a `custom-validity` change?
+14. **G20.** Does the C5 gate release by slot change (or by a move that keeps the textarea rendered), so a stale frame's write is observable? Does it also assert the mechanism, for example with a `requestAnimationFrame`/`cancelAnimationFrame` spy, or accept any mechanism that leaves no write after the restore?
+15. **G21.** Does C5 defer every height recompute to a frame, or only the one a `ResizeObserver` callback causes? Does the release-cancel gate then add a release between an `input` and its frame?
 
 ## Appendix: fixture excerpts and the facts JSON
 
