@@ -632,7 +632,7 @@ passes (`.github/workflows/checks.yml:9`, `:47`; R2 §6 Q11).
   default, and an element that received its own state restores it (R2 §2.4, §3.4, §6 Q5). Restore on reload is not
   asserted, because only Firefox restores there. C12 adds the WebKit case of a multi-value control with zero and with
   one selected value (§6.C.2 C12). A restore that arrives before the first render seeds the start value, in three
-  engines (R2 §3.4). The case holds the fixture's first render behind a promise (an override of Lit's
+  engines (the timing from R2 §3.4; the seeding is this gate's to show). The case holds the fixture's first render behind a promise (an override of Lit's
   `scheduleUpdate()`) that the test resolves only after `formStateRestoreCallback` has run, and logs the callback and
   the first render in order; a back navigation with the definition in `<head>` delivered the restore after the first
   render in six builds (R11 §2.2) `[INFERENCE: R11 §5 G18 did not reproduce the order with a `<head>` definition; the
@@ -1122,7 +1122,9 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
       `<label>` keeps the native name;
     - a `<label for>` with the slotted control's own `id` keeps naming it after upgrade, composed with the host's
       labels;
-    - changing the `id` a `<label for>` targets, away and back, updates the name, in WebKit too (R11 §2.8, §5 G16);
+    - changing the host's `id` away from a `<label for>` and back updates the name, in WebKit too (R11 §2.8, §5 G16);
+      a change of the control's own `id` is read through the writer's list, because Playwright's name fallback reads
+      WebKit's stale `labels`;
     - a host `aria-label` names the slotted control over the labels, an author `aria-label` on the control wins over
       the host's, and a host `aria-description` becomes the control's description in the Chromium CDP tree;
     - a host `aria-description` does not replace an author `aria-description` on the control.
@@ -1386,7 +1388,8 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
   - The static fallback (R5 §6 Q13): a native `<input type="date">` would bring back the picker icon and popup that
     ARCHITECTURE §16.2 rules out (`:1484-1494`). The component spec proposes a template; a template that needs a native
     date input returns to Miguel.
-  - An iOS VoiceOver pass is Miguel's decision (plan §10.1).
+  - An iOS VoiceOver pass is Miguel's decision, before DateInput ships; C4 does not merge until Miguel has decided
+    (plan §10.1).
   - The reflection-read gate of §6.C.1 (§10 SD27).
 
 **C5 Textarea** (Custom; ARCHITECTURE §13.3 `:648`)
@@ -1736,7 +1739,7 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
   and `document`, or in either phase on the host, on a pick, a property write or a form reset, in three engines (R1
   §2.5). R1 §5 item 5's `stopPropagation` listener on a shadow root does not apply, because the family is light DOM;
   the mechanisms that pass are not rendering the hidden `<select>` or overriding the machine's `dispatchChangeEvent`
-  (`select.machine.mjs:669-677`).
+  (`select.machine.mjs:669-679`).
 - Hidden `<select>` probe (before approval): if the family renders Zag's hidden `<select>`, it sits in the page tree and
   carries `form=""` through the machine's `form` prop (§6.F.1); the probe shows in three engines, after start and again
   after a pick, a property write and a reset, that it adds no `FormData` entry and that Zag's
@@ -1749,7 +1752,7 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
 - Listbox layer: `line-select-content` carries `popover="manual"` and is shown and hidden from machine state, as Portal
   settled, with no Phase 3 component (R4 §2.3; `docs/specs/0013-portal.md` F1). Placement follows §10 SD14. C11 passes
   no `ids.positioner`, so no element matches Zag's positioner id and the popper finds no element to write on
-  (`select.machine.mjs:403`, `:421-426`; `select.dom.mjs:10`) `[INFERENCE: read from source]`. The layer stack still
+  (`select.machine.mjs:421-426`, and the dismissable layer's style target, `:403`; `select.dom.mjs:10`) `[INFERENCE: read from source]`. The layer stack still
   writes on the content (`layer-stack.mjs:102`), and §10 SD35 removes those writes.
 - Dismissal (§10 SD35): C11 overrides the machine's `trackDismissableElement` effect and handles Escape and outside
   click itself, with the §10 SD15 `focus-outside` remedy. Zag 1.49.0's dismissable layer would otherwise write
@@ -2068,7 +2071,9 @@ infra-supervisor edits. Every G row goes through security review, because agent 
 - Gate (§10 SD45): a fixture descriptor whose map binds an attribute outside the list, with `type`, `name`,
   `autocomplete`, `form` and an `on*` name each tried, fails the drift and schema test; a fixed `type="password"` or
   `autocomplete` token passes it, and a fixed attribute of any other name fails it, as does a fixed `type` whose value
-  is not `"password"` or any fixed attribute on a descriptor other than PasswordInput's.
+  is not `"password"` or any fixed attribute on a descriptor other than PasswordInput's, which the test recognises by
+  its tag, `line-password-input`. The native-control allowlist and fixed-attribute check runs without the manifest
+  element lookup, as ARCHITECTURE §17.3 places it (`:1658`), so G3's fixture passes before C2's descriptor exists.
 - Acceptance, on a fixture descriptor on both protocol versions: its `nativeControl` creates an `<input>`, an
   `<input>` with a fixed `type="password"`, a `<textarea>`, and a `<fieldset>` with its `<legend>`; each lands in the
   host's slot; the fixed `type` is in place before the host is appended, and a `type` written after creation survives
@@ -2089,7 +2094,7 @@ infra-supervisor edits. Every G row goes through security review, because agent 
 - With no form owner, a host `<form>` gets no agent field, no agent value, no blocked submission from a failed agent
   check, and no reset of agent controls. The control keeps its own validity (`willValidate`, `:invalid`,
   `validationMessage`) (R6 §2.4, probe P6). Implicit submission then has no form to submit `[INFERENCE: R6 §2.4 marks
-  it open; P6 never pressed Enter; the G8 Enter test proves it]`.
+  it open; P6 never pressed Enter; the G7 and G8 Enter tests prove it]`.
 - A host `<fieldset disabled>` still disables agent controls, and host CSS such as `form :invalid` still matches them;
   both are accepted and documented (R6 §2.4).
 - Agent data leaves only through the A2UI data model and actions (R6 §2.1).
@@ -2105,7 +2110,7 @@ infra-supervisor edits. Every G row goes through security review, because agent 
 #### 6.G.5 G5 — The agent Button and its checks (D27)
 
 - The surface sets `disabled` on an agent `<line-button>` while its node's `isValid` is false, on both protocol
-  versions, as A2UI requires (R6 P6); a v1.0 `warning` or `info` result leaves `isValid` true (R6 §2.2, P1; `info`
+  versions, as A2UI requires (R6 §2.2; P6 shows today's Button ignores it); a v1.0 `warning` or `info` result leaves `isValid` true (R6 §2.2, P1; `info`
   `[INFERENCE: from the generic-binder source]`).
 - Acceptance, on both protocol versions in three engines: a Button carrying a failing `required` check renders
   disabled and enables when the check passes; on v1.0, a Button whose only failing check has `severity: "warning"`
@@ -2813,7 +2818,7 @@ SDn" or "Phase 1 SDn", so this spec's SD1 to SD48 and the Phase 1 rows of the sa
 | SD11 | How do Input, Select, Number Input and Button align in size? | No `size` attribute in Phase 2. Each single-line control's frame takes `--line-<component>-height` with Button's default, `var(--line-size-7)`, and Button's padding and font-size defaults, so they align by default; consumers rescale through tokens | A reflected `size` enum on every control and on Button, a cross-component API with no PRD basis; sizing left to each component spec, which would not align them | plan §5.5; `packages/line-components/src/button/button.ts:80-83`, `:119-122`; ARCHITECTURE §17.2 rule C6 | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
 | SD12 | Which element applies the machine props in a light-DOM family? | The family host spreads each part's props onto its `line-*` parts, the shape R4 probe P7 proved in four builds; each component spec documents the writes as hooks (Law 5) | Each part applying its own props from the host's API through a module-private reference, which keeps every write on the part's own element but was not probed | R4 §2.5, §4 item 3, §6 Q5; R1 §2.9, probe P11; MANIFESTO `:47`; ARCHITECTURE §6 `:395` | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
 | SD13 | What are the Radio Group and Toggle Group item tags? | `line-radio-group-item` and `line-toggle-group-item`, the `<family>-item` pattern of ARCHITECTURE §12 | `line-radio`, as other libraries name it, which breaks the §12 family pattern; `line-toggle`, which reads as the ToggleButton §13.1 rules out | R8 §2.2, §6 item 2; ARCHITECTURE §12 `:597-614`, §13.1 `:634` | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
-| SD14 | How is Select's listbox placed? | The implicit anchor: `showPopover({ source: trigger })`, `position-anchor: auto`, `anchor()` insets keyed by direction, `position-try-fallbacks: flip-block`, `min-inline-size: anchor-size(width)`; no positioner part, so the popper writes nothing, and C11 passes no `ids.positioner`, so no element matches Zag's positioner id (`select.machine.mjs:403`, `:421-426`; `select.dom.mjs:10`). C11 gates RTL under the implicit anchor and a dialog opened over an open listbox | Zag's popper on the popover box, probed and working, rejected for the inline styles it writes on the box; Zag's dismissable-layer writes, a separate effect, are handled by SD35. The popper's 10.2 KB stays in the bundle either way `[INFERENCE: R4 §2.8]` | R4 §2.3 (P3, P7), §2.8, §4 item 4, §6 Q6; `docs/specs/0010-avatar-group.md` AM-006; ARCHITECTURE §16.2 `:1510`; coherence review round 9, ARCHITECTURE lens finding 2; round 16, research lens finding 6 | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
+| SD14 | How is Select's listbox placed? | The implicit anchor: `showPopover({ source: trigger })`, `position-anchor: auto`, `anchor()` insets keyed by direction, `position-try-fallbacks: flip-block`, `min-inline-size: anchor-size(width)`; no positioner part, so the popper writes nothing, and C11 passes no `ids.positioner`, so no element matches Zag's positioner id (`select.machine.mjs:421-426`, and the dismissable layer's style target, `:403`; `select.dom.mjs:10`). C11 gates RTL under the implicit anchor and a dialog opened over an open listbox | Zag's popper on the popover box, probed and working, rejected for the inline styles it writes on the box; Zag's dismissable-layer writes, a separate effect, are handled by SD35. The popper's 10.2 KB stays in the bundle either way `[INFERENCE: R4 §2.8]` | R4 §2.3 (P3, P7), §2.8, §4 item 4, §6 Q6; `docs/specs/0010-avatar-group.md` AM-006; ARCHITECTURE §16.2 `:1510`; coherence review round 9, ARCHITECTURE lens finding 2; round 16, research lens finding 6 | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
 | SD15 | Where does the zag#3088 remedy live? | `packages/line-components/src/shared/focus-outside.ts`, private shared code that Select uses now and the Phase 3 overlays can reuse. It closes with `CLOSE`, `src: 'focus-outside'`, `restoreFocus: false` when `focusout`'s `relatedTarget` leaves trigger and content | A copy per component, which the Phase 3 overlays would repeat; a public `line-core` helper, which adds published API | R4 §2.4, §4 item 5, §6 Q7; R1 §5 item 6; Phase 1 spec AM-002 | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
 | SD16 | Which keyboard model does Select follow? | Zag's select-only model in Phase 2: DOM focus on the listbox with `aria-activedescendant`, Tab held while the content has no tabbable descendant, no Page Up or Page Down, all documented as departures from the APG select-only combobox; Escape always closes. The search mode follows the C11 gate | The APG keyboard through overrides of the machine's content `keydown`, which no note probed | R4 §2.4, §2.5, §6 Q8; R1 §2.6 | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
 | SD17 | What is the surface rule for form controls inside a host `<form>`? | `form=""` on every form participant the surface creates, set at creation: every form-associated line element, Button included, and every native form control it creates (§6.G.4) | Joining the host form on opt-in, which needs a naming rule and a security review of agent values in host submissions; a nested `<form method="dialog">`, which swallows `submit` and `reset` propagation (it and `form=""` are both non-conforming, because HTML requires a specified `form` attribute to name a form element's ID; `form=""` stays because it behaves interoperably, R6 P6); documentation only, which AM-081 rejected for Button | R6 §2.4 (P6), §4 item 1, §6 Q1; Phase 1 spec AM-081; MANIFESTO Law 7 `:51`; HTML, the `form` attribute; coherence review round 17, ARCHITECTURE lens finding 9 (the rationale) | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
@@ -2917,7 +2922,7 @@ rule, rows those counts already include.
 | R5 Q3 | Range through component validity; time bounds | Rule | §6.C.2 C4 |
 | R5 Q4 | IME and digit normaliser | Rule, with a gate | §6.C.2 C4 |
 | R5 Q5 | "Empty" and the live region | SD39: C4 creates the region in its shadow root and announces consumer text; the C4 gate before approval (§11.1 Q1) | §6.C.2 C4 |
-| R5 Q6 | iOS VoiceOver pass | Miguel (plan §10.1) | §6.C.2 C4 |
+| R5 Q6 | iOS VoiceOver pass | Miguel (plan §10.1), before DateInput ships; C4 does not merge until Miguel has decided | §6.C.2 C4 |
 | R5 Q7 | Screen-reader verification | Rule, with a gate: segment `value` in the Chromium CDP tree, `valuetext` recorded as the observed `""`, a gap; the desktop screen-reader pass is Miguel's decision (plan §10.1 `:733-734`) | §7.3; §6.C.2 C4 |
 | R5 Q9 | A2UI flag defaults | SD21 | §6.G.8 |
 | R5 Q12 | Range selection out of Phase 2 | Rule | §2 |
