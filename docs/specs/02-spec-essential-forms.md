@@ -348,7 +348,7 @@ P6 Firefox engine tree (after C6; only P5 and Z1 wait on it, §6.P.6)
 |---|---|---|
 | 1 | F1, F2, G1, P1, P2, P3 | Spec APPROVED, every §10 row approved. F1 and F2 touch different `line-core` files and may run on parallel branches (PROCESS §4) |
 | 2 | F3, G2–G6 | F3 after F1 and F2. G2 after G1; G3, G5 and G6 after G2; G4 after G3 |
-| 3 | C1, C2, C3, C6, C8 | F1, F2, F3, G2, G3, G4 and P1 merged, so C8 lands in the per-machine table (§7.4). Each ships its descriptor in the same PR, on both protocol versions (plan §2.4; PRD §7.3). C1's spec after Phase 1 row P17 (plan §1.2). C2 after C1 (§10 SD46), and C2 merges after its §10 SD45 security review (§6.C.3). C3 joins the first wave by §10 SD47 |
+| 3 | C1, C2, C3, C6, C8 | F1, F2, F3, G2, G3, G4, P1 and P3 merged, so C8 lands in the per-machine table (§7.4) and each row's Zag dependency chain reaches the derived import map (§6.P.3). Each ships its descriptor in the same PR, on both protocol versions (plan §2.4; PRD §7.3). C1's spec after Phase 1 row P17 (plan §1.2). C2 after C1 (§10 SD46), and C2 merges after its §10 SD45 security review (§6.C.3). C3 joins the first wave by §10 SD47 |
 | 4 | G7, P6 | G7 after C1, C2, C3, C6, C8, G3, G4 and G5 merged; P6 after C6. No C, G, D or S row waits on P6; P5 and Z1 do (§6.P.6) |
 | 5 | C4, C5, C7, C9–C15 | G7 merged (plan §6). C4 after P2; C5 after C1; C9's spec after its probe gate (§6.C.2); C11's spec after Phase 1 row P17; C4, C5 and C9–C15 run their `<line-fieldset>` assertion after C7 merges (§6.C.2 C7); C4 merges after Miguel's iOS VoiceOver decision (plan §10.1) |
 | 6 | G8, S1, rows D1, D2, D3 | G8 after C4, C5, C7, C9, C11, C12, C13 and C14; S1 after C9–C13 (D31); row D1 after C1 and C6; row D2 after C1, C5, C6, C7, C11 and G7; row D3 after Phase 1 row D5, P3 and step 5 |
@@ -419,8 +419,8 @@ P6 Firefox engine tree (after C6; only P5 and Z1 wait on it, §6.P.6)
   `type="datetime-local"` or `type="time"` submits at the same granularity, so a field without date parts submits no
   date (D18; R5 §2.6; §10 SD25, which drops the seconds R5 §4 item 7 recommends).
 - A native input inside the component's shadow root never joins the page's form, because its form owner is looked up
-  in its own tree (R1 §2.3, probe P1). It MAY keep a `name` the machine needs (R1 §5 item 3) and MUST NOT carry a `form`
-  attribute (R1 §2.3, probe P1).
+  in its own tree (R1 §2.3, probe P1, where a `form` attribute on the inner input still gave no form owner). It MAY keep
+  a `name` the machine needs (R1 §5 item 3) and, by this spec's rule, MUST NOT carry a `form` attribute.
 - A machine input in the page tree, as in a light-DOM family (Radio Group's radios, Select's hidden `<select>`), would
   join the author's form. The component passes `form: ""` through the machine's `form` prop
   (`radio-group.connect.mjs:162`, `select.connect.mjs:354`), so every later spread keeps it, because `spreadProps`
@@ -440,7 +440,7 @@ P6 Firefox engine tree (after C6; only P5 and Z1 wait on it, §6.P.6)
   leaves the hidden input enabled `[INFERENCE: from source; not probed]` (R1 §2.4, §5 item 4).
 - The component disables every native control in its shadow root while disabled, the inner text input and any hidden
   machine input included. A host disabled through an ancestor `<fieldset disabled>` that delegates focus to an enabled
-  inner input still takes focus and typing (R9 §2.4, probe P5, which ran that case only).
+  inner input still takes focus and typing (R9 §2.4, probe P5, which ran only fieldset-disabled hosts).
 - Zag's own `trackFieldsetDisabled` stays inert for a machine input inside a shadow root, because `closest('fieldset')`
   finds nothing there (R1 §2.4; R9 §2.8). No component template puts a `<fieldset>` above a machine input in its shadow
   root, which would wake that tracking with its 1.49.0 defects. In a light-DOM family, Radio Group's tracking runs
@@ -777,9 +777,9 @@ Row numbers follow the PRD §7.4 table (`docs/PRD.md:957-973`); the execution or
 | C6 | Field | `0028-field.md` | — (step 3) | `true` | `n/a` expected: neither value-bearing nor compound |
 | C7 | Fieldset | `0029-fieldset.md` | F1, G3, G4, G7 | `true` | `n/a` expected: neither value-bearing nor compound |
 | C8 | Checkbox | `0030-checkbox.md` | C6 for the Field case (whichever of C6 and C8 merges second) | `true` | harness, path (a) |
-| C9 | Radio Group | `0031-radio-group.md` | F1–F3, G7; the item-shape gate before the spec; C7 for the `<line-fieldset>` assertion; C8–C11 for the SD34 Select-open case (whichever merges last) | `true` | harness, path (a) |
-| C10 | Switch | `0032-switch.md` | F1–F3, G7; C7 for the `<line-fieldset>` assertion; C8–C11 for the SD34 Select-open case (whichever merges last) | `true` | harness, path (a) |
-| C11 | Select | `0033-select.md` | F1–F3, G7; Phase 1 P17 before the spec; C7 for the `<line-fieldset>` assertion; C6 for the Field reset case (whichever of C6 and C11 merges second); C8–C11 for the SD34 Select-open case (whichever merges last) | `true` | harness, path (a) |
+| C9 | Radio Group | `0031-radio-group.md` | F1–F3, G7; the item-shape gate before the spec; C7 for the `<line-fieldset>` assertion; C9–C11 for the SD34 Select-open case (whichever merges last) | `true` | harness, path (a) |
+| C10 | Switch | `0032-switch.md` | F1–F3, G7; C7 for the `<line-fieldset>` assertion; C9–C11 for the SD34 Select-open case (whichever merges last) | `true` | harness, path (a) |
+| C11 | Select | `0033-select.md` | F1–F3, G7; Phase 1 P17 before the spec; C7 for the `<line-fieldset>` assertion; C6 for the Field reset case (whichever of C6 and C11 merges second); C9–C11 for the SD34 Select-open case (whichever merges last) | `true` | harness, path (a) |
 | C12 | Toggle Group | `0034-toggle-group.md` | F1–F3, G7; C7 for the `<line-fieldset>` assertion | `true` | harness, path (a) |
 | C13 | Slider | `0035-slider.md` | F1–F3, G7; C7 for the `<line-fieldset>` assertion | `true` | harness, path (a) |
 | C14 | Number Input | `0036-number-input.md` | F1–F3, G7; C7 for the `<line-fieldset>` assertion | `true` | harness, path (a) |
@@ -959,8 +959,8 @@ on open changes Zag's shared modality, which would then mark mouse focus on othe
 `switch.connect.mjs:19` and `radio-group.connect.mjs:29`, and the `onFocus` handlers that read the shared modality at
 `checkbox.connect.mjs:113-119`, `switch.connect.mjs:113` and `radio-group.connect.mjs:186-193`) `[INFERENCE: read
 from source; unprobed]`. Gate on a page where a `<line-select>` has opened, in three engines: mouse focus on a
-Checkbox, a Switch and a Radio Group item sets no `data-focus-visible`. It lands in whichever of C8, C9, C10 and C11
-merges last.
+Checkbox, a Switch and a Radio Group item sets no `data-focus-visible`. It lands in whichever of C9, C10 and C11
+merges last, because C8 merges in step 3, before them (§6.0).
 
 #### 6.C.2 Per-component contracts and gates
 
@@ -1555,7 +1555,7 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
   the `./field` row of `ALLOWED_TAG_REFERENCES` for these three tags (§4.2; Phase 1 spec AM-090).
 - Labelling: Field sets `control.ariaLabelledByElements` to the slotted label and `control.ariaDescribedByElements` to
   the hint and, while the error is shown, the error. It removes the error from the list when hidden, because a hidden
-  element that stays referenced is still read (R3 §2.3, F15; §5 item 3). Field keeps the list it set and edits that
+  element that stays referenced is still read in Chromium and Firefox, WebKit not observed (R3 §2.3, F15; §5 item 3). Field keeps the list it set and edits that
   copy; it never reads the control's property back (§10 SD27). For a list with no element, as when a `slotchange`
   empties its `label` slot, or its `hint` slot while no error is shown, Field writes `null`, not an empty array, and a
   host's forwarding override reads an empty array as no forwarding too (R11 §3.2, §5 G13; main session 2026-12-09).
@@ -1813,7 +1813,8 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
 - Focus outside: the remedy of §10 SD15 closes the listbox on every focus move outside the family, in the document,
   inside a consumer's shadow root and on touch devices, where Zag registers no `focusin` (R4 §2.4, probes P3, P4, P7,
   P8; PRD §1.7 `:174`) `[INFERENCE: R4 ran the remedy only on a shadow-root host (P3, P4, P8), never in the family
-  shape; P7 shows the family in a consumer shadow root staying open without it; the C11 focus gate covers it]`. The
+  shape; R4 §4 item 5 cites P7, but its §2.4 table runs the remedy only on the shadow-root Select; P7 shows the family
+  in a consumer shadow root staying open without it; the C11 focus gate covers it]`. The
   upstream re-report of zag#3088 is Miguel's (plan §10.1).
 - Keyboard: §10 SD16.
 - Search (D14): Select keeps "with search", and the search field carries combobox semantics (`docs/PRD.md:290`;
@@ -2052,7 +2053,7 @@ infra-supervisor edits. Every G row goes through security review, because agent 
   today's v0.9-based schemas reject it. Gate: a v1.0 node bound with `{"@path": …}` binds and writes back; a v1.0 node
   with a v0.9 `{path: …}` validates under the 0.16.1 v1_0 common types but does not bind, and the row records what it
   renders (`@a2ui/web_core` 0.16.1 `src/v1_0/schema/common-types.js:27-35`, `src/resolution/data-context.js:408-418`)
-  `[INFERENCE: read from source; R6 P1 resolved v1.0 `{path}`, with no result reported (R6 §3)]`.
+  `[INFERENCE: read from source; R6 §2.1 reports v1.0 Writable results without naming the binding form]`.
 - The v1.0 basic implementation registers under `https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json`
   beside the v0_9 id (ARCHITECTURE §17.3 `:1665`). A session still advertises a basic id only on consumer opt-in,
   because basic coverage stays incomplete (Tabs, Modal and Card are later phases; Phase 1 spec §10 SD44).
@@ -2477,7 +2478,7 @@ One MDX page under `apps/storybook/stories/`, as Phase 1 placed its guides (Phas
     row 01-Z35. R10 §2.5 also measured the `--line-accent-8` focus ring below 3:1 on `gray-1` in 196 of 372
     combinations, which axe does not test; that is the ring gap plan §5.7 tracks (`:605`), which row 01-Z31 closed with
     `--line-accent-11` and a build gate (plan §8 `:684`; D30), and the preview recomposes that ring on its scope
-    (Mechanics). The showcase adds no visual baselines; Phase 1 SD98's Roles coverage stands (R10 §4).
+    (Mechanics). The showcase adds no visual baselines; Phase 1 SD98's Roles coverage stands (R10 §4, §6 Q12).
   - A green `deploy-site.yml` run on the merge commit, and the live route at `line-ui.websublime.com` (PRD §7.4 `:989`).
 
 ### 6.Z Stream Z — Repo-wide
@@ -3026,7 +3027,7 @@ section answers them as asked.
 | R8 §6 item 2 | Item tag names | SD13 | §4.2 |
 | R8 §6 item 7 | The report's baseline row and comment | Rule: keep `export *`, correct the comment | §6.P.1 |
 | R8 §6 item 11 | A derived CDN import map | Rule | §6.P.3 |
-| R8 §6 item 12 | Shared wrappers for Range Slider and Segmented Control | Rule: no Phase 2 action; a later wrapper goes to `src/shared/` (Phase 1 spec AM-002) | — |
+| R8 §6 item 12 | Shared wrappers for Range Slider and Segmented Control | Rule: no Phase 2 action; a later wrapper goes to `src/shared/` (Phase 1 spec AM-002) | §4.2 |
 | R9 Q2 | Where `reset.fieldset.css` applies | Rule, with the C7 gate | §6.C.2 C7 |
 | R9 Q3 | Non-form-associated controls under a disabled Fieldset | Rule: Phase 1 spec SD36 stands | §6.C.2 C7 |
 | R9 Q4 | The layer owns the disabled state and never writes the host's `disabled` | Rule | §6.F.1 Disabled |
@@ -3182,7 +3183,7 @@ and PROCESS changes stay with the main session.
 | 38 | `docs/ARCHITECTURE.md:14`, `:1650`; `docs/specs/01-spec-core-primitives.md:2625` | §17.3 native-control map: the surface writes a Fieldset node's `accessibility.description`, with its `accessibility.label`, on the native `<fieldset>`, as the `nativeControl` `HostNaming` kind does (§6.G.3); the v0.8.32 revision note and AM-128 extended in place | Done in this branch |
 | 39 | `docs/ARCHITECTURE.md:14`, `:1638`; `docs/specs/01-spec-core-primitives.md:2625` | Rule C5 names the Fieldset case: the role element is the author's slotted `<fieldset>`, which the host never writes, so the group's name is the `<legend>` or an attribute on the `<fieldset>`, and the agent paths apply the node's name and description there through the `nativeControl` naming kind (§6.C.2 C7; §6.G.3; D19); the v0.8.32 revision note and AM-128 extended in place (main session 2026-12-14) | Done in this branch |
 | 40 | `docs/ARCHITECTURE.md:14`, `:1510`, `:1636`, `:1638`; `docs/plans/02-plan-essential-forms.md:3`, `:562`; `docs/specs/01-spec-core-primitives.md:2625` | Rule C5 names the light-DOM family case: the role element may be the family part that carries the role (§6.C.1; R4 probe P7); §16.2 Select, the rule C3 example and the plan's D10 row no longer say the machine's composed `change` stops at a shadow root, because the `./select` family is light DOM: the family does not render the hidden `<select>` or overrides the machine's `dispatchChangeEvent`, as the C11 gate decides (§6.C.2 C11); the v0.8.32 revision note, the plan's Status note and AM-128 extended in place (main session 2026-12-14) | Done in this branch |
-| 41 | `docs/ARCHITECTURE.md:14`, `:224-226`, `:368`, `:416`, `:446`, `:450`, `:456-458`, `:470`, `:475`, `:483`, `:513`, `:521`, `:907`, `:928`, `:1008`, `:1109`, `:1211`, `:1345`, `:1393`, `:1510`, `:1684`; `docs/specs/01-spec-core-primitives.md:2625` | ARCHITECTURE states in place what it left to this spec: the controls that emulate implicit submission and the fields that block it (§10 SD5); Field never writing `for`, with native `<label for>` activation (§6.C.2 C6); the slotted control's script writes signalling nothing (§6.C.2 C1); `<line-fieldset>`'s `::slotted(fieldset)` restatement, in §14.4 and the §14.7 `wrapped` note, which keeps the sheet on D20's named scenario, the native fieldset of D19 (§6.C.2 C7); no Category 3 rule for the slotted control (§6.C.2 C1); whether Slider, Select or DateInput renders Zag's hidden input, the component spec's choice after a three-engine probe that the machine works without it (§6.C.1; round 38); Select's implicit-anchor placement (§10 SD14); DateTimeInput's value strings (§10 SD25); the Select and Slider fallback sheets point at the component specs (§6.C.1 Fallback); and, since round 42, the prose examples aligned with D1 and this spec: the §2 composition example slots an `<input type="email" name="email" required>` in `<line-input>`, the §6 class tree names the `FormControl` mixin (§10 SD1), §8 says no machine stores a form value or validity, which Input, Textarea and PasswordInput keep on the author's slotted control (§10 SD6, SD46) and a `FormControl` control keeps on the host (§10 SD1–SD3), with a neutral custom-machine example, and the §14.5 sharing example names `<line-search-input>`; the v0.8.32 revision note and AM-128 extended in place (main session 2026-12-14) | Done in this branch |
+| 41 | `docs/ARCHITECTURE.md:14`, `:224-226`, `:368`, `:411`, `:416`, `:446`, `:450`, `:456-458`, `:470`, `:475`, `:483`, `:513`, `:521`, `:907`, `:928`, `:1008`, `:1109`, `:1122`, `:1171`, `:1211`, `:1339`, `:1345`, `:1393`, `:1404`, `:1510`, `:1650`, `:1684`; `docs/specs/01-spec-core-primitives.md:2625` | ARCHITECTURE states in place what it left to this spec: the controls that emulate implicit submission and the fields that block it (§10 SD5); Field never writing `for`, with native `<label for>` activation (§6.C.2 C6); the slotted control's script writes signalling nothing (§6.C.2 C1); `<line-fieldset>`'s `::slotted(fieldset)` restatement, in §14.4 and the §14.7 `wrapped` note, which keeps the sheet on D20's named scenario, the native fieldset of D19 (§6.C.2 C7); no Category 3 rule for the slotted control (§6.C.2 C1); whether Slider, Select or DateInput renders Zag's hidden input, the component spec's choice after a three-engine probe that the machine works without it (§6.C.1; round 38); Select's implicit-anchor placement (§10 SD14); DateTimeInput's value strings (§10 SD25); the Select and Slider fallback sheets point at the component specs (§6.C.1 Fallback); and, since round 42, the prose examples aligned with D1 and this spec: the §2 composition example slots an `<input type="email" name="email" required>` in `<line-input>`, the §6 class tree names the `FormControl` mixin (§10 SD1), §8 says no machine stores a form value or validity, which Input, Textarea and PasswordInput keep on the author's slotted control (§10 SD6, SD46) and a `FormControl` control keeps on the host (§10 SD1–SD3), with a neutral custom-machine example, and the §14.5 sharing example names `<line-search-input>`; and, since round 43, §7 says the three hosts set `formAssociated` too, for its callbacks only (§10 SD6, SD46), the §14.6 and §15.2 class examples extend `FormControl(FormAssociated(LineElement))` (§10 SD1), the §14.10 Category 3 row notes that Input and Textarea carry no label, hint, error or description slots (§6.C.2 C1, C5), and §17.3 fixes at most one `autocomplete` token (§10 SD45); the v0.8.32 revision note and AM-128 extended in place (main session 2026-12-14) | Done in this branch |
 | 42 | Phase 1 spec §6.G.2 `basic` catalog (`docs/specs/01-spec-core-primitives.md:1385`) and Acceptance (`:1401`) | "Phase 1 maps 10 of 18 basic types" and "holds the 10 Phase 1 types listed above and no other" gain the form types each row maps: TextField and CheckBox (G7), then ChoicePicker, Slider and DateTimeInput (G8), with their value adapters (§10 SD19), as C10's `Image` route amended §6.G.2 (Phase 1 spec AM-021), through an `AM-nnn` with trigger `decision` (D26) | G7's first commit for its two types; G8's first commit for its three |
 | 43 | Phase 1 spec §7.7 (`docs/specs/01-spec-core-primitives.md:2205`) | The import map derives from each package's `dist` bare-import closure (§6.P.3; R8 §2.7, §6 item 11) and grows with each Zag machine a C row adds, so "P6 adds the 10 entries … the final map has 24 entries" and "the P6 test fails when a `line-core` export has no entry" become the derived map, its derived count and P3's test, and the docs list the derived map (row D3), through an `AM-nnn` `[INFERENCE: whether the derived closure keeps line-core's per-export entries, such as /mixins/inspector, is unverified]` | P3's first commit |
 | 44 | Phase 1 spec §4.6 manifest and its note (`docs/specs/01-spec-core-primitives.md:447`, `:470`) | The `line-testing` `playwright` peer moves with the root range to Playwright 1.66 (§6.P.4), so both lines name the new root range, through an `AM-nnn` | P4's first commit |
