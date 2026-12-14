@@ -982,7 +982,7 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
   `:513`, `:522`). Field's references reach the slotted control through `ariaLabelledByElements` and
   `ariaDescribedByElements`. `validity`, `validationMessage`, `required` and `readOnly` read through to the slotted
   control. The host's `disabled` property is its own reflected attribute, the §10 SD44 source; Field reads `:disabled`
-  on the slotted control (§6.C.2 C6), and the host reflects `data-disabled` from it. The host reflects `data-user-invalid` and
+  on the slotted control (§6.C.2 C6), and the host reflects `data-disabled` and `:state(disabled)` from it. The host reflects `data-user-invalid` and
   `:state(user-invalid)` from the slotted control's `:user-invalid`, which a native `<input>` matches after interaction
   (R2 §2.2). Because `invalid` targets the slotted control and does not bubble (HTML, for a native control; R2 §2.1,
   probe 3.7 for a form-associated host; R3 §2.5), the host
@@ -1177,7 +1177,8 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
     fork 1 (b); §10 SD6), and a second run removes the captured value: a control adopted inside a Field with an author
     `aria-labelledby="auth"`, then `control.removeAttribute('aria-labelledby')`, then a change of Field's label, after
     which the attribute stays absent and Playwright's name is `""`; after the next adoption (the control moved to the
-    `prefix` slot and back) Field's list names it again (R11 §5 G15); for custom validity, the author calls
+    `prefix` slot and back) Field's list names it again (R11 §5 G15) `[INFERENCE: unprobed; added after R11]`; for
+    custom validity, the author calls
     `setCustomValidity()`, host source change 1 leaves the
     author's message, the author clears it, and host source change 2 writes the host's message; (4) release by a slot
     change; (5) a host move (`b.append(host)`, and `a.moveBefore(host, null)` where the engine has it, which WebKit
@@ -1194,7 +1195,8 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
     sources, (7) fallback; and, for custom validity, (8) a control under a disabled `<fieldset>`, a `readonly` control
     and a disabled host whose `custom-validity` changes, each adopted with and without an author custom error; the
     disabled host writes no custom validity while it is disabled (`validity.customError` false on a control with no
-    author error) and writes its pending message once its `disabled` is removed. Then, for the fieldset-disabled and
+    author error) and writes its pending message once its `disabled` is removed `[INFERENCE: unprobed; added after
+    R11]`. Then, for the fieldset-disabled and
     `readonly` controls adopted without an author error, which carry the host's message,
     `control.setCustomValidity('A1')` while barred, followed in one run by a release by slot
     change and in another by a change of the host's `custom-validity`, both while barred, and then the barring
@@ -1218,7 +1220,8 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
     SD48 consequence, main session 2026-12-09) `[INFERENCE: no mutant of the within-update order ran]`. After (4),
     (6) and (7) the control holds exactly the captured value, absence included, which after (3) is the value
     re-captured at the resume; for an empty captured list the attribute reads `""` and no element is still referenced.
-    After (5) it holds the second host's values, with `validity.customError` false, because the second host keeps its
+    After (5) it holds the second host's values, with `validity.customError` false `[INFERENCE: unprobed; added after
+    R11]`, because the second host keeps its
     custom validity pending while it is disabled, and the second host reads none of the first host's writes as an
     author value; after (8) capture and release behave as §7.7.1 states. The method per entry: attribute and property
     reads for every entry; Playwright role and name for the name list and `aria-label`, in three engines;
@@ -1615,7 +1618,11 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
     definition its role element carries Field's name (Playwright role and name) and description (the Chromium CDP
     tree; in Firefox and WebKit a getter read-back of `ariaDescribedByElements`, in Firefox on a second page until P4,
     §7.6), the host carries no `aria-labelledby`, and Field carries `data-required`, `data-disabled` and `data-filled`
-    for a `required`, a disabled and a filled control, with no `line-validity-change` dispatched by the control. For
+    for a `required`, a disabled and a filled control. Before `customElements.define` runs, the test registers on
+    `window` a capture-phase `line-validity-change` listener that calls `stopImmediatePropagation`; `window` is first
+    on the capture path, so no Field listener, in either phase, receives the event, and Field's `data-*` still hold
+    after the definition, which proves the `whenDefined` re-read whatever F1 dispatches (§10 SD7; main session
+    2026-12-14). For
     `<line-input>`, `input.toggleAttribute('disabled')` on the slotted `<input>` and then
     `fieldset.toggleAttribute('disabled')` on an ancestor `<fieldset>` each update Field's `data-disabled`, read after
     a task (§10 SD9); these steps check that Field's SD9 observer watches the control its lookup finds, not the host
@@ -1660,7 +1667,8 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
   cannot reach a slotted legend, which takes consumer CSS (ARCHITECTURE §14.4 `:1008`, §14.7 `:1211`; R9 §6 Q2).
 - Gates: `::slotted(fieldset)` neutralises the fieldset in three engines `[INFERENCE: not probed]`. The §6.F.1 disabled
   assertions pass for a native fieldset inside `<line-fieldset>` on every form control merged before C7: C1 and C2,
-  before and after the host's upgrade, C3, C6's control set (a native `<input>`, a native `<select>` and the F1 test
+  through the slotted control before the host's upgrade and after it, C3, C6's control set (a native `<input>`, a
+  native `<select>` and the F1 test
   element) and C8 (plan §7.1; §10 SD47). Each
   form-associated row merged after it (C4, C5, C9–C15) runs the same assertion in its own acceptance, with C7 as its
   Dep for it.
@@ -2108,8 +2116,9 @@ infra-supervisor edits. Every G row goes through security review, because agent 
   `autocomplete`, `form` and an `on*` name each tried, fails the drift and schema test; a fixed `type="password"` or
   `autocomplete` token passes it, and a fixed attribute of any other name fails it, as does a fixed `type` whose value
   is not `"password"` or any fixed attribute on a descriptor other than PasswordInput's, which the test recognises by
-  its tag, `line-password-input`. The native-control allowlist and fixed-attribute check runs without the manifest
-  element lookup, as ARCHITECTURE §17.3 places it (`:1658`), so G3's fixture passes before C2's descriptor exists.
+  its tag, `line-password-input`. The bound-prop allowlist check runs against a fixed list, not the manifest, as
+  ARCHITECTURE §17.3 places it (`:1658`), and the fixed-attribute check enforces `:1650`; neither looks up the manifest
+  element, so G3's fixture passes before C2's descriptor exists.
 - Acceptance, on a fixture descriptor on both protocol versions: its `nativeControl` creates an `<input>`, an
   `<input>` with a fixed `type="password"`, a `<textarea>`, and a `<fieldset>` with its `<legend>`; each lands in the
   host's slot; the fixed `type` is in place before the host is appended, and a `type` written after creation survives
@@ -2300,7 +2309,8 @@ Owner of every P row: infra-supervisor (plan §4.0); test files are webcomponent
 - The marginal uses R8's aliased entry, `export { machine as machine_<m>, connect as connect_<m> } from
   '@zag-js/<m>'` with `-` in `<m>` replaced by `_` (R8 §2.3), and the split build takes one entry for the baseline
   plus one per machine, Phase 1 and Phase 2, each importing `VanillaMachine` and its machine (R8 §2.4), because the
-  aliased entry moves the gzip marginals by 4–10 B (R8 §2.3, review gate) `[INFERENCE: for the split entry set]`.
+  aliased entry moves the gzip marginals by 4–10 B for the four machines R8's review gate re-ran (R8 §2.3)
+  `[INFERENCE: for the split entry set]`.
 - DateInput's row in the table also shows the share of `@internationalized/date` (R8 §2.5).
 - The baseline row keeps `export *` from `@zag-js/core` and `@zag-js/vanilla`, and its comment at
   `scripts/report-size.mjs:15` stops citing the named-import row of Phase 1 research R9 §2.4
@@ -2312,6 +2322,8 @@ Owner of every P row: infra-supervisor (plan §4.0); test files are webcomponent
 
 - `packages/line-components/package.json` declares `@internationalized/date` at `^3.12.4`, the version R5 and R8
   measured. `@zag-js/date-input` declares it only as an unbounded peer (R8 §2.5, §6 item 8). Blocks C4.
+- A `line-components` `patch` changeset, because P2 changes the package's dependencies and adds no capability
+  (PROCESS §6; §7.1).
 
 #### 6.P.3 P3 — The derived CDN import map
 
@@ -2490,7 +2502,7 @@ One MDX page under `apps/storybook/stories/`, as Phase 1 placed its guides (Phas
 | `line-themes` | 0.2.1 | as `line-tokens` | 0.3.x | plan §7.4 |
 | `line-utils` | 0.2.1 | as `line-tokens` | 0.3.x | plan §7.4 |
 | `line-core` | 0.2.4 | `minor` at the first of F1 and F2 to merge, then `patch` | 0.3.x | §6.F.1, §6.F.2 |
-| `line-components` | 0.2.9 | `minor` at the first C row to merge, then `patch` | 0.3.x | §6.C |
+| `line-components` | 0.2.9 | `patch` at P2 (dependency only); `minor` at the first C row to merge, then `patch` | 0.3.x | §6.C |
 | `line-icons` | 0.2.2 | `minor` at P5 unless an earlier row adds one | 0.3.x | §6.P.5 |
 | `line-genui` | 0.2.0 | `minor` at the first G row that adds capability, expected G2, then `patch` | 0.3.x | §6.G |
 
@@ -2565,7 +2577,8 @@ One MDX page under `apps/storybook/stories/`, as Phase 1 placed its guides (Phas
 | `@zag-js/date-input` (with 4,919 B of `@internationalized/date`) | 16,507 | 15,870 |
 
 - `@zag-js/auto-resize` (546 B in R8's sweep) leaves the table, because C5 uses its own resize (§10 SD32); no other
-  figure changes. C5's own resize lands in its component row, which P1 measures `[INFERENCE: not measured]`.
+  marginal changes, while the split-build chunks may, because the shared chunk depends on the entry set `[INFERENCE:
+  not measured]`. C5's own resize lands in its component row, which P1 measures `[INFERENCE: not measured]`.
 
 - The < 5 KB target is soft and gates nothing; 1 KB is 1,000 B of GNU gzip output, as CI runs it (PRD §1.6 `:157`,
   §1.7 `:169`).
@@ -2708,9 +2721,9 @@ wording (`docs/PRD.md:980-989`), and the plan's additions are in *italics*.
   - Tasks: C1–C15.
   - Check: the "Unit tier" and "Browser tier" steps of `.github/workflows/checks.yml` pass for every Phase 2 test file.
 - [ ] Field correctly detects child state via events, validity, and explicit props
-  - Tasks: C1, C6, F1.
-  - Check: the C6 Browser-tier tests, and C1's where C1 merges second, prove the three state sources of ARCHITECTURE §9 around a native `<input>`, a
-    native `<select>`, a form-associated line control and `<line-input>` (§6.C.2 C1), and the disabled tracking of
+  - Tasks: C1, C2, C6, F1.
+  - Check: the C6 Browser-tier tests, and C1's and C2's where each merges second, prove the three state sources of ARCHITECTURE §9 around a native `<input>`, a
+    native `<select>`, a form-associated line control, `<line-input>` and `<line-password-input>` (§6.C.2 C1, C2), and the disabled tracking of
     §10 SD9, in three engines.
 - [ ] formAssociated components participate in native `<form>` submit, reset, and validation
   - Tasks: F1, C3, C4, C8–C15, and C1, C2 and C5 through the slotted control.
@@ -2913,7 +2926,9 @@ row and gate that settle it; "Miguel" is an action outside the documents (plan �
 Decided 1. In all, 96 items: Rule 57, SD 31 (27 distinct rows), Deferred 6, Miguel 1, Decided 1. SD24, SD26–SD30,
 SD32–SD38, SD40–SD44, SD46–SD48, the `reset.css` rule, the R10 Q4 rule and the R11 Q12 rule answer questions outside the plan's list, the last
 rows of the table, with the 15 R11 questions (R11 §6 Q1–Q12, §7.5 Q13–Q15), answered by SD6, SD32, SD43, SD48 and one
-rule, rows those counts already include.
+rule, rows those counts already include. Twenty more rows outside the plan's list map R6–R10 questions that a plan-gate
+decision of row 01-Z29 already answers (Decided); R8 §6 item 9 and R9 §6 Q8 have no row, because no decision or spec
+section answers them as asked.
 
 | Item | Question | Answer | Where |
 |---|---|---|---|
@@ -2995,11 +3010,11 @@ rule, rows those counts already include.
 | R7 Q10 | Framework notes | Rule: documentation only | §6.D.2 |
 | R7 Q12 | R1 and R2 probes on the slotted-native anatomy | Rule | §6.C.2 C1 |
 | R7 Q2 | Input and Textarea hosts and `formAssociated`; rule C4 to the slotted control | SD6; `setCustomValidity()` is a rule | §6.C.2 C1 |
-| R8 rec 1 | Independent entries and tags | Rule | §4.2 |
-| R8 Q2 | Item tag names | SD13 | §4.2 |
-| R8 Q7 | The report's baseline row and comment | Rule: keep `export *`, correct the comment | §6.P.1 |
-| R8 Q11 | A derived CDN import map | Rule | §6.P.3 |
-| R8 Q12 | Shared wrappers for Range Slider and Segmented Control | Rule: no Phase 2 action; a later wrapper goes to `src/shared/` (Phase 1 spec AM-002) | — |
+| R8 §6 item 1 | Independent entries and tags | Rule | §4.2 |
+| R8 §6 item 2 | Item tag names | SD13 | §4.2 |
+| R8 §6 item 7 | The report's baseline row and comment | Rule: keep `export *`, correct the comment | §6.P.1 |
+| R8 §6 item 11 | A derived CDN import map | Rule | §6.P.3 |
+| R8 §6 item 12 | Shared wrappers for Range Slider and Segmented Control | Rule: no Phase 2 action; a later wrapper goes to `src/shared/` (Phase 1 spec AM-002) | — |
 | R9 Q2 | Where `reset.fieldset.css` applies | Rule, with the C7 gate | §6.C.2 C7 |
 | R9 Q3 | Non-form-associated controls under a disabled Fieldset | Rule: Phase 1 spec SD36 stands | §6.C.2 C7 |
 | R9 Q4 | The layer owns the disabled state and never writes the host's `disabled` | Rule | §6.F.1 Disabled |
@@ -3013,6 +3028,26 @@ rule, rows those counts already include.
 | R10 Q9 | Controls inside or outside the themed scope | Rule: outside | §6.S.1 |
 | R10 Q11 | Requirements for the component specs | Rule | §6.C.2 C9, C11, C12, C13 |
 | R10 Q12 | The showcase's axe combinations and baselines | Rule: every accent with its auto-pair gray, no exclusion, the preview paints no `-text-low` text on `gray-1` or `gray-2` | §6.S.1 |
+| R6 Q2 (outside the plan's list) | Write-back timing | Decided: D24 | §6.G.3 |
+| R6 Q5 (outside the plan's list) | Field wrapping of the form types | Decided: D26 | §6.G.7 |
+| R6 Q12 (outside the plan's list) | The agent Button and its checks | Decided: D27 | §6.G.5 |
+| R6 Q14 (outside the plan's list) | v1.0 Text headings | Decided: D28 | §6.G.6 |
+| R7 Q1 (outside the plan's list) | Law 8 anatomy for Input and Textarea | Decided: D1 | §6.C.2 C1 |
+| R7 Q3 (outside the plan's list) | Law 5 and author light DOM | Decided: D4, with the Z29 review round 1 Law 5 scope | §7.7 |
+| R7 Q4 (outside the plan's list) | Select's no-JavaScript path | Decided: D2 | §6.C.2 C11 |
+| R7 Q11 (outside the plan's list) | MANIFESTO `:68` and consumer-run SSR | Decided: D7 | §7.8 |
+| R8 §6 item 3 (outside the plan's list) | The slot wording | Decided: D6 | §4.2 |
+| R8 §6 item 4 (outside the plan's list) | Rule or list in ARCHITECTURE §12 | Decided: D6 | §4.2 |
+| R8 §6 item 5 (outside the plan's list) | What the soft target counts for pre-built components | Decided: D21 | §6.P.1; §7.4 |
+| R8 §6 item 6 (outside the plan's list) | The unit | Decided: D21 | §7.4 |
+| R8 §6 item 8 (outside the plan's list) | `@internationalized/date` | Decided: D22 | §6.P.2 |
+| R8 §6 item 10 (outside the plan's list) | Zag version alignment | Decided: D23 | §4.2; §6.D.3 |
+| R9 Q1 (outside the plan's list) | Fieldset shape | Decided: D19 | §6.C.2 C7 |
+| R9 Q7 (outside the plan's list) | The plan's ancestor-`fieldset` criterion | Decided: D19 | §6.C.2 C7; §9.1 |
+| R10 Q1 (outside the plan's list) | Showcase scope | Decided: D31 | §6.S.1 |
+| R10 Q2 (outside the plan's list) | Showcase placement | Decided: D31 | §6.S.1 |
+| R10 Q3 (outside the plan's list) | Theming target | Decided: D31 | §6.S.1 |
+| R10 Q10 (outside the plan's list) | Sequencing of the S row | Decided: D31 | §6.0; §6.S.1 |
 | R6 Q13 (outside the plan's list) | The v1.0 `line` catalog id | SD24 | §6.G.2 |
 | Coherence review round 1, ARCHITECTURE lens finding 2 (outside the plan's list) | A tag name that is also an event name in the isolation scan | SD26 | §7.5 |
 | Coherence review round 4, research lens finding 3 (outside the plan's list) | Pages with reflected references outside a Field, and the Firefox crash | SD27 | §6.C.1; §7.6 |
