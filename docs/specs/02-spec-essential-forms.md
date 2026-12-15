@@ -265,7 +265,8 @@ leaves preview with the renderer (`docs/ARCHITECTURE.md:1743`; §6.G.9).
 
 - F1 adds `src/form-control.ts` and the `./form-control` export: the F1 test element, a form-associated element with
   an inner native `<input>` in a shadow root attached with `delegatesFocus: true`, as §6.C.1 requires of such a
-  control. C1, C5, C6 and C7 import it by package name, because a test never reaches another package
+  control, and an optional own name element registered through the label writer's hook (§6.F.1 Field hooks; R11
+  §3.2). C1, C5, C6 and C7 import it by package name, because a test never reaches another package
   by a relative path (Phase 1 spec §7.8; §7.6). Phase 1 spec AM-055 moved `measureHostUpdates` to `./update-rate` for
   the same reason.
 - The package keeps no `@websublime/*` in `dependencies` or `peerDependencies` (Phase 1 spec §4.6), so the module
@@ -842,7 +843,8 @@ unprobed (§6.C.2 C1). Firefox and WebKit have no automation hook, so no compone
 - Every form-associated control whose role element sits in its shadow root attaches that root with
   `delegatesFocus: true`, so a `<label for>` click and `control.focus()` reach the control's focus target: the role
   element, or for C4 the first segment in locale order, because DateInput's role element is a `role="group"` with no
-  `tabIndex` (R5 §2.2; `@zag-js/date-input` 1.49.0 `date-input.connect.mjs:109-124`). No `tabindex` goes on that group,
+  `tabIndex` (R5 §2.2; `@zag-js/date-input` 1.49.0 `date-input.connect.mjs:109-124`) `[INFERENCE: R5 ran no
+  delegatesFocus host; the C6 label-click gate covers it]`. No `tabindex` goes on that group,
   which would add a tab stop a native date input does not have (R5 §2.2, §3.4; ARCHITECTURE §14.9). A light-DOM
   family's component spec states and proves its own label and focus path.
 - Reference target is not adopted in Phase 2. It is Chromium-only and outside the PRD browser target, and it would not
@@ -917,10 +919,10 @@ control's `type` to `password` when its controller flips `fallback` (§6.F.3; §
 Names and descriptions keep working in every template: the label writer and the description forwarding re-apply after
 the flip renders the new role element (§6.F.1 Field hooks; §6.F.3 acceptance).
 
-*RTL, touch and pointer.* Every machine takes `dir: this.direction` from `DirectionMixin` (R1 §2.11). R1 probed RTL
-arrow keys for Slider and Toggle Group and RTL pointer input for Slider (probes P11, P12), Toggle Group's on items in
+*RTL, touch and pointer.* Every machine takes `dir: this.direction` from `DirectionMixin` (R1 §2.11). R1 probed one
+RTL arrow key each, ArrowRight for Slider and ArrowLeft for Toggle Group, and RTL pointer input for Slider (probes P11, P12), Toggle Group's on items in
 the group's own shadow root, not the family shape `[INFERENCE: R1 does not name the shape]`, and touch for Slider and
-Number Input (probes P13, P15), in four engine builds; R5 probed DateInput's RTL segment order and arrow keys
+Number Input (probes P13, P15), in four engine builds; R5 probed DateInput's RTL segment order and Arrow Left
 (R5 §2.2, §3.3), and R4 probed Select's placement under RTL, not its arrow keys (R4 §2.3), and Select touch (tap opens,
 tap on an item selects, tap outside closes) in four runs on a host whose machine ran in its own shadow root, not in
 the family shape (R4 §2.6, P8). Every other combination is unprobed, so each pre-built row (C4, C8,
@@ -1114,8 +1116,10 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
     disabling and implicit submission) run on the slotted-native anatomy, before and after upgrade, in three engines;
     R1's static-fallback probe does not apply, because the author's control is the fallback (R7 §2.3, §7 Q12; plan
     §7.1).
-  - The §10 SD6 host shape: a host with no form value adds no `FormData` entry and does not change `checkValidity()`;
-    under §10 SD6, its `formResetCallback` runs after the slotted control has reset `[INFERENCE: not probed]`.
+  - The §10 SD6 host shape: the fixture host carries a `name`, and `FormData` has no entry under it; the host matches
+    `:valid` while the slotted control is `:invalid`; a spy on `ElementInternals.prototype.setFormValue` and
+    `setValidity` records no call from the host (main session 2026-12-15); under §10 SD6, its `formResetCallback`
+    runs after the slotted control has reset `[INFERENCE: not probed]`.
   - Autofill detection, by this mechanism: the host reflects `data-autofill` and `:state(autofill)` from the slotted
     `<input>`'s `:autofill`. The gate runs CDP `Autofill.trigger` on the full Chromium binary through a dedicated
     `channel: 'chromium'` Playwright project, because the headless shell lacks the `Autofill` domain (R2 §3.6); that
@@ -1186,7 +1190,8 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
     27.2 does not, R11 §2.7), and a move of the control into a second host with its own values, disabled, with a
     `custom-validity` it keeps pending while it is disabled (§6.C.2 C1 Custom validity), inside a Field showing its
     hint, which checks capture and apply; then, as a separate step, a
-    move of a control into an enabled second host inside a `<form>` with no `custom-validity`, after which, with a
+    move of a control into an enabled second host inside a `<form>` with no `custom-validity`, the control empty at its
+    default and carrying no constraint, so the `required` toggle makes it invalid, after which, with a
     `line-validity-change` listener on the first host, a Playwright `fill` on the moved control,
     `control.form.reset()` and `control.toggleAttribute('required')` make the first host dispatch nothing, read after
     a task; with the disabled second host `fill` cannot run and validity never changes, so that check could not fail
@@ -1291,11 +1296,12 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
   detection in any engine: the notes' only method, CDP `Autofill.trigger`, filled an address, and Chrome's password
   manager was not probed (R2 §2.6, §3.6) `[INFERENCE: Autofill.trigger is a card and address API]`.
 - Gates:
-  - C1's gates on the slotted-native anatomy (with no restore, below), labelling and focus, `disabled`, blocked
+  - C1's gates on the slotted-native anatomy (with no restore, below), the §10 SD6 host shape, labelling and focus, `disabled`, blocked
     submission, the host-write lifecycle and the reset through the `form` attribute run on a `<line-password-input>`,
     in three engines; before upgrade and without JavaScript the control is a working native password input (MANIFESTO
     Law 8). The Field-dependent cases run with C1's probe Field before approval, and with `<line-field>` in whichever
-    of C2 and C6 merges second.
+    of C2 and C6 merges second. The host-shape gate is SD46's security premise: a password stored as the host's
+    submission value would enter the engine's saved form state `[INFERENCE: R2 §2.4]`.
   - No restore (before approval; §10 SD46): after a back navigation and after a reload, in three engines, the adopted
     control and its `FormData` entry hold no earlier password, as for a bare native `<input type="password">` on the
     same page; a native restore is recorded as drift (PROCESS §3).
@@ -1360,7 +1366,7 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
 - Validity: `min` and `max` stay out of the machine, so Zag's silent clamp on blur never rewrites a value; the layer
   computes `rangeUnderflow` and `rangeOverflow`, and `badInput` for a partial entry (R5 §2.3, §4 item 2). Zag compares
   dates only, so the component compares a time bound itself (R5 §2.6). The segments carry `aria-required`, which
-  `spinbutton` allows and `group` does not (WAI-ARIA; R5 §4 item 2).
+  `spinbutton` allows and `group` does not (WAI-ARIA), as R5 recommends (R5 §4 item 2).
 - Time-only mode (D18): `granularity` and a custom `formatter` give hour and minute segments, plus a day-period segment
   in 12-hour locales, on 1.49.0 (R5 §2.5); the
   machine commits today's date, so the component drops it and the value carries no date (D18).
@@ -1472,7 +1478,7 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
   writes inline margins on both drag kinds (R11 §2.6). The WebKit margins, and the empty `style=""` attribute every
   engine leaves after `style.removeProperty('height')`, are engine effects, not host writes, so release leaves them
   (R11 §2.6, §5 G9; main session 2026-12-09).
-- Gate: as C1, the reset through the control's `form` attribute and the `line` catalog node with a surface-created
+- Gate: as C1, the §10 SD6 host shape, the reset through the control's `form` attribute and the `line` catalog node with a surface-created
   `<textarea>` included (§6.C.3).
 - Gate: the host-write lifecycle gate of C1 (§10 SD48) over C1's entries and `style.height`, in three engines: after
   release, a move and the host's disconnect, the `<textarea>` holds no own property and exactly its captured inline
@@ -1655,7 +1661,7 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
   - A disabled outer `<fieldset>` around an enabled inner one: Field's `data-disabled` follows the effective state;
     toggling the inner fieldset changes it only while the outer one is enabled (§10 SD9; R9 §2.5, P3).
   - Label click focus, per control: a click on Field's label focuses the focus target of each Field-compatible control
-    merged so far, its role element, or for C4 the first segment in locale order (R5 §2.2), with no `tabindex` on C4's
+    merged so far, its role element, or for C4 the first segment in locale order (R5 §2.2) `[INFERENCE: R5 ran no delegatesFocus host]`, with no `tabindex` on C4's
     group; each later C row adds its own case in its acceptance (§6.C.1 `delegatesFocus` rule).
   - Fallback flip with `<line-field>`, in three engines: the F3 flip case (§6.F.3), forced as in R1 probe P6 on the F1 test
     element with a machine inside `<line-field>`, after which the new role element carries Field's name (Playwright
@@ -1783,7 +1789,7 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
 - Zag 1.49.0 sets no `role="switch"`, so the switch is announced as a checkbox (R1 §2.3, probe P7). The hidden input
   carries `role="switch"`, which ARIA in HTML lists among the roles allowed on `input type=checkbox` `[INFERENCE: no
   note checked it]` (R1 §7 Q6). Gate: the role is `switch` in the Chromium CDP tree and in Playwright's role computation
-  in three engines.
+  in three engines, which in Firefox and WebKit checks attribute presence only (R3 `:105`).
 - Gate: the reflection-read gate of §6.C.1 (§10 SD27).
 - Gate (before approval): the focus-visible override of §6.C.1 (§10 SD34).
 
@@ -2749,10 +2755,10 @@ wording (`docs/PRD.md:980-989`), and the plan's additions are in *italics*.
   - Tasks: C1–C15.
   - Check: the "Unit tier" and "Browser tier" steps of `.github/workflows/checks.yml` pass for every Phase 2 test file.
 - [ ] Field correctly detects child state via events, validity, and explicit props
-  - Tasks: C1, C2, C6, F1.
+  - Tasks: C1, C2, C6, C7, F1.
   - Check: the C6 Browser-tier tests, and C1's and C2's where each merges second, prove the three state sources of ARCHITECTURE §9 around a native `<input>`, a
     native `<select>`, a form-associated line control, `<line-input>` and `<line-password-input>` (§6.C.2 C1, C2), and the disabled tracking of
-    §10 SD9, in three engines.
+    §10 SD9, with C7's SD9 gate for an element that matches neither `:disabled` nor `:enabled`, in three engines.
 - [ ] formAssociated components participate in native `<form>` submit, reset, and validation
   - Tasks: F1, C3, C4, C8–C15, and C1, C2 and C5 through the slotted control.
   - Check: each row's form tests cover the value, reset and constraint-validation items of §6.C.3 row 3, for the
@@ -3173,7 +3179,7 @@ and PROCESS changes stay with the main session.
 | 13 | `docs/plans/02-plan-essential-forms.md:614-615` | §6 diagram: G1, G2, G3 and G4 (the `web_core` pin, the v1.0 catalogs, the native-control map and the surface form rule) before the first wave; the O4 baseline landed in Phase 1 row 01-Z14 (§11.1 Q3) | Done in this branch |
 | 14 | `docs/PRD.md:139`, `:221`, `:1823`, `:1832-1834`, `:1839-1841`; `docs/MANIFESTO.md:33`; `docs/ARCHITECTURE.md:1742-1743` | The renderer and `line-icons/a2ui` leave preview: a PRD revision-log entry with ARCHITECTURE and MANIFESTO aligned (PROCESS §3); the Appendix D Declarative tier names A2UI v1.0 beside v0.9.1, and the Status cells of `./a2ui`, `custom-elements.json` and `line-icons/a2ui` leave "Preview" | At the phase exit, G9 or Z1, after G9's exit criteria pass (§6.G.9); no component spec depends on it |
 | 15 | `docs/ARCHITECTURE.md:1270` | §14.8 gains the `user-invalid` row (`data-user-invalid`, `:state(user-invalid)`), with the per-engine `:user-invalid` note (§10 SD4); ARCHITECTURE v0.8.31, whose revision note and row move the live ARCHITECTURE locators of this spec and the plan, realigned in this branch | Done in this branch |
-| 16 | `docs/specs/01-spec-core-primitives.md:3`, `:9`, `:2624` | The Status and Source Architecture lines name v0.8.31 and AM-127, whose row records that the spec cites no ARCHITECTURE line outside §12, so nothing else moves | Done in this branch |
+| 16 | `docs/specs/01-spec-core-primitives.md:3`, `:9`, `:2624` | The Status and Source Architecture lines name v0.8.31 and AM-127 (superseded on `:3` and `:9` by item 20), whose row records that the spec cites no ARCHITECTURE line outside §12, so nothing else moves | Done in this branch |
 | 17 | `docs/specs/01-spec-core-primitives.md:2170` | §7.5, the Isolation scan row: a tag that is also an event name is matched only in tag contexts (§10 SD26), through an `AM-nnn` with trigger `decision` (Miguel, 2026-12-02) | C1's first commit, because C1 adds the `./input` row; the tag-context `tagPattern` holds whether or not another bundle carries `line-input` yet (§7.5; §10 SD26; main session 2026-12-14) |
 | 18 | `docs/plans/02-plan-essential-forms.md:722-723`, `:733-734` | §10.1 adds a tenth action: decide a desktop screen-reader pass for DateInput's live region, its "Empty" replacement and segment values (R5 §6 Q7); since §10 SD39 the action names the region in DateInput's shadow root, not a moved one | Done in this branch |
 | 19 | `docs/ARCHITECTURE.md:3`, `:14`, `:1574`, `:1650`, `:1658`, `:1691` | §17.3 adds the native-control map with the Fieldset children and name clause (§10 SD28), the drift-test exception for it, bounded by the §10 SD45 allowlist, and the naming exceptions for CheckBox and the `multipleSelection` × `checkbox` ChoicePicker (§10 SD29); §16.2 names Textarea's own height-only resize (§10 SD32); ARCHITECTURE v0.8.32, whose revision note and field move the live ARCHITECTURE locators of this spec and the plan, realigned in this branch, and whose Date header reads 2026-12-02/14 | Done in this branch |
@@ -3205,7 +3211,7 @@ and PROCESS changes stay with the main session.
 | 45 | Phase 1 spec §4.2 (`docs/specs/01-spec-core-primitives.md:313`) | The `src/shared/` inventory gains `src/shared/slotted-control.ts` (C1) and `src/shared/focus-outside.ts` (C11; §10 SD15), as Phase 1 spec AM-002 recorded `src/shared/`, through an `AM-nnn` in each row's first commit | C1's first commit for `slotted-control.ts`; C11's first commit for `focus-outside.ts` |
 | 46 | `docs/PRD.md:280` | PRD §4.2 states Input's autofill detection per engine: Chromium as C1's gate finds, none in Firefox or WebKit (§6.C.1; §6.C.2 C1) | After C1's autofill-detection gate, by the main session; no component spec depends on it |
 | 47 | Phase 1 spec §4.2 (`docs/specs/01-spec-core-primitives.md:314`) | Only if the C4 component spec finds no direct import of `@internationalized/date`: the `dependencies` rule exempts a package declared only to satisfy a dependency's peer (D22; §6.C.2 C4), through an `AM-nnn` | Decided before the C4 component spec is approved, which records whether C4 imports the package; the AM lands in C4's first commit; no AM if C4 imports the package directly |
-| 48 | `docs/ARCHITECTURE.md:1189` | Only if the C3 component spec makes the `clear` part a native `<button>`: the §14.7 SearchInput row adds `button` (§6.C.2 C3), with the v0.8.x revision note and a Phase 1 spec `AM-nnn` that realigns ARCHITECTURE as AM-128 does (PROCESS §3) | C3's first commit; no change if the part is not a native `<button>` |
+| 48 | `docs/ARCHITECTURE.md:1189` | Only if the C3 component spec makes the `clear` part a native `<button>`: the §14.7 SearchInput row adds `button` (§6.C.2 C3), with the v0.8.x revision note and a Phase 1 spec `AM-nnn` that realigns ARCHITECTURE as AM-128 does (PROCESS §3) | Decided in the C3 component spec; the main session lands it before that spec is approved; no change if the part is not a native `<button>` |
 | 49 | `docs/plans/02-plan-essential-forms.md:3`, `:281` | §4.4 notes that the spec's C4 row declares `@internationalized/date` (D22; §6.P.2), because P2 folded into C4 on 2026-12-14; the Status note records it | Done in this branch |
 
 ---
