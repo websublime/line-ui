@@ -640,8 +640,12 @@ passes (`.github/workflows/checks.yml:9`, `:48-49`; R2 §6 Q11).
   for `minlength`, `[INFERENCE]` for `tooLong`).
   Probe first: the row's first commit runs this gate; if it fails, the row returns to Miguel before code.
 - The `form` attribute associates the element with a form it is not inside.
-- A native `<fieldset disabled>` ancestor disables the element: `:disabled` matches, `focus()` is refused, the value
-  leaves `FormData` and the request, and the element is barred from validation (R9 §6 Q9, §2.1, §2.7). Because the
+- A native `<fieldset disabled>` ancestor disables the element: `:disabled` matches, `data-disabled` and
+  `:state(disabled)` are set, `focus()` is refused, the value leaves `FormData` and the request, and the element is
+  barred from validation (R9 §6 Q9, §2.1, §2.7). Removing the fieldset's `disabled` makes the element `:enabled` and
+  returns its value to `FormData`, with no `disabled` attribute and no `data-disabled` on the host, which fails a layer
+  that writes the host's `disabled` from `formDisabledCallback`; a host with its own `disabled` inside a fieldset that
+  is toggled stays disabled throughout (R9 §2.5, §6 Q4; whatwg/html#8365; main session 2026-12-15). Because the
   test element delegates focus (§4.5), the check also shows that its inner input takes no focus and no typing (R9
   §2.4, P5). Playwright's `toBeDisabled()` does not see a form-associated element's state, so the tests assert those
   facts instead (R9 §3.6). C7 adds the case of a native fieldset inside `<line-fieldset>`.
@@ -1112,7 +1116,8 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
     option (b); R11 §4.1 `lc-p8-limit` (3)). The known limit: while the control is barred by a `<fieldset disabled>`,
     by `readonly` or by an author `disabled`, the host cannot tell an author message that replaced its own from its
     own, so that author message is overwritten at a host source change and lost at a release that happens while the
-    control is still barred (R11 §4.1 `lc-p8-limit`, §5 G3; §10 SD48 consequence, Miguel 2026-12-09). Until then the form
+    control is still barred (R11 §4.1 `lc-p8-limit`, §5 G3; §10 SD48 consequence, Miguel 2026-12-09) `[INFERENCE: R11
+    observed the overwrite only on a disabled host, lc-p8-limit (3), and ran no author-disabled case]`. Until then the form
     stays invalid, because the author's error also blocks submission. `validity.customError` does not depend on
     barring, and `validationMessage` returns the custom message verbatim where `willValidate` is true and `""` while
     the control is barred, in three engines (R11 §2.7).
@@ -1132,7 +1137,11 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
   - The §10 SD6 host shape: the fixture host carries a `name`, and `FormData` has no entry under it; the host matches
     `:valid` while the slotted control is `:invalid`; a spy on `ElementInternals.prototype.setFormValue` and
     `setValidity` records no call from the host (main session 2026-12-15); under §10 SD6, its `formResetCallback`
-    runs after the slotted control has reset `[INFERENCE: not probed]`.
+    runs after the slotted control has reset `[INFERENCE: not probed]`. The host's `data-invalid` and
+    `:state(invalid)` follow the slotted control's validity after each source the host observes (the control's
+    `input`, the host's `custom-validity`, the host's `value` setter, a `required` toggle on the control, and a reset),
+    and `line-validity-change` fires once per validity change for each of them and not for a script write to
+    `control.value` (ARCHITECTURE §17.2 rule C4 `:1637`; §10 SD7; main session 2026-12-15).
   - The reflection-read gate of §6.C.1 (§10 SD27).
   - Autofill detection, by this mechanism: the host reflects `data-autofill` and `:state(autofill)` from the slotted
     `<input>`'s `:autofill`. The gate runs CDP `Autofill.trigger` on the full Chromium binary through a dedicated
@@ -1173,7 +1182,10 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
     with `<line-field>` in whichever of C1 and C6 merges second. If the gate fails, the row returns to Miguel. C2 and
     C5 run the same gate (§6.C.2 C2, C5).
   - Disabled (§10 SD44), in three engines: `<line-input disabled>` makes the slotted input `:disabled`, absent from
-    `FormData` and unfocusable; the `disabled` entry's union, capture and restore run in the lifecycle gate below.
+    `FormData` and unfocusable; the host's `data-disabled` and `:state(disabled)` follow the slotted control's
+    `:disabled` for the control's own `disabled`, the host's `disabled` and an ancestor `<fieldset disabled>`
+    (ARCHITECTURE §14.8 `:1264`; main session 2026-12-15); the `disabled` entry's union, capture and restore run in the
+    lifecycle gate below.
   - Blocked submission, in three engines: after a trusted click on the submit button of a form whose untouched
     `<line-input>` holds an invalid control, the host has `:state(user-invalid)` when Field re-reads, and Field shows
     `data-error` (R2 §3.2). This check lands in whichever of C1 and C6 merges second.
@@ -1204,11 +1216,13 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
     27.2 does not, R11 §2.7), and a move of the control into a second host with its own values, disabled, with a
     `custom-validity` it keeps pending while it is disabled (§6.C.2 C1 Custom validity), inside a Field showing its
     hint, which checks capture and apply; then, as a separate step, a
-    move of a control into an enabled second host inside a `<form>` with no `custom-validity`, the control empty at its
-    default and carrying no constraint, so the `required` toggle makes it invalid, after which, with a
-    `line-validity-change` listener on the first host, a Playwright `fill` on the moved control,
-    `control.form.reset()` and `control.toggleAttribute('required')` make the first host dispatch nothing, read after
-    a task; with the disabled second host `fill` cannot run and validity never changes, so that check could not fail
+    move of a control into an enabled second host inside a `<form>` with no `custom-validity`, the control `required`
+    and empty at its default, after which, with a listener for every `line-*` event on the first host, a Playwright
+    `fill` on the moved control (valid), `control.form.reset()` (invalid again) and
+    `control.removeAttribute('required')` (valid) make the first host dispatch nothing, read after a task, so a kept
+    `input` or `change` listener, a kept `reset` listener and a kept `MutationObserver` each fail it (R11 §4.1
+    `lc-p5-ctlmove-enabled` (1), any `line-*`; main session 2026-12-15); with the disabled second host `fill` cannot
+    run and validity never changes, so that check could not fail
     (R11 §2.1, §5 G5; main session 2026-12-09); (6) the host's disconnect (`host.remove()`), read while detached
     through attributes, properties and getters and, for names, after the control is appended to `document.body`
     outside any host, because Playwright computes no name on a detached element (R11 §2.9); for an entry a machine
@@ -1567,8 +1581,9 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
   state in a task (`setTimeout(0)`) after each `invalid` it captures and after the form owner fires `reset`, through
   a `reset` listener registered without capture. For an SD6 host Field resolves that form owner through the slotted
   control its lookup finds (Disabled below), as that control's `form`, not through the host, whose form owner is
-  `null` when only the slotted control names the form; it re-resolves it on connect, on each `slotchange` and when
-  that control's `form` attribute changes, as C1 does (§10 SD6 consequence, Miguel 2026-12-09; R11 §2.5, §5 G2). The
+  `null` when only the slotted control names the form; it re-resolves it on connect, on each `slotchange`, when its
+  lookup re-runs (Moving controls below) and when that control's `form` attribute changes, as C1 does (§10 SD6
+  consequence, Miguel 2026-12-09; R11 §2.5, §5 G2). The
   SD6 host's own listener on that form runs in the capture phase, so its re-read task is queued before Field's and
   Field reads the cleared state (§6.C.2 C1; §10 SD6 consequence, main session 2026-12-09; R11 §7.2 step 2, six
   builds). A task, because
@@ -1594,6 +1609,11 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
   custom element as a `FormControl` host and reads the host itself, so a family's own light-DOM machine input, such as
   Select's hidden `<select>`, is never taken for its control (§6.F.1 Form value; main session 2026-12-09). C6 adds
   the `./field` row of `ALLOWED_TAG_REFERENCES` for these three tags (§4.2; Phase 1 spec AM-090).
+- Moving controls (main session 2026-12-15): a control that enters or leaves an SD6 host already in Field's default
+  slot fires `slotchange` only in the host's shadow root, so Field also observes each such host's child list with a
+  `MutationObserver` and, on a change, re-runs the lookup, re-resolves the form owner and re-collects the §10 SD9
+  targets `[INFERENCE: R11 ran the lookup and the form-owner reset only with the control present when Field connected,
+  §2.5, §5 G2, G14]`.
 - Labelling: Field sets `control.ariaLabelledByElements` to the slotted label and `control.ariaDescribedByElements` to
   the hint and, while the error is shown, the error. It removes the error from the list when hidden, because a hidden
   element that stays referenced is still read in Chromium and Firefox, WebKit not observed (R3 §2.3, F15; §5 item 3). Field keeps the list it set and edits that
@@ -1688,6 +1708,12 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
     `readonly` it does not, which fails a Field that reads `:read-only`, because a form-associated host always matches
     it (R3 §2.6); focus entering the control sets `data-focused`, and focus leaving it clears it (plan §2.2;
     ARCHITECTURE §9 `:506`). The `<line-input>` case lands in whichever of C1 and C6 merges second.
+  - Moving control (main session 2026-12-15), in three engines: a `<line-input>` in a Field, emptied, then given a
+    `disabled` control moved in from elsewhere, makes Field reflect `data-disabled`; toggling that control's
+    `disabled` and an ancestor `<fieldset>`'s `disabled` updates it, read after a task; after the control is enabled
+    and a user edit leaves it `:user-invalid`, Field shows `data-error`, and `control.form.reset()` clears it, read
+    after a task; once the control moves out, Field shows neither. The case lands in whichever of C1 and C6 merges
+    second.
   - Label click focus, per control: a click on Field's label focuses the focus target of each Field-compatible control
     merged so far, its role element, or for C4 the first segment in locale order (R5 §2.2) `[INFERENCE: R5 ran no delegatesFocus host]`, with no `tabindex` on C4's
     group; each later C row adds its own case in its acceptance (§6.C.1 `delegatesFocus` rule; §6.C.3 Field row).
@@ -1800,6 +1826,9 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
 - Gate (before approval): the family does not pass its form `name` to the machine, so the radios group by the machine
   `id` (§6.F.1 Form value); two groups with the same `name` in two forms stay independent, in three engines (HTML radio
   group rule; R6 §2.3 reports only the upstream renderer's document-unique `name`).
+- Gate, in three engines: with the family inside a consumer shadow root, arrow keys move and check within the group
+  and Zag's item queries find the items, which fails a family that omits `getRootNode`, because Zag then scopes to
+  `document` (`@zag-js/core` 1.49.0 `dist/scope.mjs:4`; §6.F.2; main session 2026-12-15).
 - Gate (§10 SD37), after start and after interaction, in three engines: no inline style and no `dir` the author did not
   write on the host or any part; an author `id` and an author `dir="auto"` unchanged; toggling `<html dir>` after start
   flips the arrow keys.
@@ -1823,7 +1852,7 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
 - Zag 1.49.0 sets no `role="switch"`, so the switch is announced as a checkbox (R1 §2.3, probe P7). The hidden input
   carries `role="switch"`, which ARIA in HTML lists among the roles allowed on `input type=checkbox` `[INFERENCE: no
   note checked it]` (R1 §7 Q6). Gate: the role is `switch` in the Chromium CDP tree and in Playwright's role computation
-  in three engines, which outside Chromium reads only the `role` attribute (R3 §2.4, `:106`).
+  in three engines; Playwright reads only the `role` attribute in every engine (R3 §2.4, `:106`).
 - Gate: the reflection-read gate of §6.C.1 (§10 SD27).
 - Gate (before approval): the focus-visible override of §6.C.1 (§10 SD34).
 
@@ -1944,8 +1973,12 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
 - Gates: the item shape passes R1 probe P11 (roving focus and value with slotted items, scope on the host's tree) in
   four builds before approval, with RTL arrow keys in the family shape; the `line-change` detail shape (`string` or
   `string[]` in single mode) is the spec's, consistent with the G8 adapter (R10 §6 Q11).
+- Gate, in three engines: with the family inside a consumer shadow root, arrow keys move focus and toggle items within
+  the group, which fails a family that omits `getRootNode`, because Zag then scopes to `document` (`@zag-js/core`
+  1.49.0 `dist/scope.mjs:4`; §6.F.2; main session 2026-12-15).
 - Gate: WebKit restores the group with zero and with one selected value, each state as a `FormData` (§6.F.1 Restore;
-  R2 §2.4 `[INFERENCE]`).
+  WebKit `5b391e6` `FormAssociatedCustomElement.cpp:236-303`, `FormController.cpp:351-353`, read from source; R2 §2.4
+  infers the opposite for a one-item list).
 - Gate (§10 SD37), after start and after interaction, in three engines: no inline style and no `dir` the author did not
   write on the host or any part; an author `id` and an author `dir="auto"` unchanged; toggling `<html dir>` after start
   flips the arrow keys.
@@ -2031,10 +2064,17 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
 **C15 Editable** (Pre-built, `@zag-js/editable` 1.49.0; ARCHITECTURE §13.6 `:661-666`)
 
 - Internal parts; preview and edit states; Escape reverts; Enter commits the edit and submits no form (§10 SD5).
+- Gate, in three engines: Enter in edit mode, inside a `<form>` with a submit button, commits the edit and submits no
+  form (§10 SD5).
 - Form: `FormControl`; the committed value is the form value.
 - Anchor (main session 2026-12-15): the preview while not editing, because Zag hides the input then
   (`editable.connect.mjs:103`) and gives the preview `tabIndex` 0 (`:175`), and the input while editing; the
   component sets validity again whenever the edit state toggles (§6.F.1 Validity) `[INFERENCE: read from source]`.
+  Zag's default `activationMode: "focus"` (`editable.machine.mjs:9`) turns focus on the preview into `EDIT` and moves
+  focus to the input a frame later (`editable.connect.mjs:184-190`; `editable.machine.mjs:160-161`). C15 keeps the
+  activation mode, and the §6.C.3 blocked-submission check reads at a fixed point instead: a `focus` listener on the
+  preview records that the blocked submission focused it, and after the next animation frame the input holds focus
+  in edit state (main session 2026-12-15).
 - Preview: C15 drops the `children` key from the preview props and renders `valueText` as a Lit text binding, because
   Zag sets `children: valueText` (`editable.connect.mjs:29`, `:173`), which `spreadProps` writes as `innerHTML`
   (§6.C.1 Zag `children` props) `[INFERENCE: read from source]`.
@@ -2059,22 +2099,27 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
 
 #### 6.C.3 Obligations of every C row
 
+Per-row gate detail is completed and made failable in each component spec (§6.C.3 row 1), against these obligations
+(Miguel 2026-12-15).
+
 | Obligation | Source |
 |---|---|
 | Component spec APPROVED before code, with the Agent contract section filled and a `Pinned sources` row naming the PRD and ARCHITECTURE versions it cites (v0.8.40 and v0.8.32 when this spec is approved) and this spec through its last AM | PRD §8.1–§8.3; PROCESS §3; plan §7.1 |
 | Pass the PRD §5.2 8-point checklist; keyboard in the Playwright Browser tier | PRD §5.2; Phase 1 spec §10 SD99 |
-| Prove plan §2.3 in the Browser tier in three engines, for the constraints and behaviours the component declares: the value in `FormData` and the request, the default with no interaction and no entry beside the host's (a hidden machine input adds none, §6.C.1), the §10 SD2 value model (while the control is not dirty an attribute change moves the value, after a user edit it does not, and a reset returns to the attribute), reset, constraint validation for its declared constraints, with `required` (`valueMissing`) wherever the native counterpart honours it (each C block names a control with no such counterpart, such as Slider and Toggle Group, and the component spec confirms), `custom-validity`, the `form` attribute, disabled from the host's own `disabled` and from a native fieldset, restore (C2 asserts none, §6.C.2 C2), and implicit submission for the §10 SD5 controls only. The SD3 message gate, the IME method probe and the `maxlength` item stay F1's (§6.F.1). For C1, C2 and C5, the same through the slotted control before and after upgrade, with rule C4 `custom-validity` and the host's own `disabled` after upgrade only; before upgrade the slotted control's native validity and its own `disabled` stand for them | plan §2.3, §7.1; §6.F.1 Value and default, Form value, Disabled; §6.D.2; §10 SD2, SD44, SD46 |
-| Each machine-backed form-control row forces a fallback flip, as F3 does (R1 probe P6): the value, reset, `disabled` and validity keep working through the fallback template; a blocked submission focuses the fallback's anchor; the new role element carries the name of its `<label for>` outside a Field and, inside `<line-field>`, Field's name and description (the Field case in whichever of the row and C6 merges second); the names through Playwright role and name, the description through the Chromium CDP tree and elsewhere a getter read-back (§7.6); in three engines | §6.C.1 Fallback; §6.F.1 Field hooks, Independence from the machine; §6.F.3; R11 §2.4; the Phase 1 precedent (`button.test.ts:459`, `chip.test.ts:408`); main session 2026-12-15 |
+| Prove plan §2.3 in the Browser tier in three engines, for the constraints and behaviours the component declares: the value in `FormData` and the request, the default with no interaction and no entry beside the host's (a hidden machine input adds none, §6.C.1), the §10 SD2 value model (while the control is not dirty an attribute change moves the value, after a user edit it does not, and a reset returns to the attribute), reset, constraint validation for its declared constraints (`checkValidity()`, `reportValidity()`, `:invalid` and `:valid`), with `required` (`valueMissing`) wherever the native counterpart honours it (each C block names a control with no such counterpart, such as Slider and Toggle Group, and the component spec confirms), `custom-validity`, the `form` attribute, disabled from the host's own `disabled` and from a native fieldset, restore (C2 asserts none, §6.C.2 C2), and implicit submission for the §10 SD5 controls only. The SD3 message gate, the IME method probe and the `maxlength` item stay F1's (§6.F.1). For C1, C2 and C5, the same through the slotted control before and after upgrade, with rule C4 `custom-validity` and the host's own `disabled` after upgrade only; before upgrade the slotted control's native validity and its own `disabled` stand for them | plan §2.3, §7.1; §6.F.1 Value and default, Form value, Disabled; §6.D.2; §10 SD2, SD44, SD46 |
+| Each `FormControl` row forces a fallback flip, as F3 does (R1 probe P6): the value, reset, `disabled` and validity keep working through the fallback template; a blocked submission focuses the fallback's anchor; the new role element carries the name of its `<label for>` outside a Field and, inside `<line-field>`, Field's name and description (the Field case in whichever of the row and C6 merges second); the names through Playwright role and name, the description through the Chromium CDP tree and elsewhere a getter read-back (§7.6); in three engines. In C1, C2 and C5 the author's control stays the role element through fallback, and C2's `type` restore is its lifecycle gate's (§6.C.2 C2) | §6.C.1 Fallback; §6.F.1 Field hooks, Independence from the machine; §6.F.3; R11 §2.4; the Phase 1 precedent (`button.test.ts:459`, `chip.test.ts:408`); main session 2026-12-15 |
 | Each `FormControl` row, and C1, C2 and C5 under §10 SD6 and SD46: outside a Field, `<label for>` with the host's `id` and a wrapping `<label>` name the role element and axe does not flag it, in three engines (§10 SD43), the name read at mount and again after keyboard focus and then a value change re-spread the role element's props; for a wrapping label only the name assertion can fail (R3 §2.4, F6); a light-DOM family proves the path its component spec states | §10 SD43; R3 §2.2 (F5, F13), §2.3, §2.4 (the axe `label` rule); `@zag-js/vanilla` 1.49.0 `spread-props.mjs:95-99` |
 | Each `FormControl` row, on the part that carries the role for a light-DOM family: a host `aria-label` names its role element (Playwright role and name, three engines); a host `aria-description` describes it (the Chromium CDP tree); a host `aria-label` set after the first render, read after `await host.updateComplete`, outranks a `<label for>`, and removing it gives the label back; each read at mount and again after keyboard focus and then a value change re-spread the role element's props | ARCHITECTURE §17.2 rule C5 `:1638`; §6.F.1 Field hooks; R11 §2.2, §5 G1; R3 §2.3; `spread-props.mjs:95-99`; the Phase 1 precedent (`button.test.ts`, `chip.test.ts`); main session 2026-12-15 |
+| Each row with a Zag label part (§6.C.1 Role element and labelling): outside a Field and with no host `aria-label`, its own label part names the role element (Playwright role and name, three engines), read at mount and again after keyboard focus and then a value change re-spread the role element's props | §6.C.1 Role element and labelling; D12; R3 §2.3, §7 Q2; `spread-props.mjs:95-99`; main session 2026-12-15 |
 | Each `FormControl` row: a blocked submission focuses the anchor its §6.C.2 block names, in every state the row has (C15: preview and edit), and the host then matches `:state(user-invalid)`, in three engines | §6.F.1 Validity; §10 SD4; R2 §2.1 (anchor table); main session 2026-12-15 |
-| Each Field-compatible row, a row whose control has validity (so not C7, §10 SD29), in whichever of it and C6 merges second (C6's gates cover the native controls and the F1 test element): inside `<line-field>`, its role element carries Field's name (Playwright role and name) and description (the Chromium CDP tree; elsewhere a getter read-back, §7.6), read at mount and again after keyboard focus and then a value change re-spread the role element's props; a click on Field's label focuses its focus target; Field reflects `data-required`, `data-disabled` (its own and from an ancestor `<fieldset disabled>`), `data-filled`, `data-readonly` where the control supports `readonly`, and `data-focused` while focus is in the control; Field shows `data-error` after a blocked submission and clears it after a reset, read after a task; in three engines | §6.C.2 C6; §6.F.1 Field hooks; §6.C.1 `delegatesFocus` rule; R3 §2.3, §2.6; `spread-props.mjs:95-99`; plan §2.2; ARCHITECTURE §9 `:506`; main session 2026-12-15 |
-| Each value-bearing row: a user edit fires `line-input` and its commit `line-change`, each with a typed `detail.value`; a property write, an attribute write and a reset fire neither; no unprefixed `input` or `change` the component dispatches reaches a listener on the host or `document`, in three engines | §6.F.1 Events; ARCHITECTURE §17.2 rules C3 (`:1636`) and C9 (`:1642`); main session 2026-12-15 |
+| Each Field-compatible row, a row whose control has validity (so not C7, §10 SD29), in whichever of it and C6 merges second (C6's gates cover the native controls and the F1 test element): inside `<line-field>`, its role element carries Field's name (Playwright role and name) and description (the Chromium CDP tree; elsewhere a getter read-back, §7.6), read at mount and again after keyboard focus and then a value change re-spread the role element's props; a click on Field's label focuses its focus target; Field reflects `data-required`, `data-disabled` (its own and from an ancestor `<fieldset disabled>`), `data-filled`, `data-readonly` where the control supports `readonly`, and `data-focused` while focus is in the control; Field shows `data-error` after a blocked submission and clears it after a reset, read after a task; a `user-invalid` control made valid by a `custom-validity` or constraint-attribute change with no user event clears Field's `data-error` on its `line-validity-change` alone; in three engines | §6.C.2 C6; §6.F.1 Field hooks, Events; §6.C.1 `delegatesFocus` rule; R3 §2.3, §2.6; `spread-props.mjs:95-99`; plan §2.2; ARCHITECTURE §9 `:506`, `:511`; main session 2026-12-15 |
+| Each value-bearing row: a user edit fires `line-input` and its commit `line-change`, each with a typed `detail.value`; a property write, an attribute write and a reset fire neither; no unprefixed `input` or `change` the component dispatches reaches a listener on the host or `document`; when `custom-validity` or a declared constraint attribute changes with no user event, the host fires `line-validity-change` with `detail.valid` and `detail.message`; in three engines | §6.F.1 Events; §10 SD7; plan §2.2; ARCHITECTURE §9 `:511`, §17.2 rules C3 (`:1636`) and C9 (`:1642`); main session 2026-12-15 |
 | Each interactive row: the host carries `data-focus-visible` after keyboard focus on its focus target and not after a mouse click on it, in three engines; C8–C11 do so under their §10 SD34 override | ARCHITECTURE §14.9 `:1296`; §6.C.1 Focus visibility; main session 2026-12-15 |
 | Each row that declares `valueMissing`: while `required`, its role element, or each segment or item its component spec names, reports `required: true` in the Chromium CDP tree, through a native `required` or an `aria-required` its role allows, as C4's segments do | §6.C.2 C4 (R5 §2.2, §3.8); WAI-ARIA `aria-required`; main session 2026-12-15 |
 | Each row proves, in three engines, the RTL and touch behaviour that §6.C.1 *RTL, touch and pointer* requires of it, for whatever the notes' probes do not cover, before its claim holds | §6.C.1 RTL, touch and pointer; R1 §2.11, §2.12; main session 2026-12-15 |
 | Each machine row: with no consumer string attribute set, no fixed English string of its machine, one not drawn from locale data (D7), reaches the role elements in the Chromium CDP tree or any live-region text | MANIFESTO Out of Scope `:66`; §6.C.1 Internal parts; §10 SD10, SD38, SD40, SD42; main session 2026-12-15 |
-| Each machine row: its controller starts with `start: 'first-update'`, asserted in the unit tier on the options the component passes; on the host's first `updateComplete`, every part carries its final `id` and `role`, in three engines | §6.F.2 Contract; R1 §2.2; main session 2026-12-15 |
+| Each machine row: its controller starts with `start: 'first-update'`, and its props pass `id` and `getRootNode` returning its scope root, asserted in the unit tier on the options and props the component passes; on the host's first `updateComplete`, every part carries its final `id` and `role`, in three engines | §6.F.2 Contract; R1 §2.2; `@zag-js/core` 1.49.0 `dist/scope.mjs:4`; main session 2026-12-15 |
+| Each light-DOM family (C9, C11, C12): two instances with no author ids in one document each drive only their own parts: keyboard and click on the second change only its own value and focus; its `aria-controls` and `aria-activedescendant` (C11) or its roving `tabindex` (C9, C12) point at its own parts; every generated id appears once in the root; in three engines | §6.F.2 Contract (an `id` unique in the root); `@zag-js/core` 1.49.0 `dist/scope.mjs:8`; `select.dom.mjs:2-4`; `toggle-group.dom.mjs:4-5`; main session 2026-12-15 |
 | Each single-line control: its frame's default block size, padding and font size equal Button's defaults in computed style, in three engines | §10 SD11; §6.C.1 Size; main session 2026-12-15 |
 | A descriptor or doc states an agent-facing claim about layout, sizing or behaviour only after a three-engine probe | plan §5.3 (lesson 2) |
 | Stories titled `Components/Forms — Essential/<Name>`, autodocs from the shipped manifest, and committed Chromium baselines for every story | plan §2.5; component spec template; Phase 1 spec §10 SD98 |
@@ -2155,7 +2200,7 @@ infra-supervisor edits. Every G row goes through security review, because agent 
 
 #### 6.G.3 G3 — Live write-back and value adapters (D24)
 
-- The descriptor binding map gains a live-event member: `line-input` for a value-bearing component. The surface writes
+- The descriptor binding map gains a live-event member: `line-input` for a value-bearing component that emits it. The member is absent for Button, IconButton and Chip, whose press is the commit and which fire no `line-input` (`packages/line-genui/src/catalog/descriptors/button.ts:40`, `icon-button.ts:40`, `chip.ts:28`; `packages/line-components/src/button/button.ts:199`, `chip/chip.ts:167`), so the drift test passes them. The surface writes
   the value back through the node's `WritableBinding` on the live event and on the rule C9 commit event; rule C9 is unchanged
   (ARCHITECTURE §17.3 `:1651`; R6 §2.1, §4 item 4).
 - A literal value is a read-only binding, and the surface writes nothing back for it (R6 §2.1).
@@ -2288,7 +2333,7 @@ infra-supervisor edits. Every G row goes through security review, because agent 
   `:1705`; Phase 1 spec `:2254`; `packages/line-genui/src/a2ui/projection.ts:167`); G8 applies the same rule to its
   types.
 - Acceptance, on both protocol versions in three engines: each type renders in a Field, a bound Text updates on each keystroke, a bound
-  value writes back on `line-input` where the target emits it, and on `line-change`, through the row's adapter for TextField and CheckBox (for
+  value writes back on `line-input` where the descriptor names it (§6.G.3), and on `line-change`, through the row's adapter for TextField and CheckBox (for
   `obscured`, as the C2 security review decides; §10 SD20, SD45), a
   failing check sets the control invalid and fills the Field error slot, and the surface axe test passes.
 - Acceptance, in three engines: a `label` and a check message that contain markup, such as
@@ -2361,7 +2406,7 @@ infra-supervisor edits. Every G row goes through security review, because agent 
     option, and create no element (§6.G.7 Agent text);
   - each row of the two matrices above, Slider with and without `steps`, and TextField `longText` and `number` render
     their target in a Field;
-  - a bound value writes back on `line-input` where the target emits it, and on `line-change`, through the row's
+  - a bound value writes back on `line-input` where the descriptor names it (§6.G.3), and on `line-change`, through the row's
     adapter;
   - a DateTimeInput with `enableDate` and `enableTime` both `true`, bound to `2026-03-01T14:30:00Z`, and to
     `2026-03-01T14:30:00+02:00`, has the value `2026-03-01T14:30` (segments 2026, 03, 01, 14, 30), and
@@ -2769,7 +2814,7 @@ builds, as the gate stood at `6d9e1f5` (R11 §2.1); steps added later are marked
 | `ariaDescription` (C1, C2, C5) | `ariaDescription` | the host's `aria-description` (rule C5) | an author `aria-description` on the control wins; the host never writes over it; Field's described-by list wins over it in the description, as natively | the `aria-description` attribute, its value or its absence | observed: the host stops and drops the capture; it resumes when the host's `aria-description` next changes or on the next adoption |
 | Described-by list (C1, C2, C5) | `ariaDescribedByElements`; the setter leaves `aria-describedby=""` | Field's forwarded hint, and its error while shown | Field's references replace an author `aria-describedby`, as on a native control (ARCHITECTURE §9 `:513`) | the `aria-describedby` attribute, its value or its absence, captured at adoption and at each resume; restored when Field stops forwarding (Field writes `null`, §6.C.2 C6), on release and on disconnect, an empty capture with `removeAttribute` and then `setAttribute('aria-describedby', '')`, because WebKit keeps this list too after a bare `setAttribute` (R11 §2.7) | an attribute write, or a reflection write that leaves only the marker, which every engine records (R11 §2.7; §4.1 `lc-p3-names-refl`): the host stops and drops the capture; it resumes, re-capturing, when Field's forwarded list next changes or on the next adoption; a list set only through reflection cannot be captured or restored (§10 SD27) |
 | `disabled` (C1, C2, C5) | the `disabled` property | the host's `disabled` (§10 SD44) | a union: the host sets `true` while it is disabled and never clears an author `disabled` | the prior `disabled` property | observed: the host stops and drops the capture; it resumes when the host's `disabled` next changes or on the next adoption |
-| Custom validity (C1, C2, C5) | `setCustomValidity()` | the host's `custom-validity` (rule C4, after upgrade only) | an author's custom error wins, as an author `aria-label` does: the host writes its non-empty message only while the control has no author custom error; an empty host value is no override, and the entry returns to its capture (§10 SD48 consequence, Miguel 2026-12-09) | only whether the author had a custom error: `validity.customError`, read at adoption before the `disabled` entry applies, and again at each resume; release and disconnect call `setCustomValidity('')` only if the host's last write was non-empty and is still the control's custom error; on release, on disconnect and when the host's `disabled` is removed, the `disabled` entry is restored first and custom validity is compared and restored after it, also when one host update carries both a `disabled` change and a `custom-validity` change (§10 SD48 consequences, Miguel and main session 2026-12-09; R11 §5 G4, §7.4 G19); while the host's own `disabled` entry is applied, whatever else also bars the control, the host writes no custom validity and keeps the latest source value as pending, and when it removes its `disabled` it restores that entry, compares, and applies the pending value only if no author error is present (§10 SD48 consequence, Miguel 2026-12-09, option (b)) | not observable as an event: before each write and at release the host compares `validationMessage` with its last non-empty write where `willValidate` is true, and `validity.customError` with whether its last write was non-empty where it is false, because a barred (disabled, fieldset-disabled or `readonly`) control's `validationMessage` is `""`, while `validity.customError` does not depend on barring and `validationMessage` is the message verbatim where `willValidate` is true (HTML; R11 §2.7); a custom error its last write did not cause is the author's, and the host does not write; it resumes, re-capturing, at the next source change at which no author error is present. Known limit (§10 SD48 consequence, Miguel 2026-12-09; R11 §4.1 `lc-p8-limit`, §5 G3): while a `<fieldset disabled>`, `readonly` or an author `disabled` bars the control, an author message that replaced the host's is overwritten at a host source change and lost at a release while still barred; until then the form stays invalid |
+| Custom validity (C1, C2, C5) | `setCustomValidity()` | the host's `custom-validity` (rule C4, after upgrade only) | an author's custom error wins, as an author `aria-label` does: the host writes its non-empty message only while the control has no author custom error; an empty host value is no override, and the entry returns to its capture (§10 SD48 consequence, Miguel 2026-12-09) | only whether the author had a custom error: `validity.customError`, read at adoption before the `disabled` entry applies, and again at each resume; release and disconnect call `setCustomValidity('')` only if the host's last write was non-empty and is still the control's custom error; on release, on disconnect and when the host's `disabled` is removed, the `disabled` entry is restored first and custom validity is compared and restored after it, also when one host update carries both a `disabled` change and a `custom-validity` change (§10 SD48 consequences, Miguel and main session 2026-12-09; R11 §5 G4, §7.4 G19); while the host's own `disabled` entry is applied, whatever else also bars the control, the host writes no custom validity and keeps the latest source value as pending, and when it removes its `disabled` it restores that entry, compares, and applies the pending value only if no author error is present (§10 SD48 consequence, Miguel 2026-12-09, option (b)) | not observable as an event: before each write and at release the host compares `validationMessage` with its last non-empty write where `willValidate` is true, and `validity.customError` with whether its last write was non-empty where it is false, because a barred (disabled, fieldset-disabled or `readonly`) control's `validationMessage` is `""`, while `validity.customError` does not depend on barring and `validationMessage` is the message verbatim where `willValidate` is true (HTML; R11 §2.7); a custom error its last write did not cause is the author's, and the host does not write; it resumes, re-capturing, at the next source change at which no author error is present. Known limit (§10 SD48 consequence, Miguel 2026-12-09; R11 §4.1 `lc-p8-limit`, §5 G3): while a `<fieldset disabled>`, `readonly` or an author `disabled` bars the control, an author message that replaced the host's is overwritten at a host source change and lost at a release while still barred; until then the form stays invalid `[INFERENCE: R11 observed the overwrite only on a disabled host, lc-p8-limit (3), and ran no author-disabled case]` |
 | `type` (C2) | `type` | the toggle (§10 SD46) | the toggle's to write: `password` when hidden, `text` when visible | the `type` attribute, the author's `password`; restored on release, on disconnect and on fallback. `submit`, `pagehide` and reset also return the toggle to hidden; they are not lifecycle (§10 SD46) | observed: the host stops writing `type` and drops the capture `[INFERENCE: unprobed]`; it resumes on the next toggle press or on the next adoption |
 | `style.height` (C5) | inline `style.height` | Textarea's own resize, while `auto-resize` is set (§10 SD32); every recompute, whatever its trigger, is deferred to the next animation frame and coalesced, and no write lands after release or disconnect (§10 SD32 consequences, main session 2026-12-09; R11 §5 G6, §7.4 G20, G21) | the host's while `auto-resize` is set | the inline `style.height`, its value or its absence, captured at adoption and at each resume; release leaves the inline declarations an engine wrote, such as WebKit's drag margins, and an empty `style` attribute (R11 §2.6, §5 G9) | an inline height the host did not write, a user's drag of the native resizer included, is an author change: the host stops and drops the capture; a `ResizeObserver` callback in which the inline `width`, or an inline `height` the host did not write, differs from the value seen at the previous callback is part of that author change, not a source change (R11 §5 G7), and a height-only callback with no such difference is no source change either (R11 §5 G8); the height stands until the next change of the control's content or of its layout width (a container or viewport change with no accompanying inline write the host did not make), or the next adoption, when the host resumes, re-capturing; after a diagonal drag each engine has written an inline px `width`, so only a content change or the next adoption resumes it; native `resize` stays on both axes (§10 SD48 consequences, Miguel 2026-12-09; R11 §2.6) |
 
@@ -2822,9 +2867,9 @@ wording (`docs/PRD.md:980-989`), and the plan's additions are in *italics*.
   - Tasks: C1–C15.
   - Check: the "Unit tier" and "Browser tier" steps of `.github/workflows/checks.yml` pass for every Phase 2 test file.
 - [ ] Field correctly detects child state via events, validity, and explicit props
-  - Tasks: C1, C2, C6, C7, F1.
-  - Check: the C6 Browser-tier tests, and C1's and C2's where each merges second, prove the three state sources of ARCHITECTURE §9, with `data-readonly` and `data-focused` (§6.C.2 C6), around a native `<input>`, a
-    native `<select>`, a form-associated line control, `<line-input>` and `<line-password-input>` (§6.C.2 C1, C2), and the disabled tracking of
+  - Tasks: C1, C2, C5, C6, C7, F1, and each Field-compatible row through its §6.C.3 Field case.
+  - Check: the C6 Browser-tier tests, and C1's, C2's and C5's where each merges second, prove the three state sources of ARCHITECTURE §9, with `data-readonly` and `data-focused` (§6.C.2 C6), around a native `<input>`, a
+    native `<select>`, a form-associated line control, `<line-input>`, `<line-password-input>` and `<line-textarea>` (§6.C.2 C1, C2, C5), each Field-compatible row's §6.C.3 Field case, and the disabled tracking of
     §10 SD9, with C7's SD9 gate for an element that matches neither `:disabled` nor `:enabled`, in three engines.
 - [ ] formAssociated components participate in native `<form>` submit, reset, and validation
   - Tasks: F1, C3, C4, C8–C15, and C1, C2 and C5 through the slotted control.
@@ -3264,7 +3309,7 @@ and PROCESS changes stay with the main session.
 | 31 | `docs/ARCHITECTURE.md:14`, `:1271`, `:1282`; `docs/specs/01-spec-core-primitives.md:2625` | §14.8: the `valid` row's cells read "not reflected (Phase 2 spec §6.F.1)" and the note says only the invalid state is reflected, because the `FormControl` layer and Phase 1 Button reflect only `invalid` (rule C4 `:1637`; `button.ts:344`); Phase 2 adds no `data-valid`; the v0.8.32 revision note and AM-128 extended in place | Done in this branch |
 | 32 | Phase 1 spec §6.G.3 and the prop rule (`docs/specs/01-spec-core-primitives.md:1338`, `:1404`), §10 SD47, SD48 (`:2430-2431`); `packages/line-genui/src/catalog/tools.ts:91`, `:161` | The frontend-tool walker gains `string[]` and `number[]` literal kinds (ARCHITECTURE §17.2 rule C1 `:1634` lists both), through an `AM-nnn` with trigger `decision`; today `literalType` throws for any other common type | The first commit of the first row that ships an array prop (C12, or an earlier one) |
 | 33 | `docs/plans/02-plan-essential-forms.md:3`, `:33-35`, `:74`, `:75`, `:78`, `:93-94`, `:121-126`, `:135`, `:237`, `:289-291`, `:352`, `:363-366`, `:548-549`, `:553`, `:611`, `:614-615`, `:635`, `:636`, `:642`, `:661`, `:744` | §2.1: PasswordInput's form participation is the author's slotted `<input type="password">`, with a host form-associated for its callbacks only (§10 SD46), and the Input and Textarea rows say the same of their hosts (§10 SD6); §1 fact 1 and §4.0 count ten form participants through `ElementInternals`, with PasswordInput beside Input and Textarea as slotted controls; §2.3 and §7.1: Input, Textarea and PasswordInput prove the contract through the slotted control, and §2.3 and §7.1 put PasswordInput's no-restore clause with that criterion; §2.4 names the `<input type="password">` TextField creates for `<line-password-input>`; §4.5 and §7.3: the forms guide covers PasswordInput's slotted control; §5.3: a claim scoped to macOS WebKit holds on a recorded macOS run (§10 SD41; §7.6); §7.1: "Every story of every Phase 2 component" has a baseline; O1's Resolution, §2.1, §5.6, the D1 row, the §6 intro and diagram and the §11 O1 row name SearchInput as the validating set's text control (§10 SD47); the Status note | Done in this branch |
-| 34 | `docs/ARCHITECTURE.md:14`, `:411`, `:419`, `:428`, `:442`, `:513`, `:522`, `:645`, `:769`, `:812`, `:855`, `:1188`, `:1189`, `:1282`, `:1318`, `:1345`, `:1367`, `:1373`, `:1383`, `:1435`, `:1550`, `:1588`, `:1593`, `:1637`, `:1638`, `:1650`, `:1680`; `docs/specs/01-spec-core-primitives.md:2625` | PasswordInput's control is the author's `<input type="password">`, slotted in light DOM (§10 SD46): §7 form participation and native validation, §8 tier, §9 role element, §13.3 entry, §14.4 `reset.input.css` heading and password-reveal comment (the reveal rules marked as serving no Phase 2 component) and, since round 47, `reset.button.css` heading, §14.7 mapping (PasswordInput joins the SplitButton row, `common` and `button`), §14.8 `:invalid` note, §14.9 `delegatesFocus`, §14.10 consumer styling, §15.1 tables, §16.2 password managers (`:1550`) and the §16.3 summary (`:1588`, `:1593`), with no saved form state only while hidden, because the reveal returns to `password` on submit, `pagehide` and reset, and release, disconnect and fallback restore the captured `password` (§6.C.2 C2; §10 SD48), §15.3 autofill, §17.2 rules C4 and C5, §17.3 native-control map, with its fixed-attributes member (§10 SD45), and TextField row; §8 also names SearchInput as the validating set's text control (§10 SD47); the v0.8.32 revision note and AM-128 extended in place | Done in this branch |
+| 34 | `docs/ARCHITECTURE.md:14`, `:411`, `:419`, `:428`, `:442`, `:513`, `:522`, `:645`, `:769`, `:812`, `:855`, `:1188`, `:1189`, `:1282`, `:1318`, `:1345`, `:1367`, `:1373`, `:1383`, `:1435`, `:1550`, `:1588`, `:1593`, `:1637`, `:1638`, `:1650`, `:1680`; `docs/specs/01-spec-core-primitives.md:2625` | PasswordInput's control is the author's `<input type="password">`, slotted in light DOM (§10 SD46): §7 form participation and native validation, §8 tier, §9 role element, §13.3 entry, §14.4 `reset.input.css` heading and password-reveal comment (the reveal rules marked as serving no Phase 2 component) and, since round 47, `reset.button.css` heading, both headings completed from the §14.7 mapping in round 50, §14.7 mapping (PasswordInput joins the SplitButton row, `common` and `button`), §14.8 `:invalid` note, §14.9 `delegatesFocus`, §14.10 consumer styling, §15.1 tables, §16.2 password managers (`:1550`) and the §16.3 summary (`:1588`, `:1593`), with no saved form state only while hidden, because the reveal returns to `password` on submit, `pagehide` and reset, and release, disconnect and fallback restore the captured `password` (§6.C.2 C2; §10 SD48), §15.3 autofill, §17.2 rules C4 and C5, §17.3 native-control map, with its fixed-attributes member (§10 SD45), and TextField row; §8 also names SearchInput as the validating set's text control (§10 SD47); the v0.8.32 revision note and AM-128 extended in place | Done in this branch |
 | 35 | `docs/PRD.md:176`, `:281`; `docs/MANIFESTO.md:53` | Optional alignment: PRD §1.7 and MANIFESTO Law 8 name PasswordInput beside Input and Textarea as a slotted native control that works without JavaScript, and PRD §4.2 names its author `<input type="password">` (§10 SD46). Law 8's "where the underlying native element supports it" already covers it, as for D1 | The next PRD revision |
 | 36 | `docs/ARCHITECTURE.md:3`, `:14`, `:1713`; `docs/specs/01-spec-core-primitives.md:2625` | §17.4: "no other code mutates its DOM" becomes "no other code mutates its DOM except the documented Law 5 writes of the components it renders (Phase 2 spec §7.7)", because C1, C2 and C5 write their host-write table entries (§7.7.1) and family hosts write hooks on surface-created elements; the v0.8.32 revision note, its Date header (2026-12-02/15) and AM-128 extended in place | Done in this branch |
 | 37 | `docs/plans/01-tasks-core-primitives.md:149` | Ledger row Z34 reads "notes R1–R11 (R11 written under this row, Miguel 2026-12-09)", because the spec now cites R11 (`docs/research/02-research-host-write-lifecycle.md`) | Done in this branch |
