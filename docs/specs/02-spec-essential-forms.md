@@ -689,7 +689,8 @@ passes (`.github/workflows/checks.yml:9`, `:48-49`; R2 §6 Q11).
   `host.ariaLabelledByElements = []` after a forwarded list gives the label's name back (Playwright role and name,
   three engines), and `host.ariaDescribedByElements = []` after a forwarded list leaves the role element's
   `ariaDescribedByElements` getter, read through the open shadow root, with no element, in Firefox on a second page
-  until P4 (§7.6) (R11 §5 G13; main session 2026-12-15).
+  until P4 (§7.6) (R11 §5 G13; main session 2026-12-15) `[INFERENCE: unprobed; added after R11, which ran null writes
+  only (R11 §3.2, §5 G13)]`.
 - The label writer on a slotted native `<input>`, the C1 case, in three engines (§10 SD48). The host sits outside any
   Field, with no `<label>`, so `aria-label` decides the input's name; each value is read as the attribute and through
   Playwright's role and name: (1) the input carries no `aria-label` and no `aria-description`; the host adopts it with
@@ -1204,7 +1205,8 @@ before it is APPROVED. Gates marked "before approval" block the spec; the others
     leaves Field, and when a `slotchange` empties Field's `label` and `hint` slots (`label.remove()`, `hint.remove()`),
     each of which makes Field write `null` (§6.C.2 C6), and a direct `host.ariaLabelledByElements = []` and
     `host.ariaDescribedByElements = []`, which count as no forwarding, so both lists return to their capture and the
-    control's labels name it (§6.F.1 Field hooks; R11 §5 G13); (3) an author change while adopted (an attribute
+    control's labels name it (§6.F.1 Field hooks; R11 §5 G13) `[INFERENCE: unprobed; added after R11, which ran null
+    writes only (R11 §3.2, §5 G13)]`; (3) an author change while adopted (an attribute
     write; for the two lists also a reflection write), after which the author's value stands, and then a change of
     the entry's host source (a new host value, a new Field list, a toggle press), after which the host re-captures and
     applies its own by the entry's precedence. For `ariaLabel` and `ariaDescription` the phase runs a set and a
@@ -2172,8 +2174,12 @@ infra-supervisor edits. Every G row goes through security review, because agent 
      25 (R6 §2.6).
   5. The exact-pin assertion (`packages/line-genui/__tests__/a2ui-session.test.ts:54-58`) reads 0.16.1.
 - The nested `openUrl` test of class 3 asserts the 0.16.0 rejection instead (R6 §2.6 class 3).
-- Acceptance: `bun test packages/line-genui` passes with 0.16.1; the surface bundle growth is recorded (R6 §2.6, §3 P8,
-  +8,000 B gzipped, measured with `Bun.build` and `zlib` level 9, not the repo build or GNU gzip).
+- Acceptance: `bun test packages/line-genui` passes with 0.16.1; the row re-runs R6 P8's measurement (`Bun.build` and
+  `zlib` level 9, not the repo build or GNU gzip) on its merge commit and records the deltas beside R6's +8,000 B
+  gzipped (R6 §2.6, §3 P8).
+- Acceptance, for items 3 and 4: in one session with v0.9, v0.9.1 and v1.0 surfaces that send `sendDataModel`, the
+  session's data-model read returns each version's model and raises no `line-a2ui-error` (R6 §2.6, P5); the v0.9
+  basic catalog's function names equal the 14 of `V09_SPEC_FUNCTIONS` (R6 §2.6).
 - Acceptance: the AM records a re-run of each Phase 1 R1 and R2 probe against 0.16.1, which keeps Phase 1 SD6's
   condition (`docs/context/01-z34.md`, main-session default); a probe not re-run blocks the AM.
 
@@ -2182,15 +2188,18 @@ infra-supervisor edits. Every G row goes through security review, because agent 
 - Each descriptor declares its props once, and its Zod schema per protocol version derives from that declaration on
   the `@a2ui/web_core/v0_9` or `@a2ui/web_core/v1_0` common types (ARCHITECTURE §17.3 `:1656`; R6 §2.5, P1 setup for
   the exports, P3 for the `@path` rejection).
-- The v1.0 `line` catalog takes its own id and file (§10 SD24). Its emitted JSON validates against
-  `@a2ui/web_core` 0.16.1 `src/v1_0/schemas/catalog_definition.json`, and run-time validation MUST accept `@path`; R6 §2.5 P3 found
+- The v1.0 `line` catalog takes its own id and file (§10 SD24). Its emitted JSON validates (Ajv 2020) against
+  `@a2ui/web_core` 0.16.1 `src/v1_0/schemas/catalog_definition.json` with `common_types.json` registered, as R6 P3
+  did, and run-time validation MUST accept `@path`; R6 §2.5 P3 found
   today's v0.9-based schemas reject it. Gate: a v1.0 node bound with `{"@path": …}` binds and writes back; a v1.0 node
   with a v0.9 `{path: …}` validates under the 0.16.1 v1_0 common types but does not bind, and the row records what it
   renders (`@a2ui/web_core` 0.16.1 `src/v1_0/schema/common-types.js:27-35`, `src/resolution/data-context.js:408-418`)
   `[INFERENCE: read from source; R6 §3 P1's {path} wording is ambiguous; the source shows that v1.0 binds only @path]`.
 - The v1.0 basic implementation registers under `https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json`
   beside the v0_9 id (ARCHITECTURE §17.3 `:1665`). A session still advertises a basic id only on consumer opt-in,
-  because basic coverage stays incomplete (Tabs, Modal and Card are later phases; Phase 1 spec §10 SD44).
+  because basic coverage stays incomplete (Tabs, Modal and Card are later phases; Phase 1 spec §10 SD44). It registers
+  the v1.0 `BASIC_FUNCTIONS` (`@a2ui/web_core` 0.16.1 `src/catalogs/basic/v1/functions/basic_functions.js`), the
+  specification's set (R6 §4 item 12), and a test asserts that its function names equal that list.
 - One session serves both protocol versions. It accepts `"version": "1.0"` envelopes beside v0.9 ones, answers each
   surface in its own version, and reads the data model per version (D25; R6 §2.5, §2.6).
 - The row lands a Phase 1 spec AM for Phase 1 spec §10 SD43 (the basic ids), SD45 (the versions advertised, accepted
@@ -2257,14 +2266,16 @@ infra-supervisor edits. Every G row goes through security review, because agent 
   PasswordInput's descriptor fixes `type="password"`, and any `autocomplete` token the C2 security review sets, in the
   fixed attributes, and binds neither (§10 SD20, SD45, SD46). An attribute a component spec needs beyond
   the list joins it through that row's security review (§6.C.3).
-- `pattern` (main session 2026-12-15): the surface writes an agent-bound `pattern` only when the value passes
-  `@a2ui/web_core`'s `checkRegexSafety` and its 256-code-point cap (`MAX_REGEX_PATTERN_CODE_POINTS`, 0.16.1
-  `src/common/regex_subset.js:707`, exported at `src/v1_0/index.js:32`), and otherwise drops it, because the engine
-  compiles a bound `pattern` and runs it on every value change, which a hostile agent could use to stall the page
-  (ARCHITECTURE §17.4 `:1707`) `[INFERENCE: no note probed catastrophic backtracking through pattern]`. The C1 and C2
-  security reviews apply this criterion (§6.C.3). Gate, in three engines: an agent `pattern` that fails
-  `checkRegexSafety`, and one longer than 256 code points, are not written on the surface-created `<input>`; a safe
-  one is.
+- `pattern` (main session 2026-12-15): the surface writes an agent-bound `pattern` only when `analyzeRegex(pattern)`
+  returns `ok` (`@a2ui/web_core` 0.16.1 `src/common/regex_subset.js:726`, which applies the 256-code-point cap
+  `MAX_REGEX_PATTERN_CODE_POINTS` (`:17`), the subset parse (`parseRegexSubset`, `:523`) and then
+  `checkRegexSafety` (`:707`)), imported from the package's root entry (`src/index.js:33`), not from the Lit-loading
+  `v1_0` barrel (ARCHITECTURE §17.4 `:1711`) `[INFERENCE: the root entry's freedom from lit is checked by an
+  import-graph grep, not by a bundle]`, and otherwise drops it, because the engine compiles a bound `pattern` and
+  runs it on every value change, which a hostile agent could use to stall the page (ARCHITECTURE §17.4 `:1707`)
+  `[INFERENCE: no note probed catastrophic backtracking through pattern]`. The C1 and C2 security reviews apply this
+  criterion (§6.C.3). Gate, in three engines: an agent `pattern` that fails `checkRegexSafety`, one longer than 256
+  code points, and one the subset parser rejects are not written on the surface-created `<input>`; a safe one is.
 - Gate (§10 SD45): a fixture descriptor whose map binds an attribute outside the list, with `type`, `name`,
   `autocomplete`, `form` and an `on*` name each tried, fails the drift and schema test; a fixed `type="password"` or
   `autocomplete` token passes it, and a fixed attribute of any other name fails it, as does a fixed `type` whose value
@@ -2352,7 +2363,8 @@ infra-supervisor edits. Every G row goes through security review, because agent 
 - Acceptance, on both protocol versions in three engines: each type renders in a Field, a bound Text updates on each keystroke, a bound
   value writes back on `line-input` where the descriptor names it (§6.G.3), and on `line-change`, through the row's adapter for TextField and CheckBox (for
   `obscured`, as the C2 security review decides; §10 SD20, SD45), a
-  failing check sets the control invalid and fills the Field error slot, and the surface axe test passes.
+  failing check sets the control invalid and fills the Field error slot, and the surface axe test passes, with the
+  Firefox axe scan skipped until P4 (§7.6; D32).
 - Acceptance, in three engines: a `label` and a check message that contain markup, such as
   `<img src=x onerror=alert(1)>`, render as text and create no element.
 - Acceptance (§10 SD41), in the macOS WebKit build (§7.6, the §10 SD41 exception; only where `process.platform === 'darwin'`): a
@@ -2409,7 +2421,7 @@ infra-supervisor edits. Every G row goes through security review, because agent 
 
 - The value strings are the HTML normalized strings of §6.F.1 (§10 SD25), which are reduced-precision ISO 8601; `min`
   and `max` arrive as ISO date, time or date-time strings. Time zones are not kept, because the machine's values carry
-  none (R5 §2.3, §2.6 `[INFERENCE: the probed values were CalendarDate and CalendarDateTime]`). The read path follows
+  none (R5 §2.5, §2.6 `[INFERENCE: the probed values were CalendarDate and CalendarDateTime]`). The read path follows
   the reference renderer (R6 `:109`; `@a2ui/web_core` 0.16.1 `src/universal/basic_catalog/components/DateTimeInput.js:30-76`): for `value`, `min` and `max`, the surface takes the date part and `HH:MM`, and
   drops seconds and any `Z` or offset without shifting the time `[INFERENCE: whether an offset should shift the time is
   open]`.
@@ -2447,13 +2459,15 @@ infra-supervisor edits. Every G row goes through security review, because agent 
     `End`, writes 0, 3.333…, 6.666… and 10 to the data model, each within 1e-9 × (max − min) of
     `min + k·(max − min)/steps`, and never a value
     above `max`;
-  - the surface axe test passes.
+  - the surface axe test passes, with the Firefox axe scan skipped until P4 (§7.6; D32).
 
 #### 6.G.9 G9 — Preview exit
 
 - At the phase exit `@websublime/line-genui/a2ui` and `@websublime/line-icons/a2ui` leave preview (PRD §7.4 `:977`,
   `:988`). The row updates the package READMEs, the JSDoc and the Storybook agent guide. The PRD, ARCHITECTURE and
   MANIFESTO statements change in a main-session revision (§11.2).
+- Acceptance: the `line-genui` and `line-icons` READMEs, the JSDoc of `./a2ui` and of the `A2uiIcon*` types, and the
+  Storybook agent guide carry no preview notice (PRD §7.4 `:988`; §9.2).
 - From then on the renderer and the icon map follow the PRD §7.1 breaking-changes policy (ARCHITECTURE §17.7
   `:1741-1743`).
 
@@ -2703,7 +2717,8 @@ One MDX page under `apps/storybook/stories/`, as Phase 1 placed its guides (Phas
 
 - The Phase 1 axe tier carries over: Playwright with `@axe-core/playwright` 4.14.1, the WCAG 2.0 and 2.1 A and AA tags,
   zero violations as a failing check, on every story of every component and on the surface stories (Phase 1 spec §7.4,
-  §10 SD78, SD79).
+  §10 SD78, SD79), with the Firefox axe scan skipped for the Field-related rows, G7 and G8 included, until P4 (§7.6;
+  D32).
 - Zero violations do not prove a name. axe ignores roles set only through `ElementInternals` and gives a false negative
   on a wrapping `<label>` around a custom element (R3 §2.4).
 - Names and descriptions are asserted under §10 SD31. Every name a Phase 2 control gets through element reflection is
@@ -3046,7 +3061,7 @@ SDn" or "Phase 1 SDn", so this spec's SD1 to SD48 and the Phase 1 rows of the sa
 | SD14 | How is Select's listbox placed? | The implicit anchor: `showPopover({ source: trigger })`, `position-anchor: auto`, `anchor()` insets keyed by direction, `position-try-fallbacks: flip-block`, `min-inline-size: anchor-size(width)`; no positioner part, so the popper writes nothing, and C11 passes no `ids.positioner`, so no element matches Zag's positioner id (`select.machine.mjs:421-426`, and the dismissable layer's style target, `:403`; `select.dom.mjs:10`). C11 gates RTL under the implicit anchor and a dialog opened over an open listbox | Zag's popper on the popover box, probed and working, rejected for the inline styles it writes on the box; Zag's dismissable-layer writes, a separate effect, are handled by SD35. The popper's 10.2 KB stays in the bundle either way `[INFERENCE: R4 §2.8]` | R4 §2.3 (P3, P7), §2.8, §4 item 4, §6 Q6; `docs/specs/0010-avatar-group.md` AM-006; ARCHITECTURE §16.2 `:1510`; coherence review round 9, ARCHITECTURE lens finding 2; round 16, research lens finding 6 | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
 | SD15 | Where does the zag#3088 remedy live? | `packages/line-components/src/shared/focus-outside.ts`, private shared code that Select uses now and the Phase 3 overlays can reuse. It closes with `CLOSE`, `src: 'focus-outside'`, `restoreFocus: false` when `focusout`'s `relatedTarget` leaves trigger and content | A copy per component, which the Phase 3 overlays would repeat; a public `line-core` helper, which adds published API | R4 §2.4, §4 item 5, §6 Q7; R1 §5 item 6; Phase 1 spec AM-002 | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
 | SD16 | Which keyboard model does Select follow? | Zag's select-only model in Phase 2: DOM focus on the listbox with `aria-activedescendant`, Tab held while the content has no tabbable descendant, no Page Up or Page Down, all documented as departures from the APG select-only combobox; Escape always closes. The search mode follows the C11 gate | The APG keyboard through overrides of the machine's content `keydown`, which no note probed | R4 §2.4, §2.5, §6 Q8; R1 §2.6 | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
-| SD17 | What is the surface rule for form controls inside a host `<form>`? | `form=""` on every form participant the surface creates, set at creation: every form-associated line element, Button included, and every native form control it creates (§6.G.4) | Joining the host form on opt-in, which needs a naming rule and a security review of agent values in host submissions; a nested `<form method="dialog">`, which swallows `submit` and `reset` propagation (it and `form=""` are both non-conforming, because HTML requires a specified `form` attribute to name a form element's ID; `form=""` stays because it behaves interoperably, R6 P6); documentation only, which AM-081 rejected for Button | R6 §2.4 (P6), §4 item 1, §6 Q1; Phase 1 spec AM-081; MANIFESTO Law 7 `:51`; HTML, the `form` attribute; coherence review round 17, ARCHITECTURE lens finding 9 (the rationale) | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
+| SD17 | What is the surface rule for form controls inside a host `<form>`? | `form=""` on every form participant the surface creates, set at creation: every form-associated line element, Button included, and every native form control it creates (§6.G.4) | Joining the host form on opt-in, which needs a naming rule and a security review of agent values in host submissions; a nested `<form method="dialog">`, which swallows `submit` and `reset` propagation (a nested form is non-conforming by the `form` content model, and `form=""` because a specified `form` attribute must name a form element's ID; `form=""` stays because it behaves interoperably, R6 P6); documentation only, which AM-081 rejected for Button | R6 §2.4 (P6), §4 item 1, §6 Q1; Phase 1 spec AM-081; MANIFESTO Law 7 `:51`; HTML, the `form` attribute and the `form` content model; coherence review round 17, ARCHITECTURE lens finding 9 (the rationale) | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
 | SD18 | How do A2UI checks reach a control? | The first message of `validationErrors` goes to `custom-validity`, `''` when `isValid`; the Field `error` slot holds every message of `validationErrors`; v1.0 `warning` and `info` results show nowhere in Phase 2, documented; no required indicator is inferred | Every message joined into the validity message, which the UA bubble shows as one string; warnings in the Field `hint` slot, which mixes agent warnings with author hints; `required` and `aria-required` inferred from a `required` check on the bound path, which the upstream reference does not do | R6 §2.2, §4 item 2, §6 Q3 | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
 | SD19 | Where do the A2UI value adapters live? | One explicit adapter per form type in the basic map: CheckBox, boolean ↔ `checked`; TextField, every variant, string ↔ `value`, with `number` writing C14's machine-readable string; Slider, number ↔ `value`; DateTimeInput, the SD25 strings; ChoicePicker, the §6.G.8 table (§6.G.3). The `line` catalog binds element members directly | A value-transform member in the descriptor binding map, which every catalog would carry for an A2UI-only mismatch | R6 §2.1, §4 item 5, §6 Q6; ARCHITECTURE §17.3 `:1651`; coherence review round 15, research lens finding 4 | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
 | SD20 | What happens to v0.9.1 `validationRegexp`, and which `autocomplete` does an agent password field get? | Accept `validationRegexp` and apply nothing, as the upstream reference does, and say so in the agent-facing description. The `autocomplete` token of an agent password field, and passwords in `sendDataModel`, go to G7's security review before merge. Consequence (Miguel 2026-12-03, SD45): the review moves from G7 to the C2 row and runs before C2 merges; G7 applies its outcome. Consequence (Miguel 2026-12-04, SD46): the C2 descriptor's native-control map creates the agent field's `<input type="password">`, so the token the review sets is fixed by the descriptor and never bound (SD45), and the review also decides whether the field's `value` binds | Mapping `validationRegexp` to `pattern`, which would compile it with HTML's `v` flag, while v0.9.1 defines no dialect for it and v1.0's `regex` function uses A2UI's `u` dialect `[INFERENCE: per the HTML spec; R6 §2.3]`; a synthesised `regex` check, which needs a message no one supplied | R6 §2.3, §4 item 7, §6 Q8; §10 SD45, SD46; coherence review round 19, research lens finding 1 (the rationale) | Drafting, row 01-Z34; decision, Miguel 2026-11-30; consequences, Miguel 2026-12-03 and 2026-12-04 | Approved — Miguel 2026-11-30 |
@@ -3307,7 +3322,7 @@ and PROCESS changes stay with the main session.
 | 11 | `docs/plans/02-plan-essential-forms.md:121`, `:124-125`, `:635-636` | §2.3 and §7.1: state restore follows the native counterpart, so PasswordInput, like a native `<input type="password">`, restores nothing (§11.1 Q2) | Done in this branch |
 | 12 | `docs/MANIFESTO.md:66` | An Out of Scope sentence on a dependency string with no override, only if the C4 gate shows DateInput cannot replace "Empty" (§11.1 Q1) | The C4 row routes it back, if needed, after the C4 gate (before approval) and before the C4 component spec is approved |
 | 13 | `docs/plans/02-plan-essential-forms.md:614-615` | §6 diagram: G1, G2, G3 and G4 (the `web_core` pin, the v1.0 catalogs, the native-control map and the surface form rule) before the first wave; the O4 baseline landed in Phase 1 row 01-Z14 (§11.1 Q3) | Done in this branch |
-| 14 | `docs/PRD.md:139`, `:196`, `:221`, `:1823`, `:1832-1834`, `:1839-1841`; `docs/MANIFESTO.md:33`; `docs/ARCHITECTURE.md:1742-1743` | The renderer and `line-icons/a2ui` leave preview: a PRD revision-log entry with ARCHITECTURE and MANIFESTO aligned (PROCESS §3); `:196` reads "A2UI v0.9.1 and v1.0 through `@a2ui/web_core`" (D25); the Appendix D Declarative tier names A2UI v1.0 beside v0.9.1, and the Status cells of `./a2ui`, `custom-elements.json` and `line-icons/a2ui` leave "Preview" | At the phase exit, G9 or Z1, after G9's exit criteria pass (§6.G.9); no component spec depends on it |
+| 14 | `docs/PRD.md:139`, `:196`, `:221`, `:1823`, `:1832-1834`, `:1839-1841`; `docs/MANIFESTO.md:33`; `docs/ARCHITECTURE.md:1742-1743` | The renderer and `line-icons/a2ui` leave preview: a PRD revision-log entry with ARCHITECTURE and MANIFESTO aligned (PROCESS §3); `:196` reads "A2UI v0.9.1 and v1.0 through `@a2ui/web_core`" (D25); the Appendix D Declarative tier names A2UI v1.0 beside v0.9.1, and the Status cells of `./a2ui`, `custom-elements.json` and `line-icons/a2ui` leave "Preview" | At the phase exit, G9 or Z1, after G9 merges (§6.G.9); no component spec depends on it |
 | 15 | `docs/ARCHITECTURE.md:1270` | §14.8 gains the `user-invalid` row (`data-user-invalid`, `:state(user-invalid)`), with the per-engine `:user-invalid` note (§10 SD4); ARCHITECTURE v0.8.31, whose revision note and row move the live ARCHITECTURE locators of this spec and the plan, realigned in this branch | Done in this branch |
 | 16 | `docs/specs/01-spec-core-primitives.md:3`, `:9`, `:2624` | The Status and Source Architecture lines name v0.8.31 and AM-127 (superseded on `:3` and `:9` by item 20), whose row records that the spec cites no ARCHITECTURE line outside §12, so nothing else moves | Done in this branch |
 | 17 | `docs/specs/01-spec-core-primitives.md:2170` | §7.5, the Isolation scan row: a tag that is also an event name is matched only in tag contexts (§10 SD26), through an `AM-nnn` with trigger `decision` (Miguel, 2026-12-02) | C1's first commit, because C1 adds the `./input` row; the tag-context `tagPattern` holds whether or not another bundle carries `line-input` yet (§7.5; §10 SD26; main session 2026-12-14) |
@@ -3334,7 +3349,7 @@ and PROCESS changes stay with the main session.
 | 38 | `docs/ARCHITECTURE.md:14`, `:1650`; `docs/specs/01-spec-core-primitives.md:2625` | §17.3 native-control map: the surface writes a Fieldset node's `accessibility.description`, with its `accessibility.label`, on the native `<fieldset>`, as the `nativeControl` `HostNaming` kind does (§6.G.3); the v0.8.32 revision note and AM-128 extended in place | Done in this branch |
 | 39 | `docs/ARCHITECTURE.md:14`, `:1638`; `docs/specs/01-spec-core-primitives.md:2625` | Rule C5 names the Fieldset case: the role element is the author's slotted `<fieldset>`, which the host never writes, so the group's name is the `<legend>` or an attribute on the `<fieldset>`, and the agent paths apply the node's name and description there through the `nativeControl` naming kind (§6.C.2 C7; §6.G.3; D19); the v0.8.32 revision note and AM-128 extended in place (main session 2026-12-14) | Done in this branch |
 | 40 | `docs/ARCHITECTURE.md:14`, `:1510`, `:1636`, `:1638`; `docs/plans/02-plan-essential-forms.md:3`, `:562`; `docs/specs/01-spec-core-primitives.md:2625` | Rule C5 names the light-DOM family case: the role element may be the family part that carries the role (§6.C.1; R4 probe P7); §16.2 Select, the rule C3 example and the plan's D10 row no longer say the machine's composed `change` stops at a shadow root, because the `./select` family is light DOM: the family does not render the hidden `<select>` or overrides the machine's `dispatchChangeEvent`, as the C11 gate decides (§6.C.2 C11); the v0.8.32 revision note, the plan's Status note and AM-128 extended in place (main session 2026-12-14) | Done in this branch |
-| 41 | `docs/ARCHITECTURE.md:14`, `:224-226`, `:368`, `:411`, `:416`, `:446`, `:450`, `:456-458`, `:470`, `:475`, `:483`, `:502`, `:513`, `:521`, `:907`, `:928`, `:1008`, `:1109`, `:1122`, `:1171`, `:1211`, `:1339`, `:1345`, `:1393`, `:1404`, `:1510`, `:1650`, `:1684`; `docs/specs/01-spec-core-primitives.md:2625` | ARCHITECTURE states in place what it left to this spec: the controls that emulate implicit submission and the fields that block it (§10 SD5); Field never writing `for`, with native `<label for>` activation (§6.C.2 C6); the slotted control's script writes signalling nothing (§6.C.2 C1); `<line-fieldset>`'s `::slotted(fieldset)` restatement, in §14.4 and the §14.7 `wrapped` note, which keeps the sheet on D20's named scenario, the native fieldset of D19 (§6.C.2 C7); no Category 3 rule for the slotted control (§6.C.2 C1); whether Slider, Select or DateInput renders Zag's hidden input, the component spec's choice after a three-engine probe that the machine works without it (§6.C.1; round 38); Select's implicit-anchor placement (§10 SD14); DateTimeInput's value strings (§10 SD25); the Select and Slider fallback sheets point at the component specs (§6.C.1 Fallback); and, since round 42, the prose examples aligned with D1 and this spec: the §2 composition example slots an `<input type="email" name="email" required>` in `<line-input>`, the §6 class tree names the `FormControl` mixin (§10 SD1), §8 says no machine stores a form value or validity, which Input, Textarea and PasswordInput keep on the author's slotted control (§10 SD6, SD46) and a `FormControl` control keeps on the host (§10 SD1–SD3), with a neutral custom-machine example, and the §14.5 sharing example names `<line-search-input>`; and, since round 43, §7 says the three hosts set `formAssociated` too, for its callbacks only (§10 SD6, SD46), the §14.6 and §15.2 class examples extend `FormControl(FormAssociated(LineElement))` (§10 SD1), the §14.10 Category 3 row notes that Input and Textarea carry no label, hint, error or description slots (§6.C.2 C1, C5), and §17.3 fixes at most one `autocomplete` token (§10 SD45); and, since round 51, the §9 intro names Field's §10 SD9 `MutationObserver`, its re-read in a task after the form owner's `reset`, and its tag-name lookup of the slotted native control of `line-input`, `line-password-input` and `line-textarea` (§6.C.2 C6); the v0.8.32 revision note and AM-128 extended in place (main session 2026-12-14 and 2026-12-15) | Done in this branch |
+| 41 | `docs/ARCHITECTURE.md:14`, `:224-226`, `:368`, `:411`, `:416`, `:446`, `:450`, `:456-458`, `:470`, `:475`, `:483`, `:502`, `:513`, `:521`, `:907`, `:928`, `:1008`, `:1109`, `:1122`, `:1171`, `:1211`, `:1339`, `:1345`, `:1393`, `:1404`, `:1510`, `:1650`, `:1651`, `:1684`; `docs/specs/01-spec-core-primitives.md:2625` | ARCHITECTURE states in place what it left to this spec: the controls that emulate implicit submission and the fields that block it (§10 SD5); Field never writing `for`, with native `<label for>` activation (§6.C.2 C6); the slotted control's script writes signalling nothing (§6.C.2 C1); `<line-fieldset>`'s `::slotted(fieldset)` restatement, in §14.4 and the §14.7 `wrapped` note, which keeps the sheet on D20's named scenario, the native fieldset of D19 (§6.C.2 C7); no Category 3 rule for the slotted control (§6.C.2 C1); whether Slider, Select or DateInput renders Zag's hidden input, the component spec's choice after a three-engine probe that the machine works without it (§6.C.1; round 38); Select's implicit-anchor placement (§10 SD14); DateTimeInput's value strings (§10 SD25); the Select and Slider fallback sheets point at the component specs (§6.C.1 Fallback); and, since round 42, the prose examples aligned with D1 and this spec: the §2 composition example slots an `<input type="email" name="email" required>` in `<line-input>`, the §6 class tree names the `FormControl` mixin (§10 SD1), §8 says no machine stores a form value or validity, which Input, Textarea and PasswordInput keep on the author's slotted control (§10 SD6, SD46) and a `FormControl` control keeps on the host (§10 SD1–SD3), with a neutral custom-machine example, and the §14.5 sharing example names `<line-search-input>`; and, since round 43, §7 says the three hosts set `formAssociated` too, for its callbacks only (§10 SD6, SD46), the §14.6 and §15.2 class examples extend `FormControl(FormAssociated(LineElement))` (§10 SD1), the §14.10 Category 3 row notes that Input and Textarea carry no label, hint, error or description slots (§6.C.2 C1, C5), and §17.3 fixes at most one `autocomplete` token (§10 SD45); and, since round 51, the §9 intro names Field's §10 SD9 `MutationObserver`, its re-read in a task after the form owner's `reset`, and its tag-name lookup of the slotted native control of `line-input`, `line-password-input` and `line-textarea` (§6.C.2 C6); and, since round 52, the §17.3 live event applies to a value-bearing component that emits `line-input` and is absent for Button, IconButton and Chip (§6.G.3); the v0.8.32 revision note and AM-128 extended in place (main session 2026-12-14 and 2026-12-15) | Done in this branch |
 | 42 | Phase 1 spec §6.G.2 `basic` catalog (`docs/specs/01-spec-core-primitives.md:1385`) and Acceptance (`:1401`) | "Phase 1 maps 10 of 18 basic types" and "holds the 10 Phase 1 types listed above and no other" gain the form types each row maps: TextField and CheckBox (G7), then ChoicePicker, Slider and DateTimeInput (G8), with their value adapters (§10 SD19), as C10's `Image` route amended §6.G.2 (Phase 1 spec AM-021), through an `AM-nnn` with trigger `decision` (D26) | G7's first commit for its two types; G8's first commit for its three |
 | 43 | Phase 1 spec §7.7 (`docs/specs/01-spec-core-primitives.md:2205`) | The import map derives from each package's `dist` bare-import closure (§6.P.3; R8 §2.7, §6 item 11) and grows with each Zag machine a C row adds, so "P6 adds the 10 entries … the final map has 24 entries" and "the P6 test fails when a `line-core` export has no entry" become the derived map, its derived count and P3's test, and the docs list the derived map (row D3), through an `AM-nnn` `[INFERENCE: whether the derived closure keeps line-core's per-export entries, such as /mixins/inspector, is unverified]` | P3's first commit |
 | 44 | Phase 1 spec §4.6 manifest and its note (`docs/specs/01-spec-core-primitives.md:447`, `:470`) | The `line-testing` `playwright` peer moves with the root range to Playwright 1.66 (§6.P.4), so both lines name the new root range, through an `AM-nnn` | P4's first commit |
@@ -3344,6 +3359,7 @@ and PROCESS changes stay with the main session.
 | 48 | `docs/ARCHITECTURE.md:1189` | Only if the C3 component spec makes the `clear` part a native `<button>`: the §14.7 SearchInput row adds `button` (§6.C.2 C3), with the v0.8.x revision note and a Phase 1 spec `AM-nnn` that realigns ARCHITECTURE as AM-128 does (PROCESS §3) | Decided in the C3 component spec; the main session lands it before that spec is approved; no change if the part is not a native `<button>` |
 | 49 | `docs/plans/02-plan-essential-forms.md:3`, `:281` | §4.4 notes that the spec's C4 row declares `@internationalized/date` (D22; §6.P.2), because P2 folded into C4 on 2026-12-14; the Status note records it | Done in this branch |
 | 50 | `docs/ARCHITECTURE.md:1206` | Only if the C15 component spec renders native `<button>` triggers: the §14.7 Editable row adds `button` (§6.C.2 C15), with the v0.8.x revision note and a Phase 1 spec `AM-nnn` that realigns ARCHITECTURE as AM-128 does (PROCESS §3) | Decided in the C15 component spec; the main session lands it before that spec is approved; no change if no trigger is a native `<button>` |
+| 51 | `docs/ARCHITECTURE.md:1193` | Only if the C11 component spec renders a native `<input>` search field or a native `<button>` clear trigger in a shadow root: the §14.7 Select row adds `input`, `button` or both (§6.C.2 C11; §10 SD42), with the v0.8.x revision note and a Phase 1 spec `AM-nnn` that realigns ARCHITECTURE as AM-128 does (PROCESS §3) | Decided in the C11 component spec; the main session lands it before that spec is approved; no change if neither is a native element in a shadow root |
 
 ---
 
