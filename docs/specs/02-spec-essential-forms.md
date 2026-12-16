@@ -24,6 +24,8 @@ binding); `docs/context/01-z29-register.md` (the options and evidence behind the
 - R4 — [`docs/research/02-research-select.md`](../research/02-research-select.md)
 - R5 — [`docs/research/02-research-date-input.md`](../research/02-research-date-input.md)
 - R6 — [`docs/research/02-research-a2ui-form-types.md`](../research/02-research-a2ui-form-types.md)
+- R6 round 2 — [`docs/research/02-research-a2ui-form-types-round2.md`](../research/02-research-a2ui-form-types-round2.md)
+  (`@a2ui/web_core` 0.17.0 and 0.18.0; added by §12 AM-001)
 - R7 — [`docs/research/02-research-progressive-enhancement-ssr.md`](../research/02-research-progressive-enhancement-ssr.md)
 - R8 — [`docs/research/02-research-packaging-weight.md`](../research/02-research-packaging-weight.md)
 - R9 — [`docs/research/02-research-fieldset.md`](../research/02-research-fieldset.md)
@@ -109,7 +111,7 @@ Phase 2 adds no package and no layer edge. The nine published packages and the t
 |---|---|---|
 | `@websublime/line-core` | The `FormControl` mixin (§10 SD1), the controller start option and the run-time catch | F |
 | `@websublime/line-components` | 15 components: 12 independent subpaths and 3 light-DOM families; the Zag machines and `@internationalized/date` as dependencies | C, P |
-| `@websublime/line-genui` | `@a2ui/web_core` 0.16.1, the v1.0 `line` and `basic` catalogs, the surface on both protocol versions, the five form types, the surface form rule, the live write-back | G |
+| `@websublime/line-genui` | `@a2ui/web_core` 0.18.0, the v1.0 `line` and `basic` catalogs, the surface on both protocol versions, the five form types, the surface form rule, the live write-back | G |
 | `@websublime/line-icons` | No code change; `./a2ui` leaves preview at the phase exit with the renderer (`docs/ARCHITECTURE.md:1743`) | G, P |
 | `line-tokens`, `line-colors`, `line-schemas`, `line-themes`, `line-utils` | No Phase 2 change; the phase-exit row takes each to `0.3.0` | P |
 | `apps/storybook` | Stories of the 15 components, the `Patterns` section, the forms guide, Getting Started | C, D |
@@ -249,8 +251,8 @@ the family's subpath, and an independently usable component keeps its own (D6; R
 
 ### 4.3 `@websublime/line-genui`
 
-- `@a2ui/web_core` moves from exactly `0.14.0` to exactly `0.16.1` through a Phase 1 spec AM in row G1 (§6.G.1; R6 §2.6,
-  §4 item 12; Phase 1 spec §10 SD6).
+- `@a2ui/web_core` moves from exactly `0.14.0` to exactly `0.18.0` in row G1, through this spec's §12 AM-001 and
+  Phase 1 spec AM-129 (§6.G.1; R6 §2.6, §4 item 12; R6 round 2 §2.1; Phase 1 spec §10 SD6).
 - The v1.0 `line` catalog gets its own id and its own emitted file (§10 SD24; D25). `./catalog.json` stays the v0.9.1
   `line` catalog (§10 SD24).
 - The peers `@websublime/line-components` and `@websublime/line-icons` read `workspace:^0.1.0 || ^0.2.0`
@@ -331,7 +333,7 @@ row on 2026-11-30 and 2026-12-02, which runs G1, G2, G3 and G4 before the first 
 spec APPROVED
  ├─► F1 FormControl mixin
  ├─► F2 controller start option ─► F3 run-time catch (probe gate; after F1 and F2)
- ├─► G1 web_core 0.16.1 ─► G2 v1.0 catalogs and session ─► G3 live write-back, native-control map ─► G4 surface form rule
+ ├─► G1 web_core 0.18.0 ─► G2 v1.0 catalogs and session ─► G3 live write-back, native-control map ─► G4 surface form rule
  │                                       └─► G5 agent Button checks · G6 v1.0 Text headings
  └─► P1 per-machine size table · P3 derived CDN import map
           ▼   (step 3 gate: F1–F3, G2–G4, P1, P3; the table below)
@@ -2158,33 +2160,74 @@ Owner of every G row: webcomponents-supervisor (plan §4.0). File classes follow
 infra-supervisor edits. Every G row goes through security review, because agent values can reach a host page
 (plan §8; this extends PROCESS §5 `:140`, which lists no agent-value trigger).
 
-#### 6.G.1 G1 — `@a2ui/web_core` 0.16.1
+#### 6.G.1 G1 — `@a2ui/web_core` 0.18.0
 
-- The row's first commit is a Phase 1 spec AM that moves §10 SD6 from exactly `0.14.0` to exactly `0.16.1`. 0.14.0's
-  v1.0 is pre-final and cannot serve final v1.0 (R6 §2.5, P1). Phase 1 spec SD6 reads in full: "Exactly `0.14.0`; a
-  newer version only through an AM after the R1 and R2 probes run again", where R1 and R2 are the Phase 1 research
-  notes `docs/research/01-research-a2ui-web-core.md` and `docs/research/01-research-projection-technique.md`. The AM
-  keeps that condition.
-- The AM settles the five items of R6 §4 item 12, and the row proves each:
-  1. Each rejected message raises exactly one `line-a2ui-error`; 0.15.0 and later pass every processing error to
-     `onError` and rethrow it (R6 §2.6 class 1). The AM picks between `reportErrorsOnly` with `errorHandler` and
-     dropping one of the session's two paths, and the 14 tests of that class pass.
+- The row targets 0.18.0, the npm `latest` on 2026-12-16, by Miguel's decision of that day (§12 AM-001; R6 round 2
+  §2.1). Before any code, the row lands AM-001 and then a Phase 1 spec AM, AM-129, that moves §10 SD6 from exactly
+  `0.14.0` to exactly `0.18.0`. 0.14.0's v1.0 is pre-final and cannot serve final v1.0 (R6 §2.5, P1). Phase 1 spec
+  SD6 reads in full: "Exactly `0.14.0`; a newer version only through an AM after the R1 and R2 probes run again", where
+  R1 and R2 are the Phase 1 research notes `docs/research/01-research-a2ui-web-core.md` and
+  `docs/research/01-research-projection-technique.md`. The AM keeps that condition.
+- AM-001 settles the five items of R6 §4 item 12 for 0.18.0, and the row proves each:
+  1. Each rejected message raises exactly one `line-a2ui-error`. 0.15.0 and later report every processing error and
+     then rethrow it (R6 §2.6 class 1; R6 round 2 §2.2). The `catch` in `Session.#apply` stays only to count applied
+     messages and emits nothing. The session subscribes once to `MessageProcessor.model.onError` instead of each
+     surface's `onError`, because the group model re-emits every surface error and also hears the errors of a surface
+     that does not exist (R6 round 2 path (b′), P2; `@a2ui/web_core` 0.18.0 `src/state/surface-group-model.js:66-67`,
+     `src/processing/message-processor.js:505-532`). Every path that keeps the `catch` emitting, drops the
+     subscription or sets `reportErrorsOnly` loses errors or miscounts applied messages (R6 round 2 §2.2, §5 item 1).
+     The 14 tests of class 1 pass.
   2. A component's own `catalogId` no longer routes on a v0.9 surface, so the Storybook Alert fixture and the tests use
-     one catalog per surface (R6 §2.6 class 2).
+     one catalog per surface (R6 §2.6 class 2; `@a2ui/web_core` 0.18.0 `src/processing/message-processor.js:1034-1036`).
   3. The session reads the data model per protocol version, because `getRendererDataModel()` throws once surfaces mix
-     versions (R6 §2.6, P5).
+     versions, a `v0.9` and a `v0.9.1` surface included (R6 §2.6, P5; R6 round 2 §2.3, P5). It reads through
+     `Session.dataModel(fallbackSurfaceId, version)`, which canonicalises `version` to `v0.9.1` or `1.0` and calls
+     `getRendererDataModel(version)`. `web_core` reads `v0.9` and `v0.9.1` as one family and echoes its argument
+     verbatim as `version`, so the session passes the canonical one (R6 round 2 §2.3, shape (i)).
   4. The v0.9 basic catalog registers `V09_SPEC_FUNCTIONS`, the specification's 14 functions, not `BASIC_FUNCTIONS`'
-     25 (R6 §2.6).
-  5. The exact-pin assertion (`packages/line-genui/__tests__/a2ui-session.test.ts:54-58`) reads 0.16.1.
-- The nested `openUrl` test of class 3 asserts the 0.16.0 rejection instead (R6 §2.6 class 3).
-- Acceptance: `bun test packages/line-genui` passes with 0.16.1; the row re-runs R6 P8's measurement (`Bun.build` and
+     25 (R6 §2.6; R6 round 2 §2.4, P6).
+  5. The exact-pin assertion (`packages/line-genui/__tests__/a2ui-session.test.ts:54-58`) reads 0.18.0.
+- `line-a2ui-error` carries the wire code `web_core` reports. A validation rejection carries `VALIDATION_FAILED` with
+  its JSON Pointer `path`, such as `/components/0/variant`, in place of `VALIDATION_ERROR`. `RECURSION_LIMIT_EXCEEDED`
+  and `CATALOG_NOT_FOUND` replace the 0.14.0 thrown codes `RECURSION_ERROR` and `CATALOG_ERROR` (R6 round 2 §2.2, P2,
+  P3; `@a2ui/web_core` 0.18.0 `src/processing/message-error-mapper.js:148-169`). Phase 1 spec AM-129 restates Phase 1
+  spec `:1498` to match.
+- When a node first resolves, `web_core`'s `NodeResolver` reports an expression error in it twice, on 0.14.0 and on
+  0.18.0, so the surface raises two `line-a2ui-error`s for it (R6 round 2 §2.2, P4, §5 item 4). AM-001 accepts this as
+  upstream behaviour and records it. No message is rejected, so item 1 does not cover it.
+- The row adapts `packages/line-genui/src/a2ui/limits.ts` so its candidate model matches what 0.18.0 leaves (R6 round 2
+  §2.6, P9, §4 item 5, §5 item 3):
+  - a v0.9 `updateDataModel` that writes `null` keeps the key, as 0.18.0 does for a pre-1.0 surface
+    (`src/processing/message-processor.js:1350-1352`), so each kept entry counts toward `max-data-model-size`;
+  - a v0.9 component's own `catalogId` is ignored, and the walk resolves the component in its surface's catalog, as
+    0.18.0 does below 1.0 (`:1034-1036`).
+- AM-001 records 0.18.0 behaviour that later rows inherit as upstream behaviour (R6 round 2 §2.5, §2.6, P7, P9, §4
+  item 6):
+  - `checks` pass only when a result's `valid` is `true` (`src/resolution/generic-binder.js:1024`), which G5 and G7
+    read through `isValid`;
+  - a basic numeric function reads numeric strings, and an invalid one, such as `"abc"`, renders empty with no
+    `line-a2ui-error` (G8);
+  - nested function calls are bounded only by the payload depth of 50, because 0.17.0 removed the limit of five.
+- The nested `openUrl` test of class 3 asserts the validation rejection instead (R6 §2.6 class 3; `@a2ui/web_core`
+  0.18.0 `src/validation/payload-validator.js:622`).
+- Acceptance: `bun test packages/line-genui` passes with 0.18.0; the row re-runs R6 P8's measurement (`Bun.build` and
   `zlib` level 9, not the repo build or GNU gzip) on its merge commit and records the deltas beside R6's +8,000 B
-  gzipped (R6 §2.6, §3 P8).
-- Acceptance, for items 3 and 4: in one session with v0.9, v0.9.1 and v1.0 surfaces that send `sendDataModel`, the
-  session's data-model read returns each version's model and raises no `line-a2ui-error` (R6 §2.6, P5); the v0.9
-  basic catalog's function names equal the 14 of `V09_SPEC_FUNCTIONS` (R6 §2.6).
-- Acceptance: the AM records a re-run of each Phase 1 R1 and R2 probe against 0.16.1, which keeps Phase 1 SD6's
-  condition (`docs/context/01-z34.md`, main-session default); a probe not re-run blocks the AM.
+  gzipped (R6 §2.6, §3 P8) and beside R6 round 2's +2,005 B over 0.16.1 and +9,998 B over 0.14.0 on the surface entry
+  (R6 round 2 §2.8, P8).
+- Acceptance, for items 1 and 2 and the codes: each rejected message raises exactly one `line-a2ui-error`, through the
+  group-level subscription, with the wire code, and `process()` still counts it as not applied; no error kind R6 round
+  2 P2 measured is lost, unknown component types, errors of a surface that does not exist and post-apply function
+  errors included; the Storybook Alert fixture and the tests use one catalog per v0.9 surface.
+- Acceptance, for items 3 and 4: in one session with `v0.9` and `v0.9.1` surfaces that send `sendDataModel`,
+  `dataModel(…, version)` returns the v0.9 family's model and raises no `line-a2ui-error` (R6 round 2 §2.3, P5); the
+  v0.9 basic catalog's function names equal the 14 of `V09_SPEC_FUNCTIONS`. The v1.0 part of this acceptance is G2's
+  (§6.G.2), because the session rejects `"1.0"` envelopes until G2 (R6 round 2 §5 item 6).
+- Acceptance, for `limits.ts`: a v0.9 `null` write keeps its key in the candidate model and counts toward
+  `max-data-model-size`, and a v0.9 component's own `catalogId` does not route the walk, as 0.18.0 does.
+- Acceptance: AM-129 records a re-run of each Phase 1 R1 and R2 probe against 0.18.0, which keeps Phase 1 SD6's
+  condition (`docs/context/01-z34.md`, main-session default); a probe not re-run blocks the AM. R6 round 2 §2.9 is
+  that re-run, P12 for R1 §2.4.2 and §3 and P13 for R2 §3. R2 §2.8's VoiceOver pass is a manual check outside R2 §3,
+  and AM-129 records that it was not re-run.
 
 #### 6.G.2 G2 — The v1.0 catalogs and the session (D25)
 
@@ -2192,32 +2235,38 @@ infra-supervisor edits. Every G row goes through security review, because agent 
   the `@a2ui/web_core/v0_9` or `@a2ui/web_core/v1_0` common types (ARCHITECTURE §17.3 `:1656`; R6 §2.5, P1 setup for
   the exports, P3 for the `@path` rejection).
 - The v1.0 `line` catalog takes its own id and file (§10 SD24). Its emitted JSON validates (Ajv 2020) against
-  `@a2ui/web_core` 0.16.1 `src/v1_0/schemas/catalog_definition.json` with `common_types.json` registered, as R6 P3
+  `@a2ui/web_core` 0.18.0 `src/v1_0/schemas/catalog_definition.json` with `common_types.json` registered, as R6 P3
   did, and run-time validation MUST accept `@path`; R6 §2.5 P3 found
   today's v0.9-based schemas reject it. Gate: a v1.0 node bound with `{"@path": …}` binds and writes back; a v1.0 node
-  with a v0.9 `{path: …}` validates under the 0.16.1 v1_0 common types but does not bind, and the row records what it
-  renders (`@a2ui/web_core` 0.16.1 `src/v1_0/schema/common-types.js:27-35`, `src/resolution/data-context.js:408-418`)
+  with a v0.9 `{path: …}` validates under the 0.18.0 v1_0 common types but does not bind, and the row records what it
+  renders (`@a2ui/web_core` 0.18.0 `src/v1_0/schema/common-types.js:27-35`, `src/resolution/data-context.js:410-420`;
+  R6 round 2 §2.10)
   `[INFERENCE: read from source; R6 §3 P1's {path} wording is ambiguous; the source shows that v1.0 binds only @path]`.
 - The v1.0 basic implementation registers under `https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json`
   beside the v0_9 id (ARCHITECTURE §17.3 `:1665`). A session still advertises a basic id only on consumer opt-in,
   because basic coverage stays incomplete (Tabs, Modal and Card are later phases; Phase 1 spec §10 SD44). It registers
-  the v1.0 `BASIC_FUNCTIONS` (`@a2ui/web_core` 0.16.1 `src/catalogs/basic/v1/functions/basic_functions.js`), the
-  specification's set (R6 §4 item 12), and a test asserts that its function names equal that list.
+  the v1.0 specification's set, the 14 functions of `V10_SPEC_FUNCTION_APIS` (`@a2ui/web_core` 0.18.0
+  `src/catalogs/basic/v1/functions/basic_functions_api.js:266`, exported from `./catalogs/basic/v1`), not the 15 of
+  `BASIC_FUNCTIONS`, which adds `@index` (R6 §4 item 12; R6 round 2 §2.10, P6, §5 item 5; §12 AM-001), and a test
+  asserts that its function names equal that list.
 - One session serves both protocol versions. It accepts `"version": "1.0"` envelopes beside v0.9 ones, answers each
   surface in its own version, and reads the data model per version (D25; R6 §2.5, §2.6).
 - The row lands a Phase 1 spec AM for Phase 1 spec §10 SD43 (the basic ids), SD45 (the versions advertised, accepted
   and emitted), SD51 (only v0.9 envelopes accepted) and SD55 (`UNSUPPORTED_MESSAGE` for an element that is not a v0.9
   envelope) in its first commit (§11.2).
 - Acceptance (main session 2026-12-15): Phase 1 spec AM-065's Bun and esbuild probes re-run on `@a2ui/web_core/v1_0`
-  at 0.16.1, because its barrel re-exports `A2uiLitElement` from `../universal/index.js`, which imports `lit`
+  at 0.18.0, because its barrel re-exports `A2uiLitElement` from `../universal/index.js`, which imports `lit`
   (`src/v1_0/index.js:33`, `src/universal/a2ui-lit-element.js:22`), and the package has no `./v1_0/schema` export. The
   row passes when the bundle holds zero Lit bytes and importing `./catalog` defines no element; otherwise it returns
   to Miguel (ARCHITECTURE §17.4 `:1711`, which marks the v1_0 bundler drop `[INFERENCE]`; §11.2 item 3).
-- Gate: the v1.0 `line-a2ui-action` and `line-a2ui-error` payloads match `@a2ui/web_core` 0.16.1 `src/v1_0/schemas/renderer_to_agent.json` for the action and
+- Gate: the v1.0 `line-a2ui-action` and `line-a2ui-error` payloads match `@a2ui/web_core` 0.18.0 `src/v1_0/schemas/renderer_to_agent.json` for the action and
   error messages `[INFERENCE: R6 probed the catalogs, checks and envelopes, not the v1.0 action message]`.
 - Acceptance: a v1.0 `createSurface` renders Phase 1 types on the v1.0 `line` and basic ids; a v0.9.1 surface keeps
   working in the same session; the drift and coverage tests of Phase 1 spec §6.G.5 pass for both versions; a v1.0
   `line` node bound with `{"@path": …}` validates and renders.
+- Acceptance (moved from §6.G.1 by §12 AM-001): in one session with `v0.9`, `v0.9.1` and `1.0` surfaces that send
+  `sendDataModel`, `dataModel(…, version)` returns each family's model, the v0.9 family's for `v0.9` and `v0.9.1` and
+  the v1.0 surface's for `1.0`, and raises no `line-a2ui-error` (R6 round 2 §2.3, P5).
 
 #### 6.G.3 G3 — Live write-back and value adapters (D24)
 
@@ -2270,7 +2319,7 @@ infra-supervisor edits. Every G row goes through security review, because agent 
   fixed attributes, and binds neither (§10 SD20, SD45, SD46). An attribute a component spec needs beyond
   the list joins it through that row's security review (§6.C.3).
 - `pattern` (main session 2026-12-15): the surface writes an agent-bound `pattern` only when `analyzeRegex(pattern)`
-  returns `ok` (`@a2ui/web_core` 0.16.1 `src/common/regex_subset.js:726`, which applies the 256-code-point cap
+  returns `ok` (`@a2ui/web_core` 0.18.0 `src/common/regex_subset.js:726`, which applies the 256-code-point cap
   `MAX_REGEX_PATTERN_CODE_POINTS` (`:17`), the subset parse (`parseRegexSubset`, `:523`) and then
   `checkRegexSafety` (`:707`)), imported from the package's root entry (`src/index.js:33`), not from the Lit-loading
   `v1_0` barrel (ARCHITECTURE §17.4 `:1711`) `[INFERENCE: the root entry's freedom from lit is checked by an
@@ -2425,13 +2474,13 @@ infra-supervisor edits. Every G row goes through security review, because agent 
 - The value strings are the HTML normalized strings of §6.F.1 (§10 SD25), which are reduced-precision ISO 8601; `min`
   and `max` arrive as ISO date, time or date-time strings. Time zones are not kept, because the machine's values carry
   none (R5 §2.5, §2.6 `[INFERENCE: the probed values were CalendarDate and CalendarDateTime]`). The read path follows
-  the reference renderer (R6 `:109`; `@a2ui/web_core` 0.16.1 `src/universal/basic_catalog/components/DateTimeInput.js:30-76`): for `value`, `min` and `max`, the surface takes the date part and `HH:MM`, and
+  the reference renderer (R6 `:109`; `@a2ui/web_core` 0.18.0 `src/universal/basic_catalog/components/DateTimeInput.js:30-76`): for `value`, `min` and `max`, the surface takes the date part and `HH:MM`, and
   drops seconds and any `Z` or offset without shifting the time `[INFERENCE: whether an offset should shift the time is
   open]`.
 - ARCHITECTURE §17.3 records the A2UI guide's native-picker advice as a documented departure (`:1684`).
 - TextField `longText` → `<line-textarea>` with a surface-created `<textarea>`, and `number` → `<line-number-input>`
   (ARCHITECTURE §17.3 `:1680`; R6 §2.3). G8 runs after C5 and C14 (§6.0).
-- Gate (§10 SD21): `web_core` 0.16.1 tells an absent `enableDate` or `enableTime` from an explicit `false` on the node,
+- Gate (§10 SD21): `web_core` 0.18.0 tells an absent `enableDate` or `enableTime` from an explicit `false` on the node,
   so both flags explicitly `false` render the Field with its label and no control, and both absent render a date field.
 - Acceptance, on both protocol versions in three engines:
   - a ChoicePicker `label` and an option label that contain markup render as text, in the `<legend>` and in the
@@ -2881,7 +2930,7 @@ properties (R7 §2.5, §2.6, §6.3). No test gates SSR (O8 (a)).
 | The reflection hand-off breaks silently when rendering writes `aria-labelledby` or Zag spreads an `undefined` key | Medium (R3 §2.3) | High | The §6.F.1 rule; CDP and Playwright assertions (§7.3) |
 | Playwright 1.65.1's Firefox crashes when axe or a reflection read runs beside a role locator | High (R3 §2.8) | Medium | The §7.6 skip for Field-related rows; the §10 SD27 page split for every page with ARIA element references, reflected or IDREF; no component reads a reflection property until P4; P4 when 1.66 ships |
 | Eight of the nine pre-built machines exceed the 5 KB soft target (Toggle Group, 3,081 B, does not) | High (measured, R8 §2.3) | Low | The per-machine table makes the cost visible (§7.4) |
-| `web_core` 0.16.1 breaks 17 of 571 `line-genui` tests (18 with the exact-pin assertion) and the Storybook Alert fixture | Realised (R6 §2.6) | High | G1's AM settles the five items (§6.G.1) |
+| `web_core` 0.18.0 breaks 17 of 571 `line-genui` tests (18 with the exact-pin assertion) and the Storybook Alert fixture, and `limits.ts` no longer matches it on v0.9 `null` writes and component `catalogId` | Realised (R6 §2.6; R6 round 2 §2.1, §2.6) | High | G1's AM-001 settles the five items and the `limits.ts` alignment (§6.G.1) |
 | Agent form controls join a host-page `<form>` | High (confirmed, R6 §2.4, P6) | High | The surface form rule (§10 SD17); security review of every G row and of the C1, C2 and C5 descriptors, with SD20's before C2 merges (§10 SD45) |
 | A slotted `form=""` opt-out on surface-created native controls behaves differently from the custom-element case | Low `[INFERENCE]` | Medium | The G4 gate (§6.G.4) |
 | Linux WebKit differs from macOS WebKit (focus on mousedown, which triggers the re-render whose click WebKit drops on both platforms) | High (R1 §2.12; R4 §2.7) | Medium | CI before WebKit claims; the re-render rule of §6.C.1 |
@@ -3068,7 +3117,7 @@ SDn" or "Phase 1 SDn", so this spec's SD1 to SD48 and the Phase 1 rows of the sa
 | SD18 | How do A2UI checks reach a control? | The first message of `validationErrors` goes to `custom-validity`, `''` when `isValid`; the Field `error` slot holds every message of `validationErrors`; v1.0 `warning` and `info` results show nowhere in Phase 2, documented; no required indicator is inferred | Every message joined into the validity message, which the UA bubble shows as one string; warnings in the Field `hint` slot, which mixes agent warnings with author hints; `required` and `aria-required` inferred from a `required` check on the bound path, which the upstream reference does not do | R6 §2.2, §4 item 2, §6 Q3 | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
 | SD19 | Where do the A2UI value adapters live? | One explicit adapter per form type in the basic map: CheckBox, boolean ↔ `checked`; TextField, every variant, string ↔ `value`, with `number` writing C14's machine-readable string; Slider, number ↔ `value`; DateTimeInput, the SD25 strings; ChoicePicker, the §6.G.8 table (§6.G.3). The `line` catalog binds element members directly | A value-transform member in the descriptor binding map, which every catalog would carry for an A2UI-only mismatch | R6 §2.1, §4 item 5, §6 Q6; ARCHITECTURE §17.3 `:1651`; coherence review round 15, research lens finding 4 | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
 | SD20 | What happens to v0.9.1 `validationRegexp`, and which `autocomplete` does an agent password field get? | Accept `validationRegexp` and apply nothing, as the upstream reference does, and say so in the agent-facing description. The `autocomplete` token of an agent password field, and passwords in `sendDataModel`, go to G7's security review before merge. Consequence (Miguel 2026-12-03, SD45): the review moves from G7 to the C2 row and runs before C2 merges; G7 applies its outcome. Consequence (Miguel 2026-12-04, SD46): the C2 descriptor's native-control map creates the agent field's `<input type="password">`, so the token the review sets is fixed by the descriptor and never bound (SD45), and the review also decides whether the field's `value` binds | Mapping `validationRegexp` to `pattern`, which would compile it with HTML's `v` flag, while v0.9.1 defines no dialect for it and v1.0's `regex` function uses A2UI's `u` dialect `[INFERENCE: per the HTML spec; R6 §2.3]`; a synthesised `regex` check, which needs a message no one supplied | R6 §2.3, §4 item 7, §6 Q8; §10 SD45, SD46; coherence review round 19, research lens finding 1 (the rationale) | Drafting, row 01-Z34; decision, Miguel 2026-11-30; consequences, Miguel 2026-12-03 and 2026-12-04 | Approved — Miguel 2026-11-30 |
-| SD21 | What does a DateTimeInput with both flags explicitly `false` render? | What the reference renderer renders: the Field with its label and no control. Absent flags mean a date field (`enableDate ?? !enableTime`). G8 gate: `web_core` 0.16.1 tells an absent flag from an explicit `false` on the node | A date field for both explicitly `false`, which departs from the reference renderer | R5 §2.6, §4 item 7, §6 Q9; R6 §2.3 | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
+| SD21 | What does a DateTimeInput with both flags explicitly `false` render? | What the reference renderer renders: the Field with its label and no control. Absent flags mean a date field (`enableDate ?? !enableTime`). G8 gate: `web_core` 0.18.0 (§12 AM-001) tells an absent flag from an explicit `false` on the node | A date field for both explicitly `false`, which departs from the reference renderer | R5 §2.6, §4 item 7, §6 Q9; R6 §2.3; R6 round 2 §2.10, P14 | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
 | SD22 | Does Phase 2 state an SSR authoring rule? | Yes, R7 §6.3 (a): no DOM access beyond the Lit SSR shim in the constructor, `render()` or `willUpdate()`; form attributes read from attributes or reflected properties; the forms guide names the consumer's part; no test gate (§7.8) | SSR recorded as unsupported with no rule, which lets new components break it; shipping SSR support, close to a stream, which O8 (a) excluded | R7 §2.5, §2.6, §6.3, §7 Q6; MANIFESTO Out of Scope `:65` | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
 | SD23 | Where does the showcase read the auto-pair table? | A copy of the PRD §9.5 pair table in `apps/site`, guarded by the S1 test, which compares each accent's pair, as the computed `--line-gray-1` of a scope that has no `data-gray`, with a scope that has the expected `data-gray`, in the same engine; no published change | An `AUTO_PAIR` export in `line-schemas`, a published change in its own row | R10 §3.2, §5 gap 3, §6 Q6 | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
 | SD24 | What are the v1.0 `line` catalog id and file? | Id `https://line-ui.websublime.com/a2ui/v1_0/catalogs/line/v1/catalog.json`, with the protocol segment placed as in the upstream basic ids and `v1` kept as the `line` catalog's own version; emitted to `@websublime/line-genui/catalog.v1_0.json`; `./catalog.json` stays the v0.9.1 catalog | `…/a2ui/catalogs/line/v2/catalog.json`, which spends the catalog's own version on a protocol change; a per-protocol directory of exports, which adds subpaths for one file | R6 §2.5 (P4), §6 Q13; Phase 1 spec §10 SD42; ARCHITECTURE §17.3 `:1661`, `:1663` | Drafting, row 01-Z34; decision, Miguel 2026-11-30 | Approved — Miguel 2026-11-30 |
@@ -3182,7 +3231,7 @@ section answers them as asked.
 | R6 Q9 | Missing labels | Rule: `MISSING_ACCESSIBLE_NAME` | §6.G.7 |
 | R6 Q10 | Slider `step` default and rounding | Rule: the G8 stop formula and tolerance, with the C13 gate | §6.G.8; §6.C.2 C13 |
 | R6 Q11 | ISO forms per flag | SD25 | §6.G.8 |
-| R6 Q15 | The `web_core` 0.16.1 pin AM | Rule | §6.G.1 |
+| R6 Q15 | The `web_core` pin AM, 0.18.0 since §12 AM-001 | Rule | §6.G.1 |
 | R7 Q5 | The `:not(:defined)` warning | Rule | §6.D.2 |
 | R7 Q6 | An SSR-tolerant authoring rule | SD22 | §7.8 |
 | R7 Q7 | Lazy `line-core` sheets | Rule: out of Phase 2 | §2 |
@@ -3294,7 +3343,7 @@ none was open when the spec was approved on 2026-12-16. The items are Q1–Q3, r
   2026-12-04): §10 SD46 supersedes the mechanism, a null restore state, which did not stop Chromium and Firefox from
   saving the submission value; the outcome is unchanged, because PasswordInput's control is now the author's native
   password input, which no engine saves or restores.
-- **Q3 G1 and G2 before the first wave.** Resolved as accepted. G1 (`web_core` 0.16.1) and G2 (the v1.0 catalogs and
+- **Q3 G1 and G2 before the first wave.** Resolved as accepted. G1 (`web_core` 0.18.0, §12 AM-001) and G2 (the v1.0 catalogs and
   per-version descriptor schemas) run before the first wave, so the first-wave descriptors ship in the same PR on both
   protocol versions (plan §2.4); G3 and G4 (the native-control map and the surface form rule) follow them before the
   first wave, by this row's default of 2026-12-02 (§6.0); G7, the TextField and CheckBox mapping, stays after the first
@@ -3314,7 +3363,7 @@ and PROCESS changes stay with the main session.
 | # | Document and locator | Change | When |
 |---|---|---|---|
 | 1 | `docs/PROCESS.md:108`, `:187-188` | `:108`: "the phase spec's file-class table (Phase 1 spec §4)" points at this spec's §4.0. `:187-188`: the record comment follows the release-records contract, which this spec carries in §7.1 by citing Phase 1 spec §7.2 | The Phase 2 ledger PR (plan §4.0, §10 step 6) |
-| 2 | Phase 1 spec §10 SD6 (`docs/specs/01-spec-core-primitives.md:2389`), §6.G.4 pin rule and test (`:1470`, `:1604`), §8 web_core row (`:2241`), §4.1 manifest and its notes (`:186`, `:209`), §6.P.1 install check (`:633`), and each body line that states a `web_core` 0.14.0 behaviour as current (`:1335`, `:1336`, `:1364`, `:1382`, `:1486`, `:1493`, `:1498`, `:1513`, SD54 `:2437`) | `@a2ui/web_core` exactly 0.16.1, with R6 §4 item 12's five items; each 0.14.0 behaviour line re-cites 0.16.1 or is marked as the Phase 1 record; `:1472` (R2's spike ran on 0.14.0) stays as record | G1's first commit (an `AM-nnn` row), after the Phase 1 R1 and R2 probe re-run (§6.G.1) |
+| 2 | Phase 1 spec §10 SD6 (`docs/specs/01-spec-core-primitives.md:2389`), §6.G.4 pin rule and test (`:1470`, `:1604`), §8 web_core row (`:2241`), §4.1 manifest and its notes (`:186`, `:209`), §6.P.1 install check (`:633`), each body line that states a `web_core` 0.14.0 behaviour as current (`:1335`, `:1336`, `:1364`, `:1382`, `:1486`, `:1493`, `:1498`, `:1513`, SD54 `:2437`), and each line that states a 0.14.0 thrown code as what the consumer receives (§6.G.4 Acceptance `:1584`, `:1586`; SD55 `:2438`) | `@a2ui/web_core` exactly 0.18.0, with R6 §4 item 12's five items as §12 AM-001 settles them; `:209` reads six dependencies; `:1486` reflects the single report through the processor's group-level `onError` (AM-001 decision 1); `:1498`, `:1584`, `:1586` and SD55 state the wire codes, `VALIDATION_FAILED` with its JSON Pointer `path`, and `RECURSION_LIMIT_EXCEEDED` and `CATALOG_NOT_FOUND` in place of the 0.14.0 thrown codes (AM-001 decision 2); each 0.14.0 behaviour line re-cites 0.18.0 or is marked as the Phase 1 record; `:1472` (R2's spike ran on 0.14.0) stays as record | G1, as Phase 1 spec AM-129, after §12 AM-001 and before any G1 code; R6 round 2 §2.9 is the Phase 1 R1 and R2 probe re-run against 0.18.0 (§6.G.1) |
 | 3 | Phase 1 spec §10 SD43, SD45, SD51, SD55, §6.G.2 (`docs/specs/01-spec-core-primitives.md:1380`, `:1391-1393`), §6.G.4 (`:1478`, `:1484`, `:1486`, `:1499`), §4.1 `exports` and its notes (`:179-184`, `:208`, `:211`, `:217-218`); `docs/ARCHITECTURE.md:1711` | The v1_0 basic id beside v0_9 (`:1380`); the versions advertised, accepted and emitted (`:1391-1393`); the v1.0 `line` catalog registered under its own id beside the v0.9 one (`:1484`; §10 SD24); `"1.0"` envelopes (`:1486`); `UNSUPPORTED_MESSAGE` for an element that is an envelope of neither accepted version (`:1499`); the `./catalog.v1_0.json` export, a fifth PRD Appendix D surface once item 27's PRD row lands (`:179-184`, `:208`; §10 SD24); the common types are public through the `v0_9` and `v1_0` barrels, both of which load Lit unbundled, and the G2 probe result for the v1_0 bundler drop (`:211`, `:217-218`, `:1478`; §6.G.2). ARCHITECTURE §17.4 (`:1711`) names both barrels, with the v1_0 drop marked `[INFERENCE]`, in v0.8.32 (round 48; the v0.8.32 revision note and AM-128 extended in place); the PRD `./catalog` row is item 27's | G2's first commit for the Phase 1 spec; the ARCHITECTURE line done in this branch, and its `[INFERENCE]` dropped by the main session once G2's probe passes; no component spec depends on it, because the descriptors' per-version schemas do not rest on the bundler drop (§6.G.2) |
 | 4 | Phase 1 spec AM-081 and §6.G.4 Button block | The Button rule becomes the surface form rule for every form participant (§10 SD17) | G4's first commit |
 | 5 | Phase 1 spec §6.G.4 | The agent Button disabled while its checks fail | G5's first commit |
@@ -3373,6 +3422,7 @@ PROCESS §3 requires that any change to this spec after approval lands as a row 
 
 | ID | Date | Trigger | Change | Reason | Evidence |
 |---|---|---|---|---|---|
+| AM-001 | 2026-12-16 | decision — Miguel 2026-12-16, ledger 02-G1 | Edits in place. (1) §6.G.1 targets exactly 0.18.0 and restates the five items of R6 §4 item 12 with Miguel's five decisions. Decision 1 replaces item 1's choice between `reportErrorsOnly` with `errorHandler` and dropping one of the session's two paths. The `catch` in `Session.#apply` stays only to count applied messages and emits nothing, and the session subscribes once to `MessageProcessor.model.onError` instead of each surface's `onError` (R6 round 2 path (b′)). Decision 2 has `line-a2ui-error` carry the wire codes `web_core` reports, `VALIDATION_FAILED` with its JSON Pointer `path` included, with `RECURSION_LIMIT_EXCEEDED` and `CATALOG_NOT_FOUND` in place of the 0.14.0 thrown codes. Decision 3 accepts and records as upstream behaviour the resolution-time expression error that `web_core`'s `NodeResolver` reports twice, which involves no rejected message. Decision 4 makes the read `Session.dataModel(fallbackSurfaceId, version)`, which canonicalises `version` to `v0.9.1` or `1.0` and calls `getRendererDataModel(version)`. Decision 5 moves the v1.0 part of the data-model acceptance to §6.G.2, and G1 proves `v0.9` and `v0.9.1` surfaces through the session. (2) §6.G.1 also adds the `limits.ts` alignment with 0.18.0 (a v0.9 `null` write kept, a v0.9 component's own `catalogId` ignored) and its acceptance. It records as upstream behaviour that later rows inherit `checks` passing only on `valid === true` (G5, G7), an invalid numeric string rendering empty with no error (G8) and nested calls bounded only by payload depth 50. It cites its `web_core` sources at 0.18.0, sets R6 round 2's P8 deltas beside R6's, and keeps the catalog-per-surface, `V09_SPEC_FUNCTIONS`, exact-pin (now 0.18.0), nested `openUrl` and R1 and R2 re-run items, the last now evidenced by R6 round 2 §2.9. (3) §6.G.2 gains the moved acceptance. Its function-set sentence (was `:2204`) names `V10_SPEC_FUNCTION_APIS` (14 names) as the v1.0 specification's set in place of `BASIC_FUNCTIONS` (15, with `@index`). Its `web_core` locators re-cite 0.18.0, with `src/resolution/data-context.js:410-420` (was `:408-418`). (4) The `web_core` locators of §6.G.3 (`pattern`), §6.G.8 (the DateTimeInput read path and the SD21 gate) and §10 SD21 re-cite 0.18.0, where each holds. (5) Source Research lists R6 round 2. §3.1, §4.3, the §6.0 diagram, the §8 `web_core` risk row, the §10.2 R6 Q15 row and §11.1 Q3 name 0.18.0. §11.2 item 2 names 0.18.0, Phase 1 spec AM-129, `:209`'s six dependencies, `:1486`'s single report and the wire codes of `:1498`, `:1584`, `:1586` and SD55. (6) Outside this spec, in the same commit, the Phase 2 plan (§5.2, the §5.5 R6 bullet, the §6 diagram, the §8 risk row and its Status note) and the Task cell of ledger row G1. (7) This row. A grep of `docs/specs`, `docs/plans`, the PRD and ARCHITECTURE for `0.16.1` finds amendment rows and §6.G.1's record of R6 round 2's P8 delta over 0.16.1, and no other line | R6 picked 0.16.1 as `latest` on 2026-11-26. On 2026-12-16 the registry lists 0.17.0 (2026-12-01) and 0.18.0 (2026-12-12, `latest`). A real pin edit to 0.18.0 fails the same 18 of 571 `line-genui` tests as R6's version, and R6 round 2 found two more breaks, both in `limits.ts`. Miguel raised 02-G1 from `task` to `decision`, because the exact pin the approved spec fixes changes, and decided the five forks. On 0.18.0, every option in item 1's choice set loses errors or miscounts applied messages. The v1.0 data-model acceptance needs a `"1.0"` surface, which the session rejects until G2. The old `:2204` called a list that holds `@index` the specification's set | R6 round 2 (`docs/research/02-research-a2ui-form-types-round2.md`) §2.1 (P1), §2.2 (P2, P3, P4), §2.3 (P5), §2.4 (P6), §2.5 (P7), §2.6 (P9), §2.8 (P8), §2.9 (P12, P13), §2.10 (P14), §4 items 1–8, §5 items 1, 3–6 and 8; npm registry, `npm view @a2ui/web_core time dist-tags`, 2026-12-16 (`latest` 0.18.0); `@a2ui/web_core` 0.18.0 `src/catalogs/basic/v1/functions/basic_functions_api.js:266`; `docs/context/02-g1.md`, Decisions |
 
 ---
 
