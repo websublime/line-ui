@@ -1,6 +1,6 @@
 # line://ui — Architecture
 
-**Date:** 2026-11-27
+**Date:** 2026-12-02/16
 **Status:** APPROVED
 **Maintenance:** Living document — updated as architectural decisions evolve.
 **Source:** Extracted from PRD v0.8.3 §3 (Component Architecture) and §9 (Design System — Layered Package Model). Aligned with Manifesto Laws 2, 6, 7, 10 (revised 2026-05-19).
@@ -11,6 +11,8 @@ This document captures the **cross-cutting architectural decisions** that apply 
 ---
 
 ## Revision Notes
+- **v0.8.32 (2026-12-02/16)** — Aligned with the Phase 2 spec draft, coherence reviews rounds 4 to 6, 8, 11, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 31, 35, 36, 37, 38, 42, 43, 44, 47, 48, 50, 51, 52 and 53 (ledger row `01-Z34`, decisions by Miguel on 2026-12-02, 2026-12-03, 2026-12-04 and 2026-12-09, and main-session defaults on 2026-12-03 for the §14.8 `valid` change and the empty Number Input value, on 2026-12-04 for the round 21 to 23 consequences of SD45 and SD46, on 2026-12-09 for the round 25 and round 31 lines, on 2026-12-14 for the round 35 to 38 and 42 to 44 lines, on 2026-12-15 for the round 47, 48, 50, 51 and 52 lines, and on 2026-12-16 for the round 53 lines; record in `docs/context/01-z34.md`). The change is minimal: one §17.3 descriptor field, two §17.3 sentences, one §17.4 sentence, two §16.2 table cells, one §6 sentence, one §13.3 item, one §14.8 table row and note, the PasswordInput lines of rounds 20 to 25, one rule C5 sentence (round 35), the round 36 to 38 lines in §7, §9, §12, §14.4, §14.7, §14.10, §15.1, §16.2, §17.2 and §17.3, the round 42 lines in §2, §6, §8 and §14.5, the round 43 lines in §7, §14.6, §14.10, §15.2 and §17.3, the round 44 line in §15.3, the round 47 lines in §14.4 and §16.2, the round 48 lines in §6 and §17.4, the round 50 lines in §14.4, the round 51 line in §9, the round 52 line in §17.3, and the round 53 lines in §14.8, all extended in place. §17.3 (Descriptors and catalogs) adds the native-control map, through which the surface creates the native control in the slot of Input, Textarea and Fieldset and applies the surface form rule to it, so a `line` catalog node of those components renders with its control; a Fieldset node's children and accessible name go to the native `<fieldset>` (Phase 2 spec §10 SD28). The drift-test sentence adds the native-control map's exception, bounded by the Phase 2 spec §10 SD45 allowlist (Miguel, 2026-12-03), and the Field-wrapping sentence says CheckBox takes its name from its slotted text and a multiple-selection checkbox ChoicePicker from its `<legend>` (Phase 2 spec §6.G.3, §6.G.7, §10 SD29). §16.2's Textarea resize cell says the `auto-resize` prop is the component's own height-only resize, which writes only the `<textarea>`'s height, not a machine (Phase 2 spec §10 SD32), and its NumberInput strategy cell says an empty field submits `""`, because `valueAsNumber` is then `NaN` (Phase 2 spec §6.C.2 C14). §6 (DOM ownership) and §13.3 (DateInput) say DateInput overrides the machine's live-region effect, so the region is created in its own shadow root and never reaches `document.body`, and its segment announcement, so it carries consumer text; the move into the shadow root after start becomes the fallback if the override does not take effect (Phase 2 spec §10 SD39, which supersedes the move of the Z29 review round 1 DateInput ruling). §6 names the call with Zag's assertive level and document, `createLiveRegion({ level: "assertive", document, root })` (round 19). §14.8 (State Reflection) says the `valid` state is not reflected, because the `FormControl` layer and Button reflect only the invalid state, as rule C4 requires; `:valid` still matches natively (Phase 2 spec §6.F.1). Round 20 (Phase 2 spec §10 SD46, Miguel, 2026-12-04): PasswordInput takes the Input shape, so §7, §8, §13.3, §14.4, §14.7, §14.9, §15.1, §16.2, §16.3 and §17.3 name its control as the author's `<input type="password">`, slotted in light DOM, which no engine saves or restores, and the §17.3 native-control map creates it for a `line` catalog node; §8 also names SearchInput as the validating set's text control, by Miguel's revision of plan O1 (Phase 2 spec §10 SD47, 2026-12-04). Round 21 carries SD46 into the §7 participation and validation sentences, the §9 role element, §14.4's password-reveal rules (marked as serving no Phase 2 component), §14.7's mapping (PasswordInput joins the SplitButton row, `common` and `button`), §14.10, §15.3 and rules C4 and C5, and gives the §17.3 native-control map its fixed attributes, PasswordInput's `type="password"` and at most one `autocomplete` token, written once at creation and never bound (Phase 2 spec §10 SD45, SD46). Round 22 names PasswordInput in the §14.8 `:invalid` note, and §15.1, §16.2 and the §16.3 summary say the engine saves no form state for it while hidden, because the reveal returns to `password` on submit, `pagehide`, reset and release (Phase 2 spec §6.C.2 C2); round 23 adds fallback to those triggers; round 24 restates them under the host-write lifecycle rule (Phase 2 spec §10 SD48, Miguel, 2026-12-04): the reveal returns to `password` on submit, `pagehide` and reset, and release and fallback restore the captured `password`; round 25 adds the host's disconnect to release and fallback. Round 25 also rewords §17.4's surface sentence: no other code mutates the surface's DOM except the documented Law 5 writes of the components it renders (Phase 2 spec §7.7, §11.2 item 36). Round 31 adds to the §17.3 native-control map that the surface writes a Fieldset node's `accessibility.description`, with its `accessibility.label`, on the native `<fieldset>` (Phase 2 spec §6.G.3, §11.2 item 38). Round 35 names the Fieldset case in rule C5: the role element is the author's slotted `<fieldset>`, which the host never writes (D19), the name comes from its `<legend>` or an attribute on it, and the agent paths apply the node's name and description there through the `nativeControl` naming kind (Phase 2 spec §6.C.2 C7, §11.2 item 39). Round 36 lands the Phase 2 spec's settled lines: rule C5 adds, in a light-DOM family, the family part that carries the role (Phase 2 spec §6.C.1); §16.2 Select and the rule C3 example say the machine's composed `change` never reaches consumers, because the light-DOM `./select` family does not dispatch it, by not rendering the hidden `<select>` or by overriding the machine's `dispatchChangeEvent`, as the C11 gate decides (Phase 2 spec §6.C.2 C11, §11.2 item 40); §7, §9, §12 and rule C4 name what they left to the Phase 2 spec: the Input, Textarea and PasswordInput hosts are form-associated for their callbacks only (Phase 2 spec §10 SD6, SD46), the validity-change event is `line-validity-change` (SD7), the item tags are `line-radio-group-item` and `line-toggle-group-item` (SD13), the family host applies each part's machine props (SD12), and the host forwards `custom-validity` to its slotted control and reflects the invalid state from it (Phase 2 spec §6.C.2 C1, §11.2 item 10); and §17.3 names `catalog.v1_0.json` beside `catalog.json` (Phase 2 spec §10 SD24, §11.2 item 27). Round 37 states in place the other answers the Phase 2 spec gives: §7 names the controls that emulate implicit submission and the fields that block it (SD5); §9 says Field never writes `for` on an author's `<label>`, which activates natively, and that a script write to the slotted control of Input, Textarea or PasswordInput signals nothing, as for a native control (Phase 2 spec §6.C.2 C1, C6); §14.4 and §14.7 say `<line-fieldset>` restates the `fieldset` rule as `::slotted(fieldset)`, and the Select and Slider fallback sheets point at the component specs (Phase 2 spec §6.C.1, C7); §14.10 says the Category 3 reset gains no rule for the slotted control (C1); §16.2 Select names the implicit-anchor placement (SD14); and §17.3 names DateTimeInput's value strings (SD25) (Phase 2 spec §11.2 item 41). Round 38 says in §15.1 that whether Slider, Select or DateInput renders Zag's hidden input is the component spec's choice, after a three-engine probe that the machine works without it (Phase 2 spec §6.C.1, §11.2 item 41). Round 42 aligns the prose examples with D1 and the Phase 2 spec: the §2 composition example slots an `<input type="email" name="email" required>` in `<line-input>`; the §6 class tree names the `FormControl` mixin (SD1); §8 says no machine stores a form value or validity, which Input, Textarea and PasswordInput keep on the author's slotted control (SD6, SD46) and a `FormControl` control keeps on the host (SD1–SD3), and its custom-machine example becomes a neutral one with no form value, error or validation; and the §14.5 sharing example names `<line-search-input>`, which takes `reset.input.css`, in place of Input, which does not (§14.7) (Phase 2 spec §11.2 item 41). Round 43 says in §7 that the Input, Textarea and PasswordInput hosts set `formAssociated` too, for its callbacks only; the §14.6 and §15.2 class examples extend `FormControl(FormAssociated(LineElement))` (SD1); the §14.10 Category 3 row notes that Input and Textarea carry no label, hint, error or description slots; and the §17.3 native-control map fixes at most one `autocomplete` token (SD45) (Phase 2 spec §11.2 item 41). Round 44 says in §15.3 that neither Firefox nor WebKit has an automation hook, so a component claims autofill detection only where a gate passes and none claims it there (Phase 2 spec §6.C.1, §11.2 item 8). Round 47 names PasswordInput in the §14.4 `reset.button.css` heading, as §14.7 gives it `button` (SD46), and the §16.2 autofill strategy cell says detection holds where a Phase 2 gate passes and none in Firefox or WebKit (§15.3) (Phase 2 spec §11.2 items 8 and 34). Round 48 scopes the §6 graceful-failure sentence: Input, Textarea and PasswordInput are the exception to the fallback template's `setFormValue` wiring, because their author control keeps its own value (SD6, SD46); and §17.4 says the common types come through the `v0_9` and `v1_0` barrels, both of which load Lit unbundled, with the v1_0 bundler drop marked unprobed until the Phase 2 spec's G2 probe (Phase 2 spec §6.G.2, §11.2 items 3 and 6). Round 50 completes the §14.4 `reset.input.css` and `reset.button.css` headings from the §14.7 mapping: Editable, FileUpload and TagInput take `input`, and NumberInput, Chip and AvatarGroup take `button` (Phase 2 spec §11.2 item 34). Round 51 says in the §9 intro that Field also watches `disabled` on the control and its ancestor fieldsets (SD9), re-reads the control's state in a task after its form owner fires `reset`, and reads the slotted native control of `line-input`, `line-password-input` and `line-textarea` by a tag-name match with no import (Phase 2 spec §6.C.2 C6, §11.2 item 41). Round 52 scopes the §17.3 live event to a value-bearing component that emits `line-input`, absent for Button, IconButton and Chip, whose press is the commit (Phase 2 spec §6.G.3, §11.2 item 41). Round 53 says in §14.8 that the reflected states are those a machine or the component owns, not machine state alone, because the `FormControl` layer, or for Input, Textarea and PasswordInput the slotted control, sources `invalid`, `user-invalid`, `disabled`, `required` and `readonly` (Phase 2 spec §10 SD1–SD3, §6.F.1, §11.2 item 41).
+- **v0.8.31 (2026-12-02)** — Aligned with the Phase 2 spec draft, coherence review round 1 (ledger row `01-Z34`, decisions by Miguel on 2026-11-30 and 2026-12-02; record in `docs/context/01-z34.md`). The change is minimal: one §14.8 table row and two sentences rewritten in place. §14.8 (State Reflection) adds the `user-invalid` state, the layer's error-after-interaction state, because `:user-invalid` on a form-associated host never matches in Chromium and WebKit and matches from load in Firefox (Phase 2 spec §10 SD4; Phase 2 research R2 §2.2). §15.3 (Autofill Detection) names the Phase 2 spec C1 row and its per-engine gate as the place that states Input's detection. §16.2 (Number Input) says the `FormControl` layer computes the validity and the machine drives stepping (Phase 2 spec §10 SD3); what the machine does to an out-of-range typed value is a Phase 2 spec C14 gate.
 - **v0.8.30 (2026-11-27)** — Aligned with PRD v0.8.39 (ledger row `01-Z30`, decision by Miguel on 2026-11-27; record in `docs/context/01-z30.md`; Phase 00 spec AM-092). The change is minimal: four §4 table cells.
   - §4 (CSS Customisation — Dual Layer): the palette-token and role-token rows and the `--line-{hue}-contrast` and `--line-{role}-contrast` naming rows say the contrast token is black or white per hue on step 9, one value for the saturated hues and `light-dark(#000, #fff)` for the six gray hues, where they said a static single value that is never `light-dark()`.
 - **v0.8.29 (2026-11-27)** — Aligned with PRD v0.8.38 (ledger row `01-Z29`, decisions D1–D33 by Miguel on 2026-11-27 after the Phase 2 research; record in `docs/context/01-z29.md`). The Phase 2 research notes (`docs/research/02-research-*.md`) contradicted this document in the sections below.
@@ -219,8 +221,8 @@ This document captures the **cross-cutting architectural decisions** that apply 
   <span slot="label">
     Email <line-icon library="lucide" name="info"></line-icon>
   </span>
-  <line-input type="email" required>
-    <line-icon slot="prefix" library="lucide" name="mail"></line-icon>
+  <line-input>
+    <line-icon slot="prefix" library="lucide" name="mail"></line-icon><input type="email" name="email" required>
   </line-input>
   <span slot="hint">We use your email for login</span>
   <span slot="error">
@@ -363,7 +365,7 @@ LitElement
         ├── Metadata mixin (version, docs, qa)
         ├── Direction mixin (LTR/RTL)
         └── FormAssociated mixin (opt-in formAssociated; reuses LineElement internals)
-              │
+              ├── FormControl mixin (the Phase 2 form layer on FormAssociated; Phase 2 spec §10 SD1)
               ├── Pre-built machine components — compose a `LineMachineController`
               │     ├── LineDialog (uses @zag-js/dialog)
               │     └── ...
@@ -386,14 +388,14 @@ A component declares its tier by composing a `LineMachineController` with a pre-
 - **Lit-aware reactivity.** `host.requestUpdate()` is called on each machine state transition, so Lit re-renders deterministically.
 - **Lifecycle management.** By default the machine starts in `hostConnected` (subscribes to state). A component can opt in to a start after its first render instead, and every Phase 2 machine does, because Zag's start effects query the shadow root, which is empty before the first render; the slider thumb then stays hidden and the checkbox press tracking never binds. The later start fixed both only with a template that renders every part with its final `id` and `role` before the machine starts, so an opted-in component's first render meets that condition (Phase 2 research R1 §2.2, §5 item 2). Phase 1 components keep the default, which is revisited at the Phase 2 exit. The machine stops in `hostDisconnected` (unsubscribes). No manual `connectedCallback`/`disconnectedCallback` plumbing in component subclasses.
 - **Host props into the machine.** The controller hands the component's props function to the machine at start and calls `updateProps({})` on every host update. The empty patch adds no props source and still notifies the machine, so it re-reads the live function. A component declares its machine props as a function of its properties, so controlled props and prop `watch` effects follow host property changes.
-- **Graceful failure (Manifesto Law 9).** If the machine fails to start, or an action, an effect or a props update throws at run time, the controller flags fallback mode and the component renders a static state. A form control's fallback template wires its controls to `setFormValue`, so the form value matches what the fallback shows. No uncaught error propagates. [INFERENCE: the run-time catch is not probed. Zag runs actions in a microtask of `send`, outside the controller's `try` around start (Phase 2 research R1 §2.10, §7 Q4), so the Phase 2 spec probes where the controller can catch them.]
+- **Graceful failure (Manifesto Law 9).** If the machine fails to start, or an action, an effect or a props update throws at run time, the controller flags fallback mode and the component renders a static state. A form control's fallback template wires its controls to `setFormValue`, so the form value matches what the fallback shows, except Input, Textarea and PasswordInput, whose author control keeps its own value (Phase 2 spec §10 SD6, SD46). No uncaught error propagates. [INFERENCE: the run-time catch is not probed. Zag runs actions in a microtask of `send`, outside the controller's `try` around start (Phase 2 research R1 §2.10, §7 Q4), so the Phase 2 spec probes where the controller can catch them.]
 - **DOM ownership (Manifesto Law 5).** Machine effects inside the component's own tree, such as Zag writing `checked`, `value` or focus on an element of its shadow root, belong to the component's reactive cycle. On author-supplied light DOM a component writes only in these ways:
   - it sets standard properties and calls standard methods on a native control it adopts from its slot, such as `value`, `setCustomValidity()`, ARIA reflection properties and the height that auto-resize sets (§15.1);
   - an orchestrator such as Field sets ARIA reflection properties on the control it orchestrates (§9);
   - a host that manages `line-*` children (a group or family host) writes documented hooks on them, such as ButtonGroup's roving `tabindex` and position;
   - Button creates a transient native submitter in the author's form and removes it in the same task.
 
-  No component restructures author DOM, and no component or machine effect appends a node to `document.body`. `@zag-js/date-input` 1.49.0 appends a `role="alert"` live region to `document.body` per instance and offers no `root` or opt-out. Until upstream adds one, DateInput moves that region into its own shadow root right after the machine starts (§13.3).
+  No component restructures author DOM, and no component or machine effect appends a node to `document.body`. `@zag-js/date-input` 1.49.0 appends a `role="alert"` live region to `document.body` per instance by default. DateInput overrides the machine's `setupLiveRegion` effect, so the region is created in its own shadow root from the start (`createLiveRegion({ level: "assertive", document, root })`), and its `announceSegmentValue` action, so the announcement carries consumer text (Phase 2 spec §10 SD39) [INFERENCE: the override path is read from source; a Phase 2 spec probe gate]. If the override does not take effect, DateInput falls back to moving that region into its own shadow root right after the machine starts (§13.3).
 - **Single import surface.** Re-exports `normalizeProps`, `spreadProps`, `mergeProps`, `VanillaMachine` and the type `Attrs` from `@zag-js/vanilla`, so component authors import from one place: `@websublime/line-core/machine`. It leaves out `toStyleString`, which `@zag-js/vanilla` has exported since 1.44.0. **No component imports `@zag-js/vanilla` directly** — the adapter is the single point of maintenance for Zag API changes. Note: `bindable` is **not** re-exported because `@zag-js/vanilla` does not publicly export it. It is an internal Zag helper accessed inside machine configs via the `context({ bindable })` callback (see §8 example).
 
 There is **no first-party Lit adapter in Zag's monorepo** (`packages/frameworks/` contains only `preact`, `react`, `solid`, `svelte`, `vanilla`, `vue`) — `LineMachineController` is the line://ui adapter, authored in Phase 0 (PRD §7.2).
@@ -406,15 +408,15 @@ There is **no first-party Lit adapter in Zag's monorepo** (`packages/frameworks/
 
 ## 7. Form Association Strategy
 
-Form controls participate in native HTML `<form>` elements in one of two ways (MANIFESTO Law 7). Input and Textarea take an author's native `<input>` or `<textarea>`, slotted in light DOM, as their control. That control is the only form participant, with or without JavaScript (§15.1). Every other form control sets `static formAssociated = true` and uses `ElementInternals`, through the opt-in `FormAssociated` mixin in the base class.
+Form controls participate in native HTML `<form>` elements in one of two ways (MANIFESTO Law 7). Input, Textarea and PasswordInput take an author's native `<input>`, `<textarea>` or `<input type="password">`, slotted in light DOM, as their control (Phase 2 spec §10 SD46). That control is the only form participant, with or without JavaScript (§15.1). Every other form control participates through `ElementInternals` (`static formAssociated = true`, through the opt-in `FormAssociated` mixin in the base class); the hosts of Input, Textarea and PasswordInput set it too, for its callbacks only (below).
 
 **What the platform provides to a form-associated element:**
 
 - A focused `<line-button type="submit">` submits its form on Enter or Space. Implicit submission (Enter in a text field) never picks a custom element as the form's default button, because the platform considers only native submit buttons (WICG/webcomponents#814; spec `0002-button.md`)
-- Enter in a form-associated text control submits nothing by itself, because implicit submission does not cross the shadow boundary. A control may reproduce the HTML implicit-submission algorithm, which clicks the form's default button, and that emulation counts as native semantics (MANIFESTO Law 7). The Phase 2 spec states which controls run it and which fields block it (Phase 2 research R2 §2.5, §4 item 5, §6 Q7)
+- Enter in a form-associated text control submits nothing by itself, because implicit submission does not cross the shadow boundary. A control may reproduce the HTML implicit-submission algorithm, which clicks the form's default button, and that emulation counts as native semantics (MANIFESTO Law 7). SearchInput, NumberInput and DateInput run it on Enter, and Editable never does, because Enter commits its edit. The default button is the form's first native submit button, which the emulation clicks when it is enabled and leaves alone when it is disabled; with none, it calls `requestSubmit()` when the form owns at most one blocking field, counting native text-like inputs, the slotted controls of Input and PasswordInput among them, and the emulating controls (Phase 2 spec §10 SD5; Phase 2 research R2 §2.5, §4 item 5, §6 Q7)
 - `<line-search-input name="q">` appears in `FormData` through `setFormValue()`
 - `form.reset()` and `<line-button type="reset">` run each element's `formResetCallback`. The platform resets nothing inside a shadow root, so the component resets its value, its inner control and its state there (Phase 2 research R2 §2.3)
-- Constraint attributes (`required`, `pattern`, `minlength`) on a form-associated host do nothing by themselves. The component computes its validity and sets it through `setValidity()` with an anchor (R2 §2.1). The slotted native control of Input and Textarea validates natively
+- Constraint attributes (`required`, `pattern`, `minlength`) on a form-associated host do nothing by themselves. The component computes its validity and sets it through `setValidity()` with an anchor (R2 §2.1). The slotted native control of Input, Textarea and PasswordInput validates natively
 - `:invalid`/`:valid` CSS pseudo-classes work
 - `form.checkValidity()` and `form.reportValidity()` work
 
@@ -423,7 +425,7 @@ Form controls participate in native HTML `<form>` elements in one of two ways (M
 - No `<line-form>` wrapper component. Each framework has its own form management solutions. Nice-to-have post-1.0.
 - No cross-field validation orchestration. This is application-level logic.
 
-**Form-associated components:** Button, PasswordInput, SearchInput, DateInput, Select, Checkbox, RadioGroup, Switch, NumberInput, Editable, ToggleGroup, Slider, Combobox, DatePicker, TimePicker, ColorPicker, PinInput, Rating, RangeSlider, FileUpload, TagInput, MentionInput, SearchField. Input and Textarea are not on the list, because their slotted native control is the form participant; a host that submitted a value of its own would submit it twice (Phase 2 research R7 §2.3). Whether their hosts set `formAssociated` for its callbacks, without a form value, is left to the Phase 2 spec (R7 §7 Q2).
+**Form-associated components:** Button, SearchInput, DateInput, Select, Checkbox, RadioGroup, Switch, NumberInput, Editable, ToggleGroup, Slider, Combobox, DatePicker, TimePicker, ColorPicker, PinInput, Rating, RangeSlider, FileUpload, TagInput, MentionInput, SearchField. Input, Textarea and PasswordInput are not on the list, because their slotted native control is the form participant; a host that submitted a value of its own would submit it twice (Phase 2 research R7 §2.3), and for PasswordInput the engine would also save that value in its form state, which it never does for a native password input (Phase 2 spec §10 SD46). Their hosts set `formAssociated` for its callbacks only, without a form value (Phase 2 spec §10 SD6, SD46; R7 §7 Q2).
 
 ---
 
@@ -437,23 +439,23 @@ Form controls participate in native HTML `<form>` elements in one of two ways (M
 | **Custom machine** | Uses `createMachine()` from `@zag-js/core` | Interactive components with states where no pre-built machine exists | Input, Textarea, Field, Tag Input, Search Field |
 | **Static** | No machine | Purely presentational components with zero interaction state | Badge, Separator, Skeleton, VisuallyHidden, Center |
 
-PasswordInput runs a custom machine: Miguel settled its tier on 2026-11-27 (ledger row `01-Z29`), when he made it the form-associated text control of the Phase 2 validating set, so `@zag-js/password-input` 1.49.0 is not used. DateInput is pre-built on `@zag-js/date-input` 1.49.0 (§13.3).
+PasswordInput runs a custom machine: Miguel settled its tier on 2026-11-27 (ledger row `01-Z29`), when he made it the form-associated text control of the Phase 2 validating set, so `@zag-js/password-input` 1.49.0 is not used. Since 2026-12-04 its control is the author's slotted `<input type="password">`, and the machine holds only the visibility (Phase 2 spec §10 SD46); SearchInput then became the validating set's text control (Phase 2 spec §10 SD47). DateInput is pre-built on `@zag-js/date-input` 1.49.0 (§13.3).
 
 **Why custom machines for "simple" components like Input:**
 
-Components like Input, Textarea, and Field have rich interaction states: focus/blur, error/invalid, disabled, readonly, empty/filled, loading, required. With a custom Zag.js machine, every interactive component gets: explicit state transitions, computed states (derived on read; the vanilla adapter does not memoize them), controlled/uncontrolled via `bindable`, guards preventing invalid transitions, watch for reactive side effects, and inspector integration. Controlled props and prop `watch` effects follow the host because the machine reads its props through a function and the controller passes every host update to it (§6).
+Components like Input, Textarea, and Field have rich interaction states: focus/blur, error/invalid, disabled, readonly, empty/filled, loading, required. With a custom Zag.js machine, every interactive component gets: explicit state transitions, computed states (derived on read; the vanilla adapter does not memoize them), controlled/uncontrolled values via `bindable` where the machine drives a value, guards preventing invalid transitions, watch for reactive side effects, and inspector integration. The machine never stores a form value or validity: Input, Textarea and PasswordInput keep both on the author's slotted control (Phase 2 spec §10 SD6, SD46), and a `FormControl` control keeps them on the host, where the layer computes validity and the machine only drives the value (Phase 2 spec §10 SD1–SD3). Controlled props and prop `watch` effects follow the host because the machine reads its props through a function and the controller passes every host update to it (§6).
 
 **Lifecycle and integration.** Both pre-built and custom machines are wired into the component via `LineMachineController` (see §6). The component creates the machine config (or imports a pre-built one), instantiates the controller in its constructor (`#ctrl = new LineMachineController(this, { machine, props })`, with `props` a function of the host properties), and the controller handles `subscribe / start / stop / updateProps / requestUpdate` automatically. Component code never imports `@zag-js/vanilla` directly.
 
-**Custom machine example — Input:**
+**Custom machine example (illustrative; not a form control, see above):**
 
 ```typescript
 import { createMachine } from '@zag-js/core';
 import { LineMachineController, normalizeProps, spreadProps } from '@websublime/line-core/machine';
 
-const machine = createMachine<InputSchema>({
+const machine = createMachine<ExampleSchema>({
   props({ props }) {
-    return { disabled: false, required: false, readOnly: false, ...props }
+    return { disabled: false, readOnly: false, ...props }
   },
   initialState() {
     return "idle"
@@ -465,12 +467,12 @@ const machine = createMachine<InputSchema>({
         value: prop("value"),
         onChange(value) { prop("onChange")?.({ value }) }
       })),
-      error: bindable(() => ({ defaultValue: "" })),
+      highlighted: bindable(() => ({ defaultValue: false })),
     }
   },
   computed: {
     isEmpty({ context }) { return context.get("value") === "" },
-    isInvalid({ context }) { return context.get("error") !== "" },
+    isHighlighted({ context }) { return context.get("highlighted") },
   },
   states: {
     idle: {
@@ -478,7 +480,7 @@ const machine = createMachine<InputSchema>({
     },
     focused: {
       on: {
-        BLUR: { target: "idle", actions: ["validate"] },
+        BLUR: { target: "idle", actions: ["clearHighlight"] },
         CHANGE: { actions: ["setValue"] },
       }
     }
@@ -497,7 +499,7 @@ Zag.js provides `ListCollection` and `TreeCollection` from `@zag-js/collection`.
 
 ## 9. Field Architecture
 
-The Field is the orchestrator that connects labels, hints, errors, and required indicators to any form control, native or line. It does not import any specific control — it uses `<slot>`, native events and the control's `validity`.
+The Field is the orchestrator that connects labels, hints, errors, and required indicators to any form control, native or line. It does not import any specific control — it uses `<slot>`, native events and the control's `validity`. It also watches `disabled` on the control and its ancestor fieldsets through a `MutationObserver`, re-reads the control's state in a task after its form owner fires `reset`, and, for `line-input`, `line-password-input` and `line-textarea`, matched by tag name with no import, reads the host's slotted native control (Phase 2 spec §6.C.2 C6, §10 SD9).
 
 **Slots:** `label` (free content), `default` (the form control), `hint` (help text), `error` (error message — visible in error state).
 
@@ -506,9 +508,9 @@ The Field is the orchestrator that connects labels, hints, errors, and required 
 **State detection priority:**
 1. Explicit props — `<line-field error>` overrides everything
 2. Native events from the control, for any control — `focusin` and `focusout` for focus, `input` and `line-change` or the native `change` for value, and `invalid` in the capture phase for validity, with a re-read of `control.validity` after each (Phase 2 research R3 §2.5)
-3. The validity-change event of a line control, for a validity change that no user event signals, such as external `custom-validity` or A2UI checks. The Phase 2 spec names it (R3 §7 Q5)
+3. The validity-change event of a line control, for a validity change that no user event signals, such as external `custom-validity` or A2UI checks: `line-validity-change`, with `detail: { valid, message }` (Phase 2 spec §10 SD7; R3 §7 Q5)
 
-**Label connection:** element reflection. The Field writes `control.ariaLabelledByElements` (the slotted label) and `control.ariaDescribedByElements` (the hint, and the error while it is shown) on the slotted control. A native control uses them as is. A line control overrides both accessors and forwards them to the element that carries its role (§17.2 C5); for Input and Textarea that element is the author's slotted control, a reflection-property write that MANIFESTO Law 5 allows (§6). Its rendering, Lit or Zag `spreadProps`, never writes `aria-labelledby` or `aria-describedby` on that element, because writing or removing the attribute clears the reflected elements (Phase 2 research R3 §2.3, §5 items 1–2). ID references do not cross the shadow boundary. An `aria-labelledby` ID on the child host names a `generic` host and leaves an inner role element unnamed in Chromium, Firefox and Safari. A host role through `ElementInternals` names the host and leaves an inner native element unnamed. Reference target ships only in Chromium and forwards only references that point at the host, such as `<label for>`, not an `aria-labelledby` written on the host (R3 §6 item 1). The Field also forwards clicks on its label to `.focus()` on the control; whether a slotted `<label for>` replaces that forwarding is left to the Phase 2 spec (R3 §7 Q3).
+**Label connection:** element reflection. The Field writes `control.ariaLabelledByElements` (the slotted label) and `control.ariaDescribedByElements` (the hint, and the error while it is shown) on the slotted control. A native control uses them as is. A line control overrides both accessors and forwards them to the element that carries its role (§17.2 C5); for Input, Textarea and PasswordInput (Phase 2 spec §10 SD46) that element is the author's slotted control, a reflection-property write that MANIFESTO Law 5 allows (§6). Its rendering, Lit or Zag `spreadProps`, never writes `aria-labelledby` or `aria-describedby` on that element, because writing or removing the attribute clears the reflected elements (Phase 2 research R3 §2.3, §5 items 1–2). ID references do not cross the shadow boundary. An `aria-labelledby` ID on the child host names a `generic` host and leaves an inner role element unnamed in Chromium, Firefox and Safari. A host role through `ElementInternals` names the host and leaves an inner native element unnamed. Reference target ships only in Chromium and forwards only references that point at the host, such as `<label for>`, not an `aria-labelledby` written on the host (R3 §6 item 1). The Field forwards clicks on any other label content to `.focus()` on the control and never writes `for` on an author's `<label>` (MANIFESTO Law 5, §6); an author `<label for>` activates natively, through `delegatesFocus` or the Input, Textarea and PasswordInput host, and names the control through Field's references or the label writer (Phase 2 spec §6.C.2 C6, §10 SD43; R3 §7 Q3).
 
 **Required indicator:** `::part(indicator)` — consumer/theme styles it. Uses the shared `indicator` part name from §5 (semantic: "state indicator").
 
@@ -516,8 +518,8 @@ The Field is the orchestrator that connects labels, hints, errors, and required 
 
 **Field-compatible controls:** any control, native or line, that the Field reads through the native events and `validity` above and focuses with `.focus()`. A line control also:
 1. Emits `line-change` on commit and `line-input` with `detail.value` on every live edit (§17.2, rules C3 and C9)
-2. Emits the validity-change event when its validity changes without a user event
-3. Overrides `ariaLabelledByElements` and `ariaDescribedByElements` and forwards them to its role element, which for Input and Textarea is the author's slotted control (§6, MANIFESTO Law 5)
+2. Emits the validity-change event when its validity changes without a user event. For Input, Textarea and PasswordInput, a script write to the slotted control's `value` or a direct `setCustomValidity()` on it signals nothing, as for a native control (Phase 2 spec §6.C.2 C1)
+3. Overrides `ariaLabelledByElements` and `ariaDescribedByElements` and forwards them to its role element, which for Input, Textarea and PasswordInput is the author's slotted control (§6, MANIFESTO Law 5; Phase 2 spec §10 SD46)
 
 `line-focus` and `line-blur` are not part of the contract, because `focusin` and `focusout` cross the shadow boundary and carry the same information (R3 §2.5). `change` does not cross it, which is why a line control emits `line-change`.
 
@@ -609,7 +611,7 @@ A button must not drag in a dialog.
 | `./radio-group` | line-radio-group and its item tag |
 | `./toggle-group` | line-toggle-group and its item tag |
 
-The Phase 2 spec names the Radio Group and Toggle Group item tags (R8 §6 item 2) and states which family part applies which machine props (R4 §6 Q5). A radio in an item's own shadow root does not join its group (R1 §2.9, probe P3), so the Radio Group spec is approved only after its item shape passes that probe.
+The Radio Group and Toggle Group item tags are `line-radio-group-item` and `line-toggle-group-item` (Phase 2 spec §10 SD13; R8 §6 item 2), and the family host applies each part's machine props to its `line-*` parts (Phase 2 spec §10 SD12; R4 §6 Q5). A radio in an item's own shadow root does not join its group (R1 §2.9, probe P3), so the Radio Group spec is approved only after its item shape passes that probe.
 
 **Examples of independent entrypoints:** `./button`, `./icon-button`, `./button-group`, `./split-button`, `./input`, `./password-input`, `./search-input`, `./date-input`, `./textarea`, `./field`, `./fieldset`, `./checkbox`, `./switch`, `./slider`, `./number-input`, `./editable`, `./icon`, `./alert`, `./chip`, `./avatar`, `./avatar-group`, `./presence`, `./spinner`.
 
@@ -640,9 +642,9 @@ Architectural decisions for specific components that were debated and resolved. 
 ### 13.3 Input Decomposition
 
 - **Input** — Custom machine around an author's native `<input>`, slotted in light DOM, which stays the form control (§7, §15.1). Slots: prefix/suffix and the control. Detects autofill where the Phase 2 spec verifies it (§15.3).
-- **PasswordInput** — Separate. Internal `toggle` part (not slot) because it must coordinate `type` toggle.
+- **PasswordInput** — Separate. Custom machine around an author's native `<input type="password">`, slotted in light DOM, which stays the form control (§7, §15.1; Phase 2 spec §10 SD46). Internal `toggle` part (not slot) because it must coordinate the adopted control's `type` toggle.
 - **SearchInput** — Separate. Internal `clear` part (not slot) because it must call `CLEAR` on machine.
-- **DateInput** — Separate, Phase 2, pre-built on `@zag-js/date-input`: locale-aware editable segments (`role="spinbutton"`), with a time-only mode for the A2UI DateTimeInput (§17.3). No popup. Different from DatePicker (Phase 4). The machine appends its live region to `document.body`, so DateInput moves that region into its own shadow root right after start (§6, MANIFESTO Law 5). That move is a probe gate of the Phase 2 spec [INFERENCE: unprobed], and a failed probe goes back to Miguel. An upstream `root` option or opt-out would replace it.
+- **DateInput** — Separate, Phase 2, pre-built on `@zag-js/date-input`: locale-aware editable segments (`role="spinbutton"`), with a time-only mode for the A2UI DateTimeInput (§17.3). No popup. Different from DatePicker (Phase 4). The machine appends its live region to `document.body` by default, so DateInput overrides the machine's live-region effect to create the region in its own shadow root, and its segment announcement to carry consumer text (§6, MANIFESTO Law 5; Phase 2 spec §10 SD39). The override is a probe gate of the Phase 2 spec [INFERENCE: unprobed]; if it does not take effect, DateInput moves the region into its shadow root right after start, and the row goes back to Miguel. An upstream `root` option or opt-out would replace the override.
 - **Textarea** — Separate, Custom machine around an author's native `<textarea>`, slotted in light DOM, which stays the form control (§7, §15.1). Auto-resize.
 
 ### 13.4 DateInput vs DatePicker
@@ -764,7 +766,7 @@ a {
 }
 ```
 
-#### `reset.input.css` — PasswordInput, SearchInput, NumberInput, Combobox
+#### `reset.input.css` — SearchInput, NumberInput, Combobox, Editable, FileUpload, TagInput
 
 ```css
 input {
@@ -807,7 +809,7 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
   display: none;
 }
 
-/* Password reveal icon (Edge/Chrome) */
+/* Password reveal icon (Edge/Chrome). Since Phase 2 spec §10 SD46 no Phase 2 component renders a password input in a shadow root, so these rules serve no Phase 2 component */
 input[type="password"]::-ms-reveal,
 input[type="password"]::-webkit-credentials-auto-fill-button {
   display: none;
@@ -850,7 +852,7 @@ input:-webkit-autofill:focus {
 }
 ```
 
-#### `reset.button.css` — Button, IconButton, SplitButton
+#### `reset.button.css` — Button, IconButton, SplitButton, PasswordInput, NumberInput, Chip, AvatarGroup
 
 ```css
 button {
@@ -902,7 +904,7 @@ textarea::placeholder {
 
 #### `reset.select.css` — a `<select>` in a fallback template
 
-`<line-select>` renders no native `<select>`, and a `<select>` in a shadow root never submits, so its value reaches the form only through the host's `setFormValue` (Phase 2 research R4 §2.1). The sheet serves a fallback template (§6) that renders a `<select>` and forwards its value through `setFormValue`. Whether Select's fallback renders one is left to the Phase 2 spec.
+`<line-select>` renders no native `<select>`, and a `<select>` in a shadow root never submits, so its value reaches the form only through the host's `setFormValue` (Phase 2 research R4 §2.1). The sheet serves a fallback template (§6) that renders a `<select>` and forwards its value through `setFormValue`. Whether Select's fallback renders one is left to the component spec (Phase 2 spec §6.C.1 Fallback).
 
 ```css
 select {
@@ -923,7 +925,7 @@ select {
 
 #### `reset.range.css` — an `<input type="range">` in a fallback template
 
-`<line-slider>` renders no range input: Zag's slider keeps a hidden text input for its form wiring only (Phase 2 research R1 §2.3). The sheet serves a fallback template (§6) that renders an `<input type="range">` and forwards its value through `setFormValue`. Whether the Slider fallback renders one is left to the Phase 2 spec.
+`<line-slider>` renders no range input: Zag's slider keeps a hidden text input for its form wiring only (Phase 2 research R1 §2.3). The sheet serves a fallback template (§6) that renders an `<input type="range">` and forwards its value through `setFormValue`. Whether the Slider fallback renders one is left to the component spec (Phase 2 spec §6.C.1 Fallback).
 
 ```css
 input[type="range"] {
@@ -1003,7 +1005,7 @@ summary::marker {
 
 #### `reset.fieldset.css` — the native fieldset that `<line-fieldset>` wraps
 
-`<line-fieldset>` wraps an authored native `<fieldset>` and its `<legend>` in light DOM (§15.1), where a shadow-root sheet does not reach. The sheet keeps its rules for that fieldset; where it applies is left to the Phase 2 spec (Phase 2 research R9 §6 Q2).
+`<line-fieldset>` wraps an authored native `<fieldset>` and its `<legend>` in light DOM (§15.1), where a shadow-root sheet does not reach. The sheet's bare `fieldset` and `legend` selectors reach nothing slotted, so `<line-fieldset>` restates the `fieldset` rule as `::slotted(fieldset)` in its own styles, and a slotted `<legend>` takes consumer CSS (Phase 2 spec §6.C.2 C7; Phase 2 research R9 §6 Q2).
 
 ```css
 fieldset {
@@ -1104,7 +1106,7 @@ export const scrollbarReset = createSheet(scrollbarCSS);
 | **Build** | Vite `?inline` reads each CSS file and embeds it as a JavaScript string constant. Tree-shaking removes unused modules. |
 | **Runtime** | `createSheet()` runs once per module (singleton). Creates a `CSSStyleSheet` object in memory. |
 | **Adoption** | Components declare resets in `static styles`. Lit merges them with component-specific styles into `adoptedStyleSheets`. |
-| **Instances** | 1000 `<line-input>` instances share the same `inputReset` object by reference. Zero duplication. |
+| **Instances** | 1000 `<line-search-input>` instances share the same `inputReset` object by reference. Zero duplication. |
 
 **Browser support for `adoptedStyleSheets`:** Chrome 73+, Firefox 101+, Safari 16.4+. All within line://ui's target (latest 2 stable).
 
@@ -1117,7 +1119,7 @@ Each component declares exactly which reset modules it needs:
 import { commonReset, inputReset } from '@websublime/line-core/styles';
 import { css } from 'lit';
 
-class LineSearchInput extends LineElement {
+class LineSearchInput extends FormControl(FormAssociated(LineElement)) {
   static styles = [commonReset, inputReset, css`
     :host { display: inline-flex; }
     /* component-specific styles */
@@ -1166,7 +1168,7 @@ class LineTable extends LineElement {
 import { commonReset, rangeReset } from '@websublime/line-core/styles';
 import { css } from 'lit';
 
-class LineSlider extends LineElement {
+class LineSlider extends FormControl(FormAssociated(LineElement)) {
   static styles = [commonReset, rangeReset, css`
     :host { display: block; }
   `];
@@ -1183,8 +1185,8 @@ Which modules each component category uses:
 |-----------|:--------:|:-------:|:--------:|:----------:|:--------:|:-------:|:----------:|:---------:|:----------:|:-------:|:-----------:|
 | Button, IconButton | x | | x | | | | | | | | |
 | ButtonGroup | x | | | | | | | | | | |
-| SplitButton | x | | x | | | | | | | | |
-| PasswordInput, SearchInput | x | x | | | | | | | | | |
+| SplitButton, PasswordInput (`button` for its `toggle` part; Phase 2 spec §10 SD46) | x | | x | | | | | | | | |
+| SearchInput | x | x | | | | | | | | | |
 | Input, DateInput | x | | | | | | | | | | |
 | NumberInput | x | x | x | | | | | | | | |
 | Textarea | x | | | | | | | | | | |
@@ -1206,11 +1208,11 @@ Which modules each component category uses:
 | TagInput | x | x | | | | | | | | | |
 | Rating | x | | | | | | | | | | |
 
-`fallback` marks a sheet that serves only the component's fallback template (§6), when that template renders the native element. `wrapped` marks the native `<fieldset>` that `<line-fieldset>` wraps in light DOM (§14.4). No Phase 2 component has a `<textarea>` in its shadow root, so `reset.textarea.css` leaves the mapping and stays published.
+`fallback` marks a sheet that serves only the component's fallback template (§6), when that template renders the native element. `wrapped` marks the native `<fieldset>` that `<line-fieldset>` wraps in light DOM, which the component styles by restating the sheet's `fieldset` rule as `::slotted(fieldset)` (§14.4; Phase 2 spec §6.C.2 C7). No Phase 2 component has a `<textarea>` in its shadow root, so `reset.textarea.css` leaves the mapping and stays published.
 
 ### 14.8 State Reflection — Pseudo-Class Equivalents
 
-Some native pseudo-classes match a component host and some do not. On the host, `:hover`, `:active` and `:focus` match as on any element, and `:disabled` matches a disabled form-associated host such as `line-button` but not one that is not form-associated, such as `line-icon-button`. `:focus-visible` does not match the host when the focused element is in its shadow root. Probed for Button and IconButton in chromium, firefox and webkit (`packages/line-components/__tests__/integration/state-styling/state-styling.e2e.ts`). For the states a machine owns, line://ui provides two parallel APIs:
+Some native pseudo-classes match a component host and some do not. On the host, `:hover`, `:active` and `:focus` match as on any element, and `:disabled` matches a disabled form-associated host such as `line-button` but not one that is not form-associated, such as `line-icon-button`. `:focus-visible` does not match the host when the focused element is in its shadow root. Probed for Button and IconButton in chromium, firefox and webkit (`packages/line-components/__tests__/integration/state-styling/state-styling.e2e.ts`). For the states a machine or the component owns, line://ui provides two parallel APIs:
 
 **API 1: Host data attributes** (works everywhere, simple CSS selectors)
 
@@ -1228,7 +1230,7 @@ line-input:state(disabled) { /* disabled state */ }
 line-input:state(invalid) { /* invalid state */ }
 ```
 
-**Both APIs reflect the same machine state simultaneously.** `LineElement` attaches `ElementInternals` for every component and keeps it in an ES `#private` field. Subclasses reach it through a Symbol key that `line-core` exports, and the `FormAssociated` mixin reuses it. The key is a plain `Symbol(...)`, not `Symbol.for`. The key's description is `line.internals`, not `internals` or `privateInternals`, and the accessor lives on the prototype, so axe's WCCG lookup does not find it (R8 §2.4; Phase 1 spec §10 SD19 as amended by AM-002 and AM-004, task C23). The base class handles the wiring:
+**Both APIs reflect the same state simultaneously.** `LineElement` attaches `ElementInternals` for every component and keeps it in an ES `#private` field. Subclasses reach it through a Symbol key that `line-core` exports, and the `FormAssociated` mixin reuses it. The key is a plain `Symbol(...)`, not `Symbol.for`. The key's description is `line.internals`, not `internals` or `privateInternals`, and the accessor lives on the prototype, so axe's WCCG lookup does not find it (R8 §2.4; Phase 1 spec §10 SD19 as amended by AM-002 and AM-004, task C23). The base class handles the wiring:
 
 ```typescript
 // In @websublime/line-core
@@ -1253,7 +1255,7 @@ protected reflectState(name: string, active: boolean) {
 
 **Complete state mapping:**
 
-| Machine state | Host attribute | CustomStateSet | Replaces native |
+| State | Host attribute | CustomStateSet | Replaces native |
 |---------------|---------------|---------------|-----------------|
 | focused | `data-focused` | `:state(focused)` | `:focus` |
 | focus-visible | `data-focus-visible` | `:state(focus-visible)` | `:focus-visible` |
@@ -1265,7 +1267,8 @@ protected reflectState(name: string, active: boolean) {
 | checked | `data-checked` | `:state(checked)` | `:checked` |
 | indeterminate | `data-indeterminate` | `:state(indeterminate)` | `:indeterminate` |
 | invalid | `data-invalid` | `:state(invalid)` | `:invalid` (also works natively via `setValidity()`) |
-| valid | `data-valid` | `:state(valid)` | `:valid` (also works natively via `setValidity()`) |
+| user-invalid | `data-user-invalid` | `:state(user-invalid)` | `:user-invalid` (on a form-associated host Chromium and WebKit never match it and Firefox matches it from load, so the component sets this state: invalid after a user edit and `focusout`, or after an `invalid` event; Phase 2 spec §10 SD4; Phase 2 research R2 §2.2) |
+| valid | not reflected (Phase 2 spec §6.F.1) | not reflected (Phase 2 spec §6.F.1) | `:valid` (works natively via `setValidity()`) |
 | empty | `data-empty` | `:state(empty)` | `:placeholder-shown` |
 | filled | `data-filled` | `:state(filled)` | -- |
 | loading | `data-loading` | `:state(loading)` | -- |
@@ -1276,7 +1279,7 @@ protected reflectState(name: string, active: boolean) {
 | autofill | `data-autofill` | `:state(autofill)` | `:-webkit-autofill` |
 | open | `data-open` | `:state(open)` | `:open` |
 
-**Note on `:valid` / `:invalid`:** These two are special — they work natively on form-associated custom elements via `ElementInternals.setValidity()`. We still reflect them as data attributes and CustomStateSet for consistency, but the native pseudo-classes also work. A consumer can use EITHER `line-search-input:invalid` OR `line-search-input[data-invalid]` OR `line-search-input:state(invalid)`. On Input and Textarea, the slotted native control carries `:invalid` (§7).
+**Note on `:valid` / `:invalid`:** These two are special — they work natively on form-associated custom elements via `ElementInternals.setValidity()`. We reflect only the invalid state, as a data attribute and CustomStateSet (rule C4; Phase 2 spec §6.F.1), and the native pseudo-classes work for both. A consumer can use EITHER `line-search-input:invalid` OR `line-search-input[data-invalid]` OR `line-search-input:state(invalid)`. On Input, Textarea and PasswordInput, the slotted native control carries `:invalid` (§7; Phase 2 spec §10 SD46).
 
 **Note on `error`:** its meaning is per component. On Field it is a shown validation error, which is the explicit `error` prop or the control invalid after interaction (§9). On Avatar it is an image load failure (spec `0009-avatar.md`). A control's validity is the `invalid` state.
 
@@ -1312,7 +1315,7 @@ line-input[data-focus-visible]::part(root) {
 this.attachShadow({ mode: 'open', delegatesFocus: true });
 ```
 
-Useful for PasswordInput, SearchInput and NumberInput — clicking anywhere on the component focuses the internal `<input>`. Input and Textarea need none, because their native control is slotted in light DOM (§15.1). Supported in Chrome 53+, Firefox 94+, Safari 15+.
+Useful for SearchInput and NumberInput — clicking anywhere on the component focuses the internal `<input>`. Input, Textarea and PasswordInput need none, because their native control is slotted in light DOM (§15.1). Supported in Chrome 53+, Firefox 94+, Safari 15+.
 
 ### 14.10 Consumer-Side Reset for Slotted Content
 
@@ -1333,13 +1336,13 @@ Every reset rule sits inside the cascade layer `line` (`@layer line`, PRD §9.12
 |---|----------|-------------------|----------------|
 | 1 | Global slotted content | Any element with a `line-*` class | Margin, padding, font inheritance, list-style, media sizing on common HTML elements (`h1`–`h6`, `p`, `ul`, `ol`, `img`, `svg`, etc.) |
 | 2 | Field component | `line-field` | Labels, hint/error slots — margin, padding, font inheritance |
-| 3 | Form-adjacent components | `line-input`, `line-textarea`, `line-select`, `line-number-input`, `line-combobox`, `line-pin-input` | Labels, hint/error/description slots — margin, padding, font inheritance |
+| 3 | Form-adjacent components | `line-input`, `line-textarea`, `line-select`, `line-number-input`, `line-combobox`, `line-pin-input` | Labels, hint/error/description slots — margin, padding, font inheritance (Input and Textarea carry no such slots: they slot `prefix`, the author's control and `suffix`, so the rule matches nothing there; Phase 2 spec §6.C.2 C1, C5) |
 | 4 | Content containers | `line-card`, `line-dialog`, `line-alert`, `line-drawer`, `line-popover`, `line-tooltip`, `line-callout`, `line-banner` | Headings, paragraphs, lists — margin, padding, list-style |
 | 5 | Navigation components | `line-tabs`, `line-breadcrumb`, `line-menu`, `line-pagination`, `line-navigation-menu` | Links, lists — text-decoration, color, margin, padding, list-style |
 | 6 | Slotted button resets | `line-dialog`, `line-alert`, `line-drawer`, `line-toolbar`, `line-card` | Bare `<button>` elements — appearance, background, border, cursor |
 | 7 | Slotted table resets | `line-card`, `line-dialog`, `line-drawer` | `<table>`, `<th>`, `<td>` — border-collapse, spacing, alignment |
 
-Input and Textarea slot an author's native `<input>` or `<textarea>` (§15.1). Category 3 does not style that control; the consumer styles it directly, and whether this reset gains a rule for it is left to the Phase 2 spec.
+Input, Textarea and PasswordInput slot an author's native `<input>`, `<textarea>` or `<input type="password">` (§15.1; Phase 2 spec §10 SD46). Category 3 does not style that control; the consumer styles it directly, and this reset gains no rule for it (Phase 2 spec §6.C.2 C1).
 
 **Example (field component):**
 
@@ -1361,13 +1364,13 @@ Input and Textarea slot an author's native `<input>` or `<textarea>` (§15.1). C
 
 ### 15.1 When to Use Native Elements Inside Shadow DOM
 
-Some components need a native HTML element because certain platform APIs are only available on native elements. Input, Textarea and Fieldset take that element from the author, slotted in light DOM. The other components below render it inside their shadow DOM.
+Some components need a native HTML element because certain platform APIs are only available on native elements. Input, Textarea, PasswordInput and Fieldset take that element from the author, slotted in light DOM. The other components below render it inside their shadow DOM.
 
 **Components whose native element is the author's, slotted in light DOM:**
 
 | Component | Slotted element | What it gives |
 |-----------|-----------------|---------------|
-| Input | `<input>` | Form participation before upgrade and without JavaScript, native validity, reset, `form=`, fieldset disabling, implicit submission and `<label for>` naming (Phase 2 research R7 §3.2); IME composition, autofill, password managers, selection API (`setSelectionRange`, `selectionStart`), mobile keyboard hints (`inputmode`, `enterkeyhint`), speech-to-text |
+| Input, PasswordInput | `<input>`; PasswordInput's is `<input type="password">` (Phase 2 spec §10 SD46) | Form participation before upgrade and without JavaScript, native validity, reset, `form=`, fieldset disabling, implicit submission and `<label for>` naming (Phase 2 research R7 §3.2); IME composition, autofill, password managers, selection API (`setSelectionRange`, `selectionStart`), mobile keyboard hints (`inputmode`, `enterkeyhint`), speech-to-text; for PasswordInput, password-manager detection in light DOM and no saved form state for the password while hidden; the reveal returns to `password` on submit, `pagehide` and reset, and release, the host's disconnect and fallback restore the captured `password` (Phase 2 spec §6.C.2 C2 gate; §10 SD48) |
 | Textarea | `<textarea>` | The same form participation; IME, selection API, speech-to-text, undo/redo stack |
 | Fieldset | `<fieldset>` with its `<legend>` | Disabled propagation to every descendant native control and form-associated element, nesting and the first-legend rule (Phase 2 research R9 §2.10, mechanism C). `<line-fieldset>` reads the fieldset and never writes it. The A2UI surface creates the native fieldset when it renders a `<line-fieldset>` (§17.3) |
 
@@ -1377,7 +1380,7 @@ MANIFESTO Law 1 covers the zones a component renders. The slotted `<input>`, `<t
 
 | Component | Internal element | APIs that require it |
 |-----------|-----------------|---------------------|
-| PasswordInput | `<input type="password">` | Password manager detection (1Password, Bitwarden, LastPass look for this) |
+| PasswordInput | none since Phase 2 spec §10 SD46: its `<input type="password">` is the author's, slotted in light DOM (table above) | — |
 | SearchInput | `<input>` | Autofill, IME |
 | FileUpload | `<input type="file">` | OS file dialog (no JS API exists to open it) |
 | NumberInput | `<input type="text">` with the machine's `inputmode` (§16.2) | Mobile numeric keyboard |
@@ -1387,7 +1390,7 @@ MANIFESTO Law 1 covers the zones a component renders. The slotted `<input>`, `<t
 | Component | Hidden input | Role |
 |-----------|--------------|------|
 | Checkbox, Radio, Switch | Zag's visually hidden `<input>` | The focus, keyboard and accessible node. `ElementInternals` carries the form value; the inner input has no form owner in a shadow root and never joins the form (Phase 2 research R1 §2.3) |
-| Slider, Select, DateInput | Zag's hidden input | Zag's own form wiring only, which has no form owner in a shadow root. `ElementInternals` carries the form value, and whether the component renders the hidden input at all is left to the Phase 2 spec. DateInput's segments are `<span contenteditable role="spinbutton">` elements, so it needs no native input for IME or navigation (Phase 2 research R5 §2.2) |
+| Slider, Select, DateInput | Zag's hidden input | Zag's own form wiring only, which has no form owner in a shadow root. `ElementInternals` carries the form value, and whether the component renders the hidden input at all is the component spec's choice, after a three-engine probe that the machine works without it (Phase 2 spec §6.C.1). DateInput's segments are `<span contenteditable role="spinbutton">` elements, so it needs no native input for IME or navigation (Phase 2 research R5 §2.2) |
 
 **Components that do NOT need a native element:**
 
@@ -1398,7 +1401,7 @@ Range Slider, Color Picker, Date Picker (calendar UI), Rating, Toggle Group, Com
 When a native element lives inside the shadow DOM, the custom element must delegate certain APIs that only exist on the native element:
 
 ```typescript
-class LineSearchInput extends LineElement {
+class LineSearchInput extends FormControl(FormAssociated(LineElement)) {
   get #input(): HTMLInputElement {
     return this.shadowRoot!.querySelector('input')!;
   }
@@ -1429,7 +1432,7 @@ line-search-input::part(input) {
 
 ### 15.3 Autofill Detection
 
-Browser autofill forces a background colour (typically light yellow) that cannot be prevented via CSS alone. The `reset.input.css` module includes an animation-based detection trick. It was observed in Chromium only (Phase 2 research R2 §2.6). BCD marks Firefox's `:autofill` and `:-webkit-autofill` as matching username and password fields only, and WebKit was not observable, so the Phase 2 spec verifies the other engines before a component claims detection there. The sheet lives in a shadow root and does not reach the slotted `<input>` of Input, so the Phase 2 spec also states how Input detects autofill. The trick in the sheet reads as follows.
+Browser autofill forces a background colour (typically light yellow) that cannot be prevented via CSS alone. The `reset.input.css` module includes an animation-based detection trick. It was observed in Chromium only (Phase 2 research R2 §2.6). BCD marks Firefox's `:autofill` and `:-webkit-autofill` as matching username and password fields only, and WebKit was not observable; neither Firefox nor WebKit has an automation hook, so a component claims detection only where a gate passes and none claims it in Firefox or WebKit (Phase 2 spec §6.C.1). The sheet lives in a shadow root and does not reach the slotted `<input>` of Input or PasswordInput, so the Phase 2 spec's C1 row states how Input detects autofill: the host reflects `data-autofill` and `:state(autofill)` from the slotted `<input>`'s `:autofill`, under a gate proven per engine (Phase 2 spec §6.C.2 C1). PasswordInput claims no autofill detection in any engine (Phase 2 spec §6.C.2 C2). The trick in the sheet reads as follows.
 
 ```css
 /* Already in reset.input.css */
@@ -1496,7 +1499,7 @@ This is the fundamental reason line://ui exists. If browsers let you fully style
 |---|---|
 | **Problem** | Chrome/Safari: `::-webkit-inner-spin-button { display: none }` works. Firefox: `appearance: textfield` removes them BUT also changes the input's validation behaviour. There is no way in Firefox to hide the arrows while keeping `type="number"` validation. |
 | **Affects** | `<line-number-input>` |
-| **line://ui strategy** | Use `<input type="text">` with the `inputmode` the Zag number-input machine sets, and no `pattern="[0-9]*"`, which would reject the locale-formatted display (decimals, negatives, group separators). This gives the mobile numeric keyboard without native spinner arrows in ANY browser. Validation is handled by the Zag.js machine, not native number type. The form value is machine-readable (`String(valueAsNumber)`), never the formatted display that the machine's own input submits in light DOM (Phase 2 research R1 §2.8). The Phase 2 spec confirms the `inputmode` in three engines. `::part(increment)` and `::part(decrement)` are parts the component renders, not custom elements. |
+| **line://ui strategy** | Use `<input type="text">` with the `inputmode` the Zag number-input machine sets, and no `pattern="[0-9]*"`, which would reject the locale-formatted display (decimals, negatives, group separators). This gives the mobile numeric keyboard without native spinner arrows in ANY browser. The `FormControl` layer computes the validity (`rangeUnderflow`, `rangeOverflow`, `stepMismatch`, `badInput`), not the native number type, and the Zag.js machine drives stepping (Phase 2 spec §10 SD3). What the machine does to an out-of-range typed value is a Phase 2 spec C14 gate. The form value is the machine-readable `String(valueAsNumber)`, or `""` when the field is empty (Phase 2 spec C14), never the formatted display that the machine's own input submits in light DOM (Phase 2 research R1 §2.8). The Phase 2 spec confirms the `inputmode` in three engines. `::part(increment)` and `::part(decrement)` are parts the component renders, not custom elements. |
 
 #### Select — Dropdown Options List
 
@@ -1504,7 +1507,7 @@ This is the fundamental reason line://ui exists. If browsers let you fully style
 |---|---|
 | **Problem** | `<option>` elements inside a `<select>` dropdown are rendered by the OS in Firefox 159, where they cannot be styled with CSS. Chromium 159 and WebKit 27.2 style them through customizable select (`appearance: base-select`, `::picker(select)`), which Firefox lacks (Phase 2 research R4 §2.1). `appearance: none` removes the select arrow but does NOT affect the dropdown list. |
 | **Affects** | Any component using native `<select>` for the dropdown |
-| **line://ui strategy** | `<line-select>` does NOT use a native `<select>` element. It runs `@zag-js/select` with a custom trigger and listbox in all three engines, as the `./select` light-DOM family (§12). The listbox reaches the top layer through the HTML `popover` attribute and is placed with CSS anchor positioning or Zag's popper, with no Phase 3 component (Phase 2 research R4 §2.3); the Phase 2 spec picks the placement. Options are `<line-select-item>` custom elements. No native `<option>` elements exist. Form value is set via `ElementInternals.setFormValue()`, and the machine's composed `change` stops at the shadow root (§17.2 C3). Zag 1.49.0 has typeahead and no search, so Select adds a search field with combobox semantics (PRD §4.2; Phase 2 research R4 §2.2). |
+| **line://ui strategy** | `<line-select>` does NOT use a native `<select>` element. It runs `@zag-js/select` with a custom trigger and listbox in all three engines, as the `./select` light-DOM family (§12). The listbox reaches the top layer through the HTML `popover` attribute and is placed with CSS anchor positioning on the implicit anchor (`showPopover({ source: trigger })`), with no positioner part, so Zag's popper writes nothing, and with no Phase 3 component (Phase 2 spec §10 SD14; Phase 2 research R4 §2.3). Options are `<line-select-item>` custom elements. No native `<option>` elements exist. Form value is set via `ElementInternals.setFormValue()`, and the machine's composed `change` never reaches consumers (§17.2 C3): the family is light DOM, so no shadow root stops it, and the family does not render the hidden `<select>` or overrides the machine's `dispatchChangeEvent`, as the Phase 2 spec's C11 gate decides (Phase 2 spec §6.C.2 C11). Zag 1.49.0 has typeahead and no search, so Select adds a search field with combobox semantics (PRD §4.2; Phase 2 research R4 §2.2). |
 
 #### Select — Mobile OS Picker (iOS Flipwheel, Android Spinner)
 
@@ -1536,7 +1539,7 @@ This is the fundamental reason line://ui exists. If browsers let you fully style
 |---|---|
 | **Problem** | When a browser autofills an `<input>`, it forces a background colour that CANNOT be prevented via CSS. `background: transparent !important` is ignored. |
 | **Affects** | Any component with `<input>` in shadow DOM |
-| **line://ui strategy** | Mitigation, not solution. The `reset.input.css` includes the `transition: background-color 5000s` hack that delays the forced background indefinitely. The animation-based autofill detection (section 15.3) reflects `data-autofill` on the host so consumers can apply their own override styling. This is the best possible workaround — no library has a complete fix. |
+| **line://ui strategy** | Mitigation, not solution. The `reset.input.css` includes the `transition: background-color 5000s` hack that delays the forced background indefinitely. The animation-based autofill detection (section 15.3) reflects `data-autofill` on the host so consumers can apply their own override styling, where a Phase 2 gate passes; none in Firefox or WebKit (§15.3). This is the best possible workaround — no library has a complete fix. |
 
 #### Password Managers — Shadow DOM Detection
 
@@ -1544,7 +1547,7 @@ This is the fundamental reason line://ui exists. If browsers let you fully style
 |---|---|
 | **Problem** | Password managers (1Password, Bitwarden, LastPass) look for `<input type="password">` to inject their autofill UI. Some managers detect inputs inside shadow DOM, some don't. |
 | **Affects** | `<line-password-input>` |
-| **line://ui strategy** | `<line-password-input>` always uses a real `<input type="password">` inside shadow DOM. The `name` and `autocomplete` attributes are forwarded from the host to the internal input. This maximises compatibility. Managers that don't support shadow DOM detection will miss it — this is a known limitation of ALL Web Component form libraries. |
+| **line://ui strategy** | `<line-password-input>` adopts the author's `<input type="password">`, slotted in light DOM, so a manager that scans the document finds it before upgrade, after it and without JavaScript, and the author sets `name` and `autocomplete` on it directly. The engine saves and restores nothing for it while hidden, as for any native password input; the reveal returns to `password` on submit, `pagehide` and reset, and release, the host's disconnect and fallback restore the captured `password` (Phase 2 spec §10 SD46, SD48; §6.C.2 C2 gate). What stays best effort is each manager's own heuristics. |
 
 #### Scrollbar — Firefox Styling Limitations
 
@@ -1568,7 +1571,7 @@ This is the fundamental reason line://ui exists. If browsers let you fully style
 |---|---|
 | **Problem** | `resize: none` removes the handle completely. But if you WANT a resize handle with custom styling, there is no standard pseudo-element. Chrome/Safari have `::-webkit-resizer` but Firefox has nothing. |
 | **Affects** | `<line-textarea>` |
-| **line://ui strategy** | Textarea's `<textarea>` is the author's, slotted in light DOM (§15.1), so native resize is on by default and the consumer's CSS controls it; `reset.textarea.css` sets `resize: none` only on a `<textarea>` in a shadow root. `<line-textarea>` also exposes an `auto-resize` prop (machine-driven auto-height). A custom resize handle rendered as `::part(resize-handle)` is a nice-to-have post-1.0. |
+| **line://ui strategy** | Textarea's `<textarea>` is the author's, slotted in light DOM (§15.1), so native resize is on by default and the consumer's CSS controls it; `reset.textarea.css` sets `resize: none` only on a `<textarea>` in a shadow root. `<line-textarea>` also exposes an `auto-resize` prop, a height-only resize of the component's own that writes only the adopted `<textarea>`'s height while it is adopted (Phase 2 spec §10 SD32). A custom resize handle rendered as `::part(resize-handle)` is a nice-to-have post-1.0. |
 
 ### 16.3 Summary — Strategy Per Case
 
@@ -1582,12 +1585,12 @@ This is the fundamental reason line://ui exists. If browsers let you fully style
 | File dialog | **Hidden native** — invisible `<input type="file">`, custom visible UI | Hidden file input |
 | Color dialog | **Avoid** — fully custom color picker UI | No native color input |
 | Autofill forced background | **Mitigate** — delay hack + detection + state reflection | Native input (unavoidable) |
-| Password manager detection | **Best effort** — real `<input type="password">` + attribute forwarding | Native password input |
+| Password manager detection | **Best effort** — the author's `<input type="password">`, slotted in light DOM (Phase 2 spec §10 SD46) | Native password input (author's) |
 | Scrollbar styling (Firefox) | **Replace** — custom scrollbar overlay, native hidden | Native scrollbar hidden |
 | Details animation | **Avoid** — custom disclosure components with Presence | No native details |
 | Textarea resize handle | **Consumer** — the slotted `<textarea>` takes the consumer's `resize`; custom auto-resize via prop | Native textarea (author's) |
 
-**Pattern summary:** The dominant strategy is **avoidance** — don't use the native element that causes the problem. Render custom UI powered by Zag.js machines. Use `ElementInternals` for form integration. The native element only appears when there is literally no alternative (file dialog, password manager detection, text input for IME/autofill), and Input, Textarea and Fieldset take it from the author in light DOM (§15.1).
+**Pattern summary:** The dominant strategy is **avoidance** — don't use the native element that causes the problem. Render custom UI powered by Zag.js machines. Use `ElementInternals` for form integration. The native element only appears when there is literally no alternative (file dialog, password manager detection, text input for IME/autofill), and Input, Textarea, PasswordInput and Fieldset take it from the author in light DOM (§15.1).
 
 ---
 
@@ -1630,9 +1633,9 @@ Every component spec states these rules in its Agent contract section (PRD §8.1
 |---|------|
 | C1 | Every public input is a JSON-serialisable attribute or property (string, number, boolean, string enum, string array, number array). An input that JSON cannot carry either gets a JSON-serialisable alternative or stays out of the descriptor's prop schema, and the spec's Agent contract section records the reason. |
 | C2 | Slots are documented with `@slot` and classified as single (`ComponentId`) or multiple (`ChildList`). |
-| C3 | Events are documented with `@fires` and a typed `detail`, and every event name carries the `line-` prefix (Law 2, §9). A value-bearing component is one whose descriptor binding map names a value prop. It emits `line-change` with `detail.value` on commit and `line-input` with `detail.value` on live edits. No component dispatches an unprefixed `input` or `change` event. The rule covers every event the component's code dispatches, its machine's included, so a machine event such as `@zag-js/select`'s composed `change` stops at the component's shadow root. Trusted `input` and `beforeinput` events that the browser fires on an inner native control cross the shadow boundary and pass; each component spec documents them (Phase 2 research R1 §2.5). |
-| C4 | Form-associated components (§7) expose `value` as a property and accept external validity. An attribute or property sets custom validity through the `FormAssociated` mixin's `setValidity` and reflects the invalid state (`data-invalid` and `:state(invalid)`, §14.8). Input and Textarea expose `value` and accept external validity too. MANIFESTO Law 5 lets them set `value` and call `setCustomValidity()` on their slotted native control (§6); the Phase 2 spec states the mechanism and whether the host also reflects the state (Phase 2 research R7 §7 Q2). The visible message stays in `<line-field>`'s `error` slot, which the renderer fills. |
-| C5 | The host accepts `aria-label` and `aria-description`, or a documented label property. The component applies the accessible name to the element that carries the role, which is either the host itself, the inner focusable element (§14.9 `delegatesFocus`) or, for Input and Textarea, the author's slotted control. A form control also accepts `ariaLabelledByElements` and `ariaDescribedByElements` on its host and forwards them to that element (§9). |
+| C3 | Events are documented with `@fires` and a typed `detail`, and every event name carries the `line-` prefix (Law 2, §9). A value-bearing component is one whose descriptor binding map names a value prop. It emits `line-change` with `detail.value` on commit and `line-input` with `detail.value` on live edits. No component dispatches an unprefixed `input` or `change` event. The rule covers every event the component's code dispatches, its machine's included, so a machine event such as `@zag-js/select`'s composed `change` never reaches consumers: it stops at the component's shadow root or, in a light-DOM family such as `./select`, is not dispatched (Phase 2 spec §6.C.2 C11). Trusted `input` and `beforeinput` events that the browser fires on an inner native control cross the shadow boundary and pass; each component spec documents them (Phase 2 research R1 §2.5). |
+| C4 | Form-associated components (§7) expose `value` as a property and accept external validity. An attribute or property sets custom validity through the `FormAssociated` mixin's `setValidity` and reflects the invalid state (`data-invalid` and `:state(invalid)`, §14.8). Input, Textarea and PasswordInput expose `value` and accept external validity too (Phase 2 spec §10 SD46). MANIFESTO Law 5 lets them set `value` and call `setCustomValidity()` on their slotted native control (§6); the host forwards its `custom-validity` through `setCustomValidity()` on that control and reflects `data-invalid` and `:state(invalid)` from the control's validity (Phase 2 spec §6.C.2 C1; R7 §7 Q2). The visible message stays in `<line-field>`'s `error` slot, which the renderer fills. |
+| C5 | The host accepts `aria-label` and `aria-description`, or a documented label property. The component applies the accessible name to the element that carries the role, which is either the host itself, the inner focusable element (§14.9 `delegatesFocus`), for Input, Textarea and PasswordInput, the author's slotted control (Phase 2 spec §10 SD46) or, in a light-DOM family, the family part that carries the role (Phase 2 spec §6.C.1). For Fieldset, the role element is the author's slotted `<fieldset>`, which the host never writes, so the host forwards no name: the group's name comes from its `<legend>` or an attribute on that `<fieldset>`, and the agent paths apply the node's name and description there through the `nativeControl` naming kind (§17.3; Phase 2 spec §6.C.2 C7). A form control also accepts `ariaLabelledByElements` and `ariaDescribedByElements` on its host and forwards them to that element (§9). |
 | C6 | Semantic variants, when a component has them, are reflected attributes with closed enums. A variant may change the defaults of the component's own `--line-{component}-*` tokens on `:host` and adds no other CSS rule. Consumers override those tokens or `::part()` as for any other default. |
 | C7 | CEM JSDoc is complete, with `@summary`, `@slot`, `@csspart`, `@cssprop`, `@fires` and `@deprecated`. |
 | C8 | Rendering with missing or partial props degrades to an empty or neutral state. |
@@ -1644,19 +1647,20 @@ Every component spec states these rules in its Agent contract section (PRD §8.1
 - A descriptor holds these fields:
   - the catalog name, the tag, and `load()`, which imports the component subpath;
   - the prop schema and the slot map;
-  - the binding map (prop → property or attribute, a surface lookup such as Icon `name` → `iconMap` (Phase 1 spec AM-071), a text binding, which writes the prop's string as the host's text content, such as Chip `label` (Phase 1 spec AM-092), or a URL binding, which runs the prop's URL through the surface's URL policy and sets the attribute only to an allowed URL, such as Avatar `src` (Phase 1 spec AM-094); the value prop; the commit event that §17.2 rule C9 names; the live event, `line-input` for a value-bearing component, on which the surface also writes the value back to the data model, so a bound value updates on each edit as A2UI v0.9.1 and v1.0 require (Phase 2 research R6 §5 item 1));
+  - the native-control map, which names the native element the surface creates in a component's slot when the component's form control is an author's native element, such as Input's `<input>`, PasswordInput's `<input type="password">`, Textarea's `<textarea>` and Fieldset's `<fieldset>` and `<legend>`, the props bound to that element, and the attributes fixed on it, which are only PasswordInput's `type="password"` and at most one `autocomplete` token, written once at creation, before the element is appended, and never bound; the surface applies the Phase 2 surface form rule to it, as to every native control it creates, and for Fieldset it places the node's children inside the native `<fieldset>` after its `<legend>` and writes the node's `accessibility.label` and `accessibility.description` on that `<fieldset>`, not on the host (Phase 2 spec §10 SD17, SD28, SD45, SD46);
+  - the binding map (prop → property or attribute, a surface lookup such as Icon `name` → `iconMap` (Phase 1 spec AM-071), a text binding, which writes the prop's string as the host's text content, such as Chip `label` (Phase 1 spec AM-092), or a URL binding, which runs the prop's URL through the surface's URL policy and sets the attribute only to an allowed URL, such as Avatar `src` (Phase 1 spec AM-094); the value prop; the commit event that §17.2 rule C9 names; the live event, `line-input`, for a value-bearing component that emits it (absent for Button, IconButton and Chip, whose press is the commit; Phase 2 spec §6.G.3), on which the surface also writes the value back to the data model, so a bound value updates on each edit as A2UI v0.9.1 and v1.0 require (Phase 2 research R6 §5 item 1));
   - the action map (prop → DOM event);
   - the accessibility requirements and the agent-facing description;
   - an optional tool description, which a descriptor sets when its agent-facing description names props the frontend tool lacks (Phase 1 spec AM-086);
   - the `agentExposed` flag, which defaults to `true`.
 - Descriptors are written on the Zod 3 API and reuse the `@a2ui/web_core` common-type schemas (`DynamicString`, `ComponentId`, `ChildList`, `Action` and their siblings) in the catalogs. Only the Zod 3 API composes with those schemas. Each descriptor declares its props once, and its Zod schema per protocol version derives from that declaration on the `@a2ui/web_core/v0_9` or `@a2ui/web_core/v1_0` common types (Phase 2 research R6 §2.5).
 - The Custom Elements Manifest enriches descriptions and deprecations. It cannot be the only source, because its types are plain text and it carries no ARIA metadata. Form association appears in it only as the inherited static member `formAssociated`.
-- A drift test fails when a descriptor names an attribute, property, slot or event that the `line-components` `custom-elements.json` lacks (Phase 1 spec §10 SD26). An action-map event that the descriptor marks native, such as `click`, is a DOM event the manifest does not list, so the test checks it against a fixed list of DOM event names instead (Phase 1 spec AM-067, AM-070). For a surface-lookup binding, such as Icon `name` → `iconMap`, the test checks the members the entry sets (`library`, `name`, `weight`, `mirror`) and not the surface key (Phase 1 spec AM-072). A text binding names no manifest member, so the test skips it (Phase 1 spec AM-092). A URL binding is checked through the attribute it sets, such as `src` (Phase 1 spec AM-094).
+- A drift test fails when a descriptor names an attribute, property, slot or event that the `line-components` `custom-elements.json` lacks (Phase 1 spec §10 SD26). An action-map event that the descriptor marks native, such as `click`, is a DOM event the manifest does not list, so the test checks it against a fixed list of DOM event names instead (Phase 1 spec AM-067, AM-070). For a surface-lookup binding, such as Icon `name` → `iconMap`, the test checks the members the entry sets (`library`, `name`, `weight`, `mirror`) and not the surface key (Phase 1 spec AM-072). A text binding names no manifest member, so the test skips it (Phase 1 spec AM-092). A URL binding is checked through the attribute it sets, such as `src` (Phase 1 spec AM-094). A prop the native-control map binds targets the native element, which the manifest does not describe, so the test checks it against a fixed list of that element's attributes and properties (the Phase 2 spec §10 SD45 allowlist; Phase 2 spec §6.G.3).
 - A coverage test fails when a `@websublime/line-components` component in the CEM has no descriptor. `<line-a2ui-surface>` lives in `line-genui`, so the test does not cover it.
 - Every component keeps a descriptor. A component that makes no sense to an agent carries `agentExposed: false` with a reason, and the emitters leave flagged descriptors out of the catalogs and the frontend-tool schemas.
 - The emitters produce the A2UI v0.9.1 catalog JSON for the `line` catalog and the frontend-tool schemas (`{name, description, parameters}`). A tool's `description` is the descriptor's tool description when it has one and its agent-facing description otherwise (Phase 1 spec AM-086). Phase 2 adds the A2UI v1.0 `line` and `basic` catalogs beside v0.9.1 (PRD §7.4). The v1.0 `line` catalog has its own `catalogId`, because a v0.9 and a v1.0 catalog under one id leave v1.0 surfaces on the v0.9 catalog (R6 §2.5).
 - line://ui ships two catalogs, versioned independently.
-  - The `line` catalog carries the full vocabulary under its own versioned `catalogId`. Any incompatible change gets a new id. `@websublime/line-genui/catalog.json` holds its emitted JSON.
+  - The `line` catalog carries the full vocabulary under its own versioned `catalogId`. Any incompatible change gets a new id. `@websublime/line-genui/catalog.json` holds its emitted v0.9.1 JSON, and `@websublime/line-genui/catalog.v1_0.json` the v1.0 `line` catalog under its own id (Phase 2 spec §10 SD24).
   - A2UI v0.9.1 publishes no standalone catalog meta-schema, so the `line` catalog is checked against published artifacts. Its inline form validates against `client_capabilities.json#/$defs/Catalog`, `web_core` reads it back with `Catalog.fromJson`, and its `validationSchema` compiles.
   - The `basic` catalog registers line components under the A2UI basic catalog id `https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json`, so agents that know only the basic catalog render with line://ui. Its JSON Schema is A2UI's own, so line://ui registers implementations under the upstream id and does not re-emit it. The v0.9.1 protocol examples and `@ag-ui/a2ui-middleware` use other ids. The v0.9.1 implementation answers only to the v0_9 id, and the AG-UI recipe server sets `defaultCatalogId` to it (Phase 1 spec §10 SD43). The v1.0 implementation registers under the v1_0 basic catalog id. One session serves both protocol versions and reads the data model per version (R6 §5 item 7).
 - Frontend-tool parameters are literal and flat. They carry no `$ref`, `oneOf`, `allOf`, recursion or open maps, and no A2UI common types or dynamic bindings. The emitted tool definitions are accepted by OpenAI and Anthropic in strict mode and by Gemini. Strict mode needs `additionalProperties: false` on every object, and Gemini `parameters` allows neither `additionalProperties` nor `const`. The emitter therefore builds one flat literal model per descriptor and serialises it per provider. Gemini gets `parameters` with `nullable` (Phase 1 spec §10 SD48). The catalogs keep the common types and dynamic bindings, and the flat rule does not cover them.
@@ -1673,18 +1677,18 @@ Coverage of the `basic` catalog grows by phase. An unmapped basic type renders a
 | Row, Column, List | `<line-stack>` | 1 |
 | Divider | `<line-separator>` | 1 |
 | Button | `<line-button>`, disabled while its node's checks fail, as A2UI v0.9.1 and v1.0 require (from Phase 2) | 1 |
-| TextField | `<line-input>` with the native `<input>` it slots, `<line-textarea>` with the native `<textarea>` it slots (the surface creates both native controls), `<line-password-input>`, `<line-number-input>` | 2 |
+| TextField | `<line-input>` with the native `<input>` it slots, `<line-password-input>` with the native `<input type="password">` it slots, `<line-textarea>` with the native `<textarea>` it slots (the surface creates the three native controls), `<line-number-input>` | 2 |
 | CheckBox | `<line-checkbox>` | 2 |
 | ChoicePicker | `<line-radio-group>`, a `<line-fieldset>` around a native `<fieldset>` that the surface creates, holding `<line-checkbox>` elements, `<line-select>` or `<line-toggle-group>`. A `filterable` single-selection ChoicePicker maps to `<line-select>` with its search | 2 |
 | Slider | `<line-slider>` | 2 |
-| DateTimeInput | `<line-date-input>`. A time-only DateTimeInput (`enableTime` without `enableDate`) uses DateInput's time-only mode, built on the Zag 1.49.0 `formatter`, whose value carries no date; the Phase 2 spec states the value form (Phase 2 research R5 §2.6). The A2UI implementation guide asks renderers to use native date and time picker controls; line://ui departs from it on purpose, because native date inputs leak picker icons and popups (§16.2; R5 §5 item 6) | 2 |
+| DateTimeInput | `<line-date-input>`. A time-only DateTimeInput (`enableTime` without `enableDate`) uses DateInput's time-only mode, built on the Zag 1.49.0 `formatter`, whose value carries no date; the value is `HH:MM`, with seconds only at second granularity, beside `YYYY-MM-DD` for a date and `YYYY-MM-DDTHH:MM` for a date-time, in the form value and the data model alike (Phase 2 spec §10 SD25; Phase 2 research R5 §2.6). The A2UI implementation guide asks renderers to use native date and time picker controls; line://ui departs from it on purpose, because native date inputs leak picker icons and popups (§16.2; R5 §5 item 6) | 2 |
 | Tabs | `<line-tabs>` | 3 |
 | Modal | `<line-dialog>` | 3 |
 | ChoicePicker, DateTimeInput refinements | Combobox, Date Picker, Time Picker | 4 |
 | Card | `<line-card>` | 5 |
 | Video, AudioPlayer refinements | Video Player, Audio Player | 8 |
 
-The surface wraps each of the five Phase 2 form types in `<line-field>`, so C4's error slot exists for each and the Field labels each control (§9; Phase 2 research R6 §5 item 4).
+The surface wraps each of the five Phase 2 form types in `<line-field>`, so C4's error slot exists for each and the Field labels each control, except CheckBox, whose slotted text names it while the Field label slot stays empty, so the name is not announced twice, and a `multipleSelection` × `checkbox` ChoicePicker, whose label goes into the `<legend>` of the native `<fieldset>` the surface creates while the Field label slot stays empty (§9; Phase 2 research R6 §5 item 4, R3 F14; Phase 2 spec §10 SD29).
 
 ### 17.4 Renderer
 
@@ -1704,9 +1708,9 @@ The surface wraps each of the five Phase 2 form types in `<line-field>`, so C4's
 | Accessibility | One live region per surface; `aria-busy` during batches; required names validated. The live region announces the value of the `live-update-text` attribute (default "Content updated.") once per batch that changed the DOM, and the value of `live-error-text` (default "Some content could not be shown.") on error, so the consumer localises both (MANIFESTO Out of Scope; Phase 1 spec AM-013). The surface never moves focus to another component. Its reconciler keeps focus across reorders. On a reparent the surface uses `moveBefore()` where the browser has it, and otherwise returns focus to the same `instanceId` at the end of the batch | Law 3 |
 | Icons | The consumer sets the `iconMap` property to the result of `a2uiIconMap(set, { library })` from `@websublime/line-icons/a2ui`, where `set` is `'lucide'` or `'phosphor'` and `library` is the key the consumer registered that set under. The result has the type `A2uiIconMap = Readonly<Record<A2uiIconName, A2uiIconEntry>>`, with `A2uiIconEntry = { library: string; name: string; weight?: string; mirror: boolean }`, keyed by A2UI name; the helper copies `library` into each entry and returns a null-prototype frozen object. `A2uiIconName` is the union of the 59 A2UI v0.9.1 `Icon.name` enum values, kept in `packages/line-icons/src/a2ui/` and exported from `./a2ui` beside `A2uiIconEntry`, `A2uiIconMap` and `a2uiIconMap` (R10 §2.1, P2; R1 §2.6; Phase 1 spec AM-010). `line-genui` imports these types with `import type` only, so `./a2ui` has no runtime import of `line-icons`. For an A2UI `Icon.name`, literal or bound, the surface looks the name up with `Object.hasOwn` and renders `<line-icon>` with `library`, `name`, `weight` and `mirror` from the map entry. With `iconMap` unset, or a name absent from it (a bound `constructor` included), the node stays neutral and the surface raises `line-a2ui-error`. Setting or replacing `iconMap` projects every Icon node of the surface again. A resolver rejection (a 404, CORS, CSP, a missing `base`, an unset registry) leaves `<line-icon>` neutral and raises no surface error (Phase 1 spec AM-006, decision D-M; AM-008) | The surface sees the map but not the resolver |
 
-The surface projects directly on the `web_core` models and binder (`NodeResolver`). Miguel chose this technique on 2026-10-19 from the R2 evidence, over light-DOM adapter elements rendered through `renderA2uiNode`. The surface keeps its own reconciliation, keyed by `instanceId` and preserving focus, and its own effect lifecycle. It is not built on Lit: no `line-genui` module imports `lit` or the `@experimental` `A2uiLitElement`. The `@a2ui/web_core/v0_9` barrel, the only public path to the common types the descriptors reuse, loads `lit-html` and `lit-element` when it runs unbundled, and a bundler drops both, because `@a2ui/web_core` declares `sideEffects: false` (Phase 1 spec AM-065). The surface extends `HTMLElement`, not `LineElement`, and imports no `line-core` module that loads `lit` at run time (Phase 1 spec AM-012, AM-014). Unknown types reach it from the resolver, and so do cycles when no `validationConfig` is set.
+The surface projects directly on the `web_core` models and binder (`NodeResolver`). Miguel chose this technique on 2026-10-19 from the R2 evidence, over light-DOM adapter elements rendered through `renderA2uiNode`. The surface keeps its own reconciliation, keyed by `instanceId` and preserving focus, and its own effect lifecycle. It is not built on Lit: no `line-genui` module imports `lit` or the `@experimental` `A2uiLitElement`. The `@a2ui/web_core/v0_9` and `@a2ui/web_core/v1_0` barrels, the only public paths to the common types the descriptors reuse, load `lit-html` and `lit-element` when they run unbundled, and a bundler drops both, because `@a2ui/web_core` declares `sideEffects: false` (Phase 1 spec AM-065) [INFERENCE: unprobed for v1_0; the Phase 2 spec G2 acceptance re-runs AM-065's probes on `./v1_0`]. The surface extends `HTMLElement`, not `LineElement`, and imports no `line-core` module that loads `lit` at run time (Phase 1 spec AM-012, AM-014). Unknown types reach it from the resolver, and so do cycles when no `validationConfig` is set.
 
-The "Lit owns DOM" clause of Law 5 governs `line-components` components. The surface is a light-DOM orchestrator in `line-genui`, its reconciler is its rendering cycle, and no other code mutates its DOM. The surface still keeps no styles in TypeScript and no business logic in render (Phase 1 spec §6.G.4, AM-002, AM-004).
+The "Lit owns DOM" clause of Law 5 governs `line-components` components. The surface is a light-DOM orchestrator in `line-genui`, its reconciler is its rendering cycle, and no other code mutates its DOM except the documented Law 5 writes of the components it renders (Phase 2 spec §7.7). The surface still keeps no styles in TypeScript and no business logic in render (Phase 1 spec §6.G.4, AM-002, AM-004).
 
 Importing `@websublime/line-genui/catalog` defines no element. Importing `@websublime/line-genui/a2ui` defines only `line-a2ui-surface`.
 
