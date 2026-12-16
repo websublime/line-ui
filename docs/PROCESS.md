@@ -105,13 +105,13 @@ the heavier one, and a class only ever moves up mid-task.
   caller with the phase reached, the class, and the proposal or question; the caller relays, then re-dispatches
   `sdlc` with the answer and the state. The two gate iterations in §5 do not need Miguel; the escalation does.
 - **One accountable implementer per task, on the task branch, in the shared working tree.** The phase spec's
-  file-class table (Phase 1 spec §4) decides which supervisor edits each class of file. When a task touches a
-  class the table gives the other supervisor, the orchestrator (main session or `sdlc`) dispatches that
-  supervisor for those classes, one after the other on the same task branch; the second dispatch adds no
-  changeset entry, and the accountable supervisor writes the changeset entry last, after the other dispatch
-  returns (§6). Parallel writers are allowed only when their code file sets do not overlap, each on its own
-  branch in its own worktree. The ledger is exempt from the overlap rule; on a ledger conflict keep both rows
-  and never re-flip a row you do not own. Two agents never write the same branch at the same time. Agents
+  file-class table (Phase 1 spec §4; Phase 2 spec §4.0) decides which supervisor edits each class of file. When
+  a task touches a class the table gives the other supervisor, the orchestrator (main session or `sdlc`)
+  dispatches that supervisor for those classes, one after the other on the same task branch; the second dispatch
+  adds no changeset entry, and the accountable supervisor writes the changeset entry last, after the other
+  dispatch returns (§6). Parallel writers are allowed only when their code file sets do not overlap, each on its
+  own branch in its own worktree. The ledger is exempt from the overlap rule; on a ledger conflict keep both
+  rows and never re-flip a row you do not own. Two agents never write the same branch at the same time. Agents
   write files and return short summaries; finding lists stay bounded (~12).
 - **Understand opens at the code graph.** The graph is the `codebase-memory` MCP server in `.mcp.json`;
   `index_status` takes one required argument, `project` = the repository root path, and reports readiness
@@ -184,9 +184,9 @@ Gates are proportional to the class. A phase is not locked until its gate passes
   `<NN>-<ID> — <task title>`, body with Understand (class, write-back), Decisions, Deviations and AM rows,
   Verify (the record, the reviewer verdict, which agents ran), Ledger (row change). `git-workflow-manager`
   opens it with `gh pr create`; **Miguel merges**.
-- **A Version PR merges only with the `release-records` status green.** Its record comment follows the phase
-  spec §7.2 contract (Phase 1 spec AM-114). A regenerated Version PR needs a fresh record comment that cites
-  runs on the new `main` tip. A fork PR gets its status once someone comments on it.
+- **A Version PR merges only with the `release-records` status green.** Its record comment follows the release-records
+  contract of Phase 1 spec §7.2 (AM-114), which Phase 2 spec §7.1 carries by citing it. A regenerated Version PR needs
+  a fresh record comment that cites runs on the new `main` tip. A fork PR gets its status once someone comments on it.
 - **Session end.** Branch pushed, ledger row current, nothing stranded locally.
 
 ## 7. Language, clarity, artifacts
