@@ -79,6 +79,15 @@ P1 edited `packages/line-genui/package.json` to each version in its own clone, r
 - Integrity and data errors keep `INTEGRITY_ERROR` and `DATA_ERROR`.
 - Every wire message P3 captured validates against `client_to_server.json` (v0.9.1), `VALIDATION_FAILED` included (P3).
 
+> **Erratum (2026-12-16, row 02-G1).** The `onError` payload carries no `path`. `handleProcessingError` builds it
+> from the wire message's `code`, `message` and `surfaceId` and the error's `details`
+> (`src/processing/message-processor.js:505-520`). `mapErrorToRendererMessage` puts `path` only in the wire message
+> (`src/processing/message-error-mapper.js:213-229`), which reaches the `errorHandler` and, under `unifiedOutbound`,
+> the `outboundListener`. P3's log shows `path` in those copies and none in the `surface.onError` copies
+> (`/tmp/g1-probes/logs/p3-raw.json`). The `VALIDATION_FAILED` `path` in the first bullet above therefore holds for the
+> wire message, not for the `onError` copy, and path (b′) alone does not deliver it. Miguel's refinement of Phase 2
+> spec AM-001 on 2026-12-16 pairs the `errorHandler` with the `onError` subscription for that reason.
+
 **The paths P2 measured.** P2 patched `session.ts` in a scratch clone so one switch picks the path. Each case mounted a fresh surface and counted the `line-a2ui-error`s the session emitted.
 
 | Label | `catch` in `#apply` (`session.ts:241-244`) | Error subscription | Processor options |
